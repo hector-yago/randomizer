@@ -1,5 +1,6 @@
 import type { Randomizer } from '../../core/tipos';
 import { confirmar } from '../../core/dialogo';
+import { icono, type NombreIcono } from '../../core/iconos';
 import { pitar } from '../../core/efectos';
 import { crearEscenario, type Escenario } from '../../core/escenario';
 import { almacen } from '../../core/almacen';
@@ -18,6 +19,17 @@ function campo(texto: string, control: HTMLElement): HTMLLabelElement {
   l.className = 'campo ancho-total';
   l.append(texto, control);
   return l;
+}
+
+function botonIcono(nombre: NombreIcono, etiqueta: string, clase: string, onclick: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `icono-boton ${clase}`.trim();
+  b.title = etiqueta;
+  b.setAttribute('aria-label', etiqueta);
+  b.append(icono(nombre, 22));
+  b.addEventListener('click', onclick);
+  return b;
 }
 
 function boton(texto: string, clase: string, onclick: () => void): HTMLButtonElement {
@@ -84,6 +96,7 @@ export const decisiones: Randomizer = {
     ultimo.className = 'resultado';
     ultimo.setAttribute('role', 'status');
     ultimo.setAttribute('aria-live', 'polite');
+    ultimo.className = 'resultado solo-lectores';
 
 
     // Escena de las decisiones: una pieza (secuencial) o una rejilla de piezas (simultáneo) y la tabla de resultados.
@@ -96,14 +109,16 @@ export const decisiones: Randomizer = {
     const leyenda = tabla.createCaption();
     const cuerpo = tabla.createTBody();
     const cabecera = tabla.createTHead().insertRow();
-    for (const h of ['Tirada', 'Resultado']) {
+    for (const h of ['Opción', 'Veces']) {
       const th = document.createElement('th');
       th.scope = 'col';
       th.textContent = h;
       cabecera.append(th);
     }
     const escenas: Escenario[] = [];
-    function prepararEscena(cuantas: number, titulo: string): Escenario[] {
+    const celdas = new Map<string, HTMLTableCellElement>();
+    const veces = new Map<string, number>();
+    function prepararEscena(cuantas: number, titulo: string, opcionesTabla: string[]): Escenario[] {
       while (escenas.length < cuantas) escenas.push(crearEscenario());
       const usadas = escenas.slice(0, cuantas);
       rejilla.classList.toggle('multi', cuantas > 1);
@@ -111,13 +126,23 @@ export const decisiones: Randomizer = {
       rejilla.hidden = false;
       leyenda.textContent = titulo;
       cuerpo.replaceChildren();
+      celdas.clear();
+      veces.clear();
+      for (const o of opcionesTabla) {
+        const fila = cuerpo.insertRow();
+        fila.insertCell().textContent = o;
+        const c = fila.insertCell();
+        c.textContent = '0';
+        celdas.set(o, c);
+      }
       tabla.hidden = false;
       return usadas;
     }
-    function anadirFila(n: number, resultado: string): void {
-      const fila = cuerpo.insertRow();
-      fila.insertCell().textContent = String(n);
-      fila.insertCell().textContent = resultado;
+    function contar(resultado: string): void {
+      const n = (veces.get(resultado) ?? 0) + 1;
+      veces.set(resultado, n);
+      const c = celdas.get(resultado);
+      if (c) c.textContent = String(n);
     }
     const ul = document.createElement('ul');
     ul.className = 'lista';
@@ -177,17 +202,17 @@ export const decisiones: Randomizer = {
         const acciones = document.createElement('div');
         acciones.className = 'acciones';
         acciones.append(
-          boton('Decidir', '', async () => {
+          botonIcono('play', `Decidir: ${d.titulo}`, 'principal', async () => {
             ultimo.textContent = '…';
             ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
             const n = numTiradas(d);
             const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
-            const piezas = prepararEscena(simultaneo ? n : 1, d.titulo);
+            const piezas = prepararEscena(simultaneo ? n : 1, d.titulo, d.opciones);
             const resultados: string[] = [];
-            const tirar = async (esc: Escenario, i: number, r: string): Promise<void> => {
+            const tirar = async (esc: Escenario, r: string): Promise<void> => {
               const lado = r === d.opciones[0] ? 'cara' : 'cruz';
               await (d.metodo === 'moneda' ? esc.moneda(lado) : esc.dado(d.opciones.indexOf(r) + 1));
-              anadirFila(i + 1, r);
+              contar(r);
             };
             const anotar = (r: string): void => {
               const lado = r === d.opciones[0] ? 'cara' : 'cruz';
@@ -200,12 +225,12 @@ export const decisiones: Randomizer = {
             };
             if (simultaneo) {
               const rs = Array.from({ length: n }, () => jugar(d));
-              await Promise.all(rs.map((r, i) => tirar(piezas[i], i, r)));
+              await Promise.all(rs.map((r, i) => tirar(piezas[i], r)));
               rs.forEach(anotar);
             } else {
               for (let i = 0; i < n; i++) {
                 const r = jugar(d);
-                await tirar(piezas[0], i, r);
+                await tirar(piezas[0], r);
                 anotar(r);
               }
             }
@@ -215,7 +240,7 @@ export const decisiones: Randomizer = {
             const aj = almacen.leer().ajustes;
             if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
           }),
-          boton('Editar', 'secundario', () => {
+          botonIcono('edit', `Editar: ${d.titulo}`, '', () => {
             editando = d.id;
             titulo.value = d.titulo;
             opciones.value = d.opciones.join('\n');
@@ -228,7 +253,7 @@ export const decisiones: Randomizer = {
             aviso('');
             titulo.focus();
           }),
-          boton('Borrar', 'peligro', async () => {
+          botonIcono('trash', `Borrar: ${d.titulo}`, 'peligro', async () => {
             if (!(await confirmar({ titulo: 'Borrar decisión', texto: `Se borrará «${d.titulo}» y su historial. Esta acción no se puede deshacer.`, aceptar: 'Borrar', peligro: true }))) return;
             lista = borrar(lista, d.id);
             if (editando === d.id) limpiar();
