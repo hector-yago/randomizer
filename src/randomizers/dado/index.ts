@@ -1,6 +1,7 @@
 import { esperarSuspense, pitar, reducirMovimiento } from '../../core/efectos';
 import type { Randomizer } from '../../core/tipos';
 import { media } from '../../core/estadistica';
+import { tienda } from '../../core/tienda';
 import { avanzar, crearSimulacion, DEFECTO, LIMITES, TIRADAS_POR_BLOQUE, tirarDados, validar, type Simulacion } from './logica';
 
 const MAX_BARRAS = 100;
@@ -65,11 +66,9 @@ export const dado: Randomizer = {
 
     const form = document.createElement('div');
     form.className = 'formulario';
-    const nDados = campo('Dados', DEFECTO.dados, LIMITES.dados.min, LIMITES.dados.max);
-    const nCaras = campo('Caras', DEFECTO.caras, LIMITES.caras.min, LIMITES.caras.max);
     const nTiradas = campo('Tiradas', DEFECTO.tiradas, LIMITES.tiradas.min, LIMITES.tiradas.max);
     nTiradas.input.className = 'ancho';
-    form.append(nDados.fila, nCaras.fila, nTiradas.fila);
+    form.append(nTiradas.fila);
 
     const atajos = document.createElement('div');
     atajos.className = 'atajos';
@@ -81,7 +80,7 @@ export const dado: Randomizer = {
       b.className = 'atajo';
       b.textContent = `d${c}`;
       b.addEventListener('click', () => {
-        nCaras.input.value = String(c);
+        void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, caras: c } }));
       });
       atajos.append(b);
     }
@@ -118,12 +117,6 @@ export const dado: Randomizer = {
 
     const total = document.createElement('p');
     total.className = 'resultado';
-
-    const opcion = document.createElement('label');
-    opcion.className = 'opcion';
-    const sonido = document.createElement('input');
-    sonido.type = 'checkbox'; // desactivado por defecto
-    opcion.append(sonido, ' Sonido');
 
     let cancelado = false;
     cancelar.addEventListener('click', () => {
@@ -177,8 +170,7 @@ export const dado: Randomizer = {
     }
 
     boton.addEventListener('click', async () => {
-      const dados = nDados.input.valueAsNumber;
-      const caras = nCaras.input.valueAsNumber;
+      const { dados, caras, sonidoDado } = tienda.leer().ajustes;
       const tiradas = nTiradas.input.valueAsNumber;
       const msg = validar({ dados, caras, tiradas });
       error.textContent = msg ?? '';
@@ -211,9 +203,9 @@ export const dado: Randomizer = {
       );
       total.textContent = dados > 1 ? `Total: ${suma}` : '';
       navigator.vibrate?.(40);
-      if (sonido.checked) pitar();
+      if (sonidoDado) pitar();
     });
 
-    el.append(form, atajos, boton, progresoBox, error, piezas, total, resumen, opcion);
+    el.append(form, atajos, boton, progresoBox, error, piezas, total, resumen);
   },
 };

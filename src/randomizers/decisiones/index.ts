@@ -124,7 +124,8 @@ export const decisiones: Randomizer = {
             pintar();
             ultimo.textContent = `${d.titulo}: ${r}`;
             navigator.vibrate?.(40);
-            if (document.querySelector<HTMLInputElement>('#sonido-decisiones')?.checked) pitar();
+            const aj = tienda.leer().ajustes;
+            if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
           }),
           boton('Editar', 'secundario', () => {
             editando = d.id;
@@ -149,13 +150,6 @@ export const decisiones: Randomizer = {
       }
     }
 
-    const opcion = document.createElement('label');
-    opcion.className = 'opcion';
-    const sonido = document.createElement('input');
-    sonido.type = 'checkbox';
-    sonido.id = 'sonido-decisiones';
-    opcion.append(sonido, ' Sonido');
-
     const form = document.createElement('form');
     form.className = 'dado';
     form.noValidate = true;
@@ -167,7 +161,7 @@ export const decisiones: Randomizer = {
     guardarBtn.type = 'submit';
     form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), error, guardarBtn, cancelar);
 
-    el.append(form, ultimo, ul, opcion);
+    el.append(form, ultimo, ul);
     pintar();
   },
 };

@@ -1,6 +1,7 @@
 ﻿import type { Randomizer } from '../../core/tipos';
 import { duracionActual, pitar } from '../../core/efectos';
-import { crearContador, lanzarVarias, MAX_MONEDAS, type Resultado } from './logica';
+import { tienda } from '../../core/tienda';
+import { crearContador, lanzarVarias, type Resultado } from './logica';
 
 const NOMBRE: Record<Resultado, string> = { cara: 'Cara', cruz: 'Cruz', canto: '¡De canto!' };
 
@@ -35,17 +36,6 @@ export const moneda: Randomizer = {
     boton.className = 'boton';
     boton.textContent = 'Lanzar moneda';
 
-    const campoCantidad = document.createElement('label');
-    campoCantidad.className = 'campo';
-    const cantidad = document.createElement('input');
-    cantidad.type = 'number';
-    cantidad.inputMode = 'numeric';
-    cantidad.min = '1';
-    cantidad.max = String(MAX_MONEDAS);
-    cantidad.step = '1';
-    cantidad.value = '1';
-    campoCantidad.append(`Monedas (1–${MAX_MONEDAS})`, cantidad);
-
     const resultado = document.createElement('p');
     resultado.className = 'resultado';
     resultado.setAttribute('role', 'status');
@@ -58,15 +48,8 @@ export const moneda: Randomizer = {
         `Caras: ${contador.cara} · Cruces: ${contador.cruz}` + (contador.canto ? ` · Cantos: ${contador.canto}` : ''));
     pintar();
 
-    const opcion = document.createElement('label');
-    opcion.className = 'opcion';
-    const sonido = document.createElement('input');
-    sonido.type = 'checkbox'; // desactivado por defecto
-    opcion.append(sonido, ' Sonido');
-
     boton.addEventListener('click', () => {
-      const n = Math.min(MAX_MONEDAS, Math.max(1, Math.trunc(Number(cantidad.value)) || 1));
-      cantidad.value = String(n);
+      const { monedas: n, sonidoMoneda } = tienda.leer().ajustes;
       const lados = lanzarVarias(n, contador);
       lado = lados[0];
       boton.disabled = true;
@@ -84,12 +67,12 @@ export const moneda: Randomizer = {
           pintar();
           boton.disabled = false;
           navigator.vibrate?.(40);
-          if (sonido.checked) pitar();
+          if (sonidoMoneda) pitar();
         },
         ms,
       );
     });
 
-    el.append(escena, campoCantidad, boton, resultado, total, opcion);
+    el.append(escena, boton, resultado, total);
   },
 };
