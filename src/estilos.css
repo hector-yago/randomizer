@@ -229,12 +229,12 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
   .pestana-icono { font-size: 20px; }
   .aviso { max-width: 600px; }
   .inicio-compacto { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 8px; align-items: center; }
-  .inicio-compacto > .pieza-tirable { grid-column: 1; grid-row: 1 / span 3; }
-  .inicio-compacto > .resultado { grid-column: 1; grid-row: 4; text-align: center; }
+  .inicio-compacto > .pieza-tirable { grid-column: 1; grid-row: 1 / span 5; justify-self: center; }
+  .inicio-compacto > .resultado { grid-column: 2; grid-row: 4; text-align: center; font-size: 1.5rem; min-height: 0; }
   .inicio-compacto > .barra-puntos { grid-column: 2; grid-row: 1; }
   .inicio-compacto > .chips { grid-column: 2; grid-row: 2; }
   .inicio-compacto > .bloque-decision { grid-column: 2; grid-row: 3; }
-  .inicio-compacto > .boton.flotante { grid-column: 2; grid-row: 4; position: static; transform: none; width: 100%; }
+  .inicio-compacto > .boton.flotante { grid-column: 2; grid-row: 5; position: static; transform: none; width: 100%; }
   .inicio-compacto > .boton.flotante:active:not(:disabled) { transform: scale(.98); }
   .logros.rejilla { grid-template-columns: repeat(3, 1fr); }
   .catalogo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
