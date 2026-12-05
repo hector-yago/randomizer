@@ -35,3 +35,33 @@ h2 { text-align: center; }
 .opcion { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .opcion input { width: 24px; height: 24px; }
 @media (prefers-reduced-motion: reduce) { .pieza { transition: none !important; } }
+.dado { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.formulario { display: flex; gap: 16px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.campo input {
+  width: 110px; min-height: 48px; padding: 8px 12px; font-size: 1.25rem; text-align: center;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.campo input:focus-visible, .atajo:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.atajos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.atajo {
+  min-width: 52px; min-height: 44px; padding: 8px 12px; font-size: 1rem; font-weight: 600;
+  color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+}
+.error { color: #b91c1c; margin: 0; min-height: 1.4em; text-align: center; }
+@media (prefers-color-scheme: dark) { .error { color: #fca5a5; } }
+.dados { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 64px; }
+.pieza-dado {
+  display: grid; place-items: center; min-width: 56px; height: 56px; padding: 0 8px;
+  font-size: 1.5rem; font-weight: 700; color: var(--fg); background: var(--surface);
+  border: 2px solid var(--border); border-radius: 12px;
+}
+.dados.sacude { animation: sacude .35s ease-in-out; }
+@keyframes sacude {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-8px) rotate(-4deg); }
+  40% { transform: translateX(8px) rotate(4deg); }
+  60% { transform: translateX(-5px) rotate(-2deg); }
+  80% { transform: translateX(5px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) { .dados.sacude { animation: none; } }

@@ -1,8 +1,9 @@
 ﻿import './estilos.css';
 import type { Randomizer } from './core/tipos';
 import { moneda } from './randomizers/moneda';
+import { dado } from './randomizers/dado';
 
-const randomizers: Randomizer[] = [moneda];
+const randomizers: Randomizer[] = [moneda, dado];
 
 const app = document.getElementById('app')!;
 for (const r of randomizers) {
