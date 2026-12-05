@@ -193,15 +193,11 @@ export const decisiones: Randomizer = {
         li.className = 'tarjeta';
         const h = document.createElement('h3');
         h.textContent = d.titulo;
-        const info = document.createElement('p');
-        info.className = 'contador';
-        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'} · ${numTiradas(d)} ${numTiradas(d) === 1 ? 'tirada' : 'tiradas'} por decisión${numTiradas(d) > 1 ? `, ${modoDe(d)}` : ''}`;
         const ultima = d.historial[0];
         const hist = document.createElement('p');
-        hist.className = 'contador';
-        hist.textContent = ultima
-          ? `Último resultado: ${ultima.opcion} (${new Date(ultima.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}) · ${d.historial.length} tiradas`
-          : 'Sin tiradas todavía';
+        hist.className = 'resultado';
+        hist.hidden = !ultima;
+        hist.textContent = ultima ? ultima.opcion : '';
         const acciones = document.createElement('div');
         acciones.className = 'acciones';
         acciones.append(
@@ -268,7 +264,7 @@ export const decisiones: Randomizer = {
             pintar();
           }),
         );
-        li.append(h, info, hist, acciones);
+        li.append(h, hist, acciones);
         ul.append(li);
       }
     }
