@@ -98,7 +98,7 @@ Los incumplimientos enlazan a su tarea del hub (`#N`) o a una excepción (`EX-n`
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | Pestañas fijas abajo, 2-5 destinos, icono + texto, `aria-current="page"` | Cumple | 3 pestañas (`src/main.ts`). |
-| Alto 58 px, icono 24 px, texto 0,72 rem | No cumple | Alto ≈72 px, icono 1,4 rem, texto 0,875 rem. #348 |
+| Alto 58 px, icono 24 px, texto 0,72 rem | Cumple | Corregido en #348 (`--alto-pestanas: 58px`, icono 24 px, texto 0,72 rem). |
 | Sin submenús, menú contextual ni barra lateral | Cumple | «…» del Histórico es un panel en línea, no un menú flotante (#340). |
 | Acción principal como botón flotante sobre las pestañas | Cumple | Solo en Inicio (#339); ver EX-3 sobre su forma. |
 
@@ -139,7 +139,7 @@ Los incumplimientos enlazan a su tarea del hub (`#N`) o a una excepción (`EX-n`
 |---|---|---|
 | Sigue `prefers-color-scheme` con opción manual guardada | Cumple | `src/core/tema.ts`, Ajustes → Apariencia. |
 | Tema manual aplicado antes de pintar | No cumple | Se aplica desde `main.ts` tras montar el DOM; puede parpadear. Propuesta (P-8) |
-| `theme-color` doble con `media` | No cumple | #343 |
+| `theme-color` doble con `media` | Cumple | Corregido en #343. |
 | `color-scheme` declarado | Cumple | `:root { color-scheme: light dark }`. |
 
 ## calidad
