@@ -20,7 +20,7 @@ const servidor = createServer(async (req, res) => {
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${servidor.address().port}/`;
 
-const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico'];
+const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'ajustes-apariencia', 'ajustes-tiradas', 'ajustes-tienda', 'ajustes-datos', 'simulador'];
 
 // Datos típicos: decisiones, 14 tiradas e historial de progreso.
 const ahora = Date.now();

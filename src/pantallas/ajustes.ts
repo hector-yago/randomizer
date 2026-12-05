@@ -2,7 +2,7 @@ import { tienda } from '../core/tienda';
 import { MAX_MONEDAS } from '../randomizers/moneda/logica';
 import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
 import { comprar, DISENOS, elegir, type ErrorTienda } from '../core/disenos';
-import type { Ajustes } from '../core/estado';
+import { vaciarHistorial, type Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
 import type { Randomizer } from '../core/tipos';
@@ -90,7 +90,7 @@ function tiendaDisenos(): HTMLElement {
   const puntos = document.createElement('p');
   puntos.className = 'contador';
   const ul = document.createElement('ul');
-  ul.className = 'logros';
+  ul.className = 'logros rejilla';
   const aplicar = (r: { error?: ErrorTienda }): void => {
     aviso.textContent = r.error ? MENSAJE[r.error] : '';
   };
@@ -138,11 +138,42 @@ function tiendaDisenos(): HTMLElement {
 
 const cambiar = (parcial: Partial<Ajustes>): void => void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
 
+function enlace(href: string, texto: string, clase = 'boton secundario'): HTMLAnchorElement {
+  const a = document.createElement('a');
+  a.className = clase;
+  a.href = href;
+  a.textContent = texto;
+  return a;
+}
+
+/** Ajustes: lista de secciones; cada una abre su subpantalla. */
 export const ajustes: Randomizer = {
   id: 'ajustes',
   nombre: 'Ajustes',
   icono: '⚙️',
   descripcion: 'Tema, suspense y configuración',
+  montar(el) {
+    el.classList.add('ajustes');
+    const ul = document.createElement('ul');
+    ul.className = 'lista secciones';
+    for (const [id, texto] of [
+      ['ajustes-apariencia', 'Apariencia'],
+      ['ajustes-tiradas', 'Moneda y dado'],
+      ['ajustes-tienda', 'Tienda y logros'],
+      ['ajustes-datos', 'Datos'],
+      ['simulador', 'Simulador'],
+    ]) {
+      const li = document.createElement('li');
+      li.append(enlace(`#${id}`, `${texto}  ›`, 'fila-seccion'));
+      ul.append(li);
+    }
+    el.append(ul);
+  },
+};
+
+export const ajustesApariencia: Randomizer = {
+  id: 'ajustes-apariencia',
+  nombre: 'Apariencia',
   montar(el) {
     el.classList.add('ajustes');
     const a = tienda.leer().ajustes;
@@ -151,6 +182,17 @@ export const ajustes: Randomizer = {
       grupo<Suspense>('Suspense de las tiradas', 'suspense', NOMBRE_SUSPENSE, a.suspense, (suspense) =>
         tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, suspense } })),
       ),
+    );
+  },
+};
+
+export const ajustesTiradas: Randomizer = {
+  id: 'ajustes-tiradas',
+  nombre: 'Moneda y dado',
+  montar(el) {
+    el.classList.add('ajustes');
+    const a = tienda.leer().ajustes;
+    el.append(
       seccion(
         'Moneda',
         numero(`Monedas (1–${MAX_MONEDAS})`, a.monedas, 1, MAX_MONEDAS, (monedas) => cambiar({ monedas })),
@@ -163,15 +205,34 @@ export const ajustes: Randomizer = {
         sonido(a.sonidoDado, (sonidoDado) => cambiar({ sonidoDado })),
       ),
     );
-    el.append(tiendaDisenos());
-    const enlace = document.createElement('a');
-    enlace.className = 'boton secundario';
-    enlace.href = '#simulador';
-    enlace.textContent = 'Abrir el simulador de tiradas masivas';
-    const logrosEnlace = document.createElement('a');
-    logrosEnlace.className = 'boton secundario';
-    logrosEnlace.href = '#logros';
-    logrosEnlace.textContent = 'Ver puntos y logros';
-    el.append(logrosEnlace, enlace);
   },
 };
+
+export const ajustesTienda: Randomizer = {
+  id: 'ajustes-tienda',
+  nombre: 'Tienda y logros',
+  montar(el) {
+    el.classList.add('ajustes');
+    el.append(tiendaDisenos(), enlace('#logros', 'Ver puntos y logros'));
+  },
+};
+
+export const ajustesDatos: Randomizer = {
+  id: 'ajustes-datos',
+  nombre: 'Datos',
+  montar(el) {
+    el.classList.add('ajustes');
+    const vaciar = document.createElement('button');
+    vaciar.type = 'button';
+    vaciar.className = 'boton peligro';
+    vaciar.textContent = 'Vaciar histórico';
+    vaciar.addEventListener('click', () => {
+      if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
+      tienda.cambiar(vaciarHistorial);
+    });
+    el.append(vaciar);
+  },
+};
+
+/** Subpantallas de Ajustes. */
+export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesTiradas, ajustesTienda, ajustesDatos];

@@ -172,3 +172,21 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 #panel-historico { padding: 12px 16px; }
 #panel-historico > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fila-historico { min-height: 0; padding: 4px 0; }
+.secciones { gap: 0; }
+.fila-seccion { display: flex; align-items: center; min-height: 56px; padding: 8px 4px; font-weight: 600; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--border); }
+.fila-seccion:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
+.ajustes .grupo { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.ajustes .grupo legend { flex-basis: 100%; }
+#panel-ajustes { padding: 12px 16px; }
+.panel > .volver { margin-bottom: 0; }
+.panel:has(> .volver) { padding: 8px 16px 12px; }
+.panel:has(> .volver) > h2 { margin: 0 0 8px; font-size: 1.1rem; text-align: left; }
+.panel:has(> .volver) .ajustes { gap: 8px; }
+.ajustes .grupo { padding: 4px 12px 8px; }
+.ajustes { gap: 8px; }
+.panel .campo input { min-height: 44px; }
+.logros.rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.logros.rejilla li .boton { align-self: stretch; min-width: 0; padding: 8px; font-size: .9rem; }
+.panel:has(> .volver) .dado { gap: 8px; }
+.panel:has(> .volver) .error { min-height: 0; }
+.panel:has(> .volver) .histograma { height: 100px; }
