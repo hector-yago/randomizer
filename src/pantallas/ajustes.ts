@@ -102,14 +102,11 @@ function datos(): HTMLElement[] {
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
-  const s = document.createElement('section');
-  s.className = 'ajustes-seccion';
-  const h = document.createElement('h3');
-  h.textContent = titulo;
-  const c = document.createElement('div');
-  c.className = 'ajustes';
-  c.append(...hijos);
-  s.append(h, c);
+  const s = document.createElement('fieldset');
+  s.className = 'grupo ajustes-seccion';
+  const l = document.createElement('legend');
+  l.textContent = titulo;
+  s.append(l, ...hijos);
   return s;
 }
 

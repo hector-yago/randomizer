@@ -167,11 +167,11 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 #panel-historico { padding: 12px 16px; }
 #panel-historico > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fila-historico { min-height: 0; padding: 4px 0; }
-.ajustes-seccion .ajustes { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-.ajustes-seccion .ajustes > * { flex: 1 1 100%; }
-.ajustes-seccion .ajustes > .boton.secundario { flex: 1 1 40%; }
+.ajustes-seccion { gap: 6px; }
+.ajustes-seccion > * { flex: 1 1 100%; }
+.ajustes-seccion > legend { flex-basis: 100%; }
+.ajustes-seccion > .boton.secundario { flex: 1 1 40%; }
 .ajustes-seccion .contador { font-size: .85rem; margin: 0; }
-.ajustes-seccion h3 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
 .fila-seccion { display: flex; align-items: center; min-height: 56px; padding: 8px 4px; font-weight: 600; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--border); }
 .fila-seccion:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 .ajustes .grupo { display: flex; flex-wrap: wrap; column-gap: 8px; }
