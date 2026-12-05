@@ -1,6 +1,7 @@
 import type { Suspense } from './estado';
 import { fases } from './suspense';
 import { reducirMovimiento } from './efectos';
+import { diseno } from './disenos';
 import { alvo } from './giro';
 import { tienda } from './tienda';
 import type { Resultado } from '../randomizers/moneda/logica';
@@ -35,6 +36,15 @@ export function crearEscenario(): Escenario {
   pieza.className = 'pieza';
   pieza.innerHTML = '<div class="cara-moneda">●</div><div class="cara-moneda cruz">✚</div>';
   escenaMoneda.append(pieza);
+  const aplicarDiseno = (): void => {
+    const d = diseno(tienda.leer().progreso.disenoActivo);
+    escenaMoneda.dataset.diseno = d.id;
+    const [a, b] = pieza.children;
+    a.textContent = d.cara;
+    b.textContent = d.cruz;
+  };
+  tienda.suscribir(aplicarDiseno);
+  aplicarDiseno();
 
   const escenaDado = document.createElement('div');
   escenaDado.className = 'escena';

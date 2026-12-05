@@ -1,6 +1,7 @@
 import { tienda } from '../core/tienda';
 import { MAX_MONEDAS } from '../randomizers/moneda/logica';
 import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
+import { comprar, DISENOS, elegir, type ErrorTienda } from '../core/disenos';
 import { LOGROS } from '../core/progreso';
 import type { Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
@@ -107,6 +108,67 @@ function logros(): HTMLElement {
   return f;
 }
 
+const MENSAJE: Record<ErrorTienda, string> = {
+  desconocido: 'Ese diseño no existe',
+  'ya-comprado': 'Ya tienes ese diseño',
+  'sin-puntos': 'No tienes puntos suficientes',
+  'no-comprado': 'Aún no tienes ese diseño',
+};
+
+function tiendaDisenos(): HTMLElement {
+  const f = seccion('Diseño de la moneda y tienda');
+  const aviso = document.createElement('p');
+  aviso.className = 'error';
+  aviso.setAttribute('role', 'alert');
+  const puntos = document.createElement('p');
+  puntos.className = 'contador';
+  const ul = document.createElement('ul');
+  ul.className = 'logros';
+  const aplicar = (r: { error?: ErrorTienda }): void => {
+    aviso.textContent = r.error ? MENSAJE[r.error] : '';
+  };
+  const pintar = (): void => {
+    const p = tienda.leer().progreso;
+    puntos.textContent = `Puntos disponibles: ${p.puntos}`;
+    ul.replaceChildren(
+      ...DISENOS.map((d) => {
+        const li = document.createElement('li');
+        const tengo = p.disenos.includes(d.id);
+        const activo = p.disenoActivo === d.id;
+        if (activo) li.className = 'hecho';
+        const t = document.createElement('strong');
+        t.textContent = `${d.cara} ${d.cruz}  ${d.nombre}`;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'boton secundario';
+        if (tengo) {
+          b.textContent = activo ? 'En uso' : 'Usar';
+          b.disabled = activo;
+          b.addEventListener('click', () => {
+            let err: ErrorTienda | undefined;
+            tienda.cambiar((e) => { const r = elegir(e, d.id); err = r.error; return r.estado; });
+            aplicar({ error: err });
+          });
+        } else {
+          b.textContent = `Comprar (${d.precio} puntos)`;
+          b.disabled = p.puntos < d.precio;
+          b.addEventListener('click', () => {
+            let err: ErrorTienda | undefined;
+            tienda.cambiar((e) => { const r = comprar(e, d.id); err = r.error; return r.estado; });
+            aplicar({ error: err });
+          });
+        }
+        li.append(t, b);
+        return li;
+      }),
+    );
+  };
+  tienda.suscribir(pintar);
+  pintar();
+  f.append(puntos, ul, aviso);
+  return f;
+}
+
 const cambiar = (parcial: Partial<Ajustes>): void => void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
 
 export const ajustes: Randomizer = {
@@ -134,7 +196,7 @@ export const ajustes: Randomizer = {
         sonido(a.sonidoDado, (sonidoDado) => cambiar({ sonidoDado })),
       ),
     );
-    el.append(logros());
+    el.append(tiendaDisenos(), logros());
     const enlace = document.createElement('a');
     enlace.className = 'boton secundario';
     enlace.href = '#simulador';

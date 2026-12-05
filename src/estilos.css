@@ -127,3 +127,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .logros li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radio-ctl); }
 .logros li.hecho { border-color: var(--accent); }
 .logros .estado { color: var(--muted); font-size: .9rem; }
+.escena[data-diseno='diseno-2'] .cara-moneda { background: #d1d5db; border-color: #6b7280; color: #374151; }
+.escena[data-diseno='cobre'] .cara-moneda { background: #d98a5a; border-color: #8a4b24; color: #5a2a0e; }
+.escena[data-diseno='esmeralda'] .cara-moneda { background: #34d399; border-color: #047857; color: #064e3b; }
+.logros li .boton { align-self: flex-start; }
