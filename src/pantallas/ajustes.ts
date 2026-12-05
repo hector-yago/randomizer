@@ -1,6 +1,7 @@
 import { tienda } from '../core/tienda';
 import { MAX_MONEDAS } from '../randomizers/moneda/logica';
 import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
+import { LOGROS } from '../core/progreso';
 import type { Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
@@ -74,6 +75,38 @@ function seccion(titulo: string, ...hijos: HTMLElement[]): HTMLFieldSetElement {
   return f;
 }
 
+function logros(): HTMLElement {
+  const f = seccion('Progreso y logros');
+  const puntos = document.createElement('p');
+  puntos.className = 'contador';
+  const ul = document.createElement('ul');
+  ul.className = 'logros';
+  const pintar = (): void => {
+    const p = tienda.leer().progreso;
+    puntos.textContent = `Puntos: ${p.puntos} · Tiradas: ${p.tiradas}`;
+    ul.replaceChildren(
+      ...LOGROS.map((l) => {
+        const hecho = p.logros.includes(l.id);
+        const li = document.createElement('li');
+        li.className = hecho ? 'hecho' : '';
+        const t = document.createElement('strong');
+        t.textContent = l.nombre;
+        const d = document.createElement('span');
+        d.textContent = `${l.descripcion}${l.desbloquea ? ` → desbloquea ${l.desbloquea.nombre}` : ''}${l.bonus ? ` (+${l.bonus} puntos)` : ''}`;
+        const e = document.createElement('span');
+        e.className = 'estado';
+        e.textContent = hecho ? 'Conseguido' : 'Pendiente';
+        li.append(t, d, e);
+        return li;
+      }),
+    );
+  };
+  tienda.suscribir(pintar);
+  pintar();
+  f.append(puntos, ul);
+  return f;
+}
+
 const cambiar = (parcial: Partial<Ajustes>): void => void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
 
 export const ajustes: Randomizer = {
@@ -101,6 +134,7 @@ export const ajustes: Randomizer = {
         sonido(a.sonidoDado, (sonidoDado) => cambiar({ sonidoDado })),
       ),
     );
+    el.append(logros());
     const enlace = document.createElement('a');
     enlace.className = 'boton secundario';
     enlace.href = '#simulador';

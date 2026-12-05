@@ -2,7 +2,8 @@ import type { Randomizer } from '../../core/tipos';
 import { pitar } from '../../core/efectos';
 import { escenario } from '../../core/escenario';
 import { tienda } from '../../core/tienda';
-import { anotar } from '../../core/estado';
+import { desbloqueada, FUNCION_DADO } from '../../core/progreso';
+import { registrarTirada } from '../../core/tirada';
 import {
   borrar, crear, editar, jugar, limpiarOpciones, LIMITES, registrar, validar,
   type Decision, type Metodo,
@@ -45,6 +46,14 @@ export const decisiones: Randomizer = {
     opciones.placeholder = 'Una opción por línea';
     const metodo = document.createElement('select');
     for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
+    const opcionDado = metodo.options[1];
+    const bloquearDado = (): void => {
+      const libre = desbloqueada(tienda.leer().progreso, FUNCION_DADO);
+      opcionDado.disabled = !libre;
+      opcionDado.textContent = libre ? ETIQUETA.dado : `${ETIQUETA.dado} (bloqueado)`;
+    };
+    tienda.suscribir(bloquearDado);
+    bloquearDado();
 
     const error = document.createElement('p');
     error.className = 'error';
@@ -118,9 +127,12 @@ export const decisiones: Randomizer = {
             const r = jugar(d);
             ultimo.textContent = '…';
             ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
-            await (d.metodo === 'moneda' ? escenario.moneda(r === d.opciones[0] ? 'cara' : 'cruz') : escenario.dado(d.opciones.indexOf(r) + 1));
+            const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+            const valor = d.opciones.indexOf(r) + 1;
+            await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
             lista = registrar(lista, d.id, r);
-            if (!tienda.cambiar((e) => anotar({ ...e, decisiones: lista }, { origen: d.titulo, metodo: d.metodo, resultado: r })))
+            const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
+            if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
               aviso('No se pudo guardar: los datos se perderán al cerrar la app');
             pintar();
             ultimo.textContent = `${d.titulo}: ${r}`;

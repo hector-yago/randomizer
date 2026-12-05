@@ -119,3 +119,11 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
 .resultado.pequeno { font-size: 1.25rem; min-height: 0; }
 .volver { display: inline-block; min-height: 44px; padding: 10px 0; color: var(--fg); }
 a.boton { display: inline-grid; place-items: center; text-align: center; text-decoration: none; }
+.aviso {
+  position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: 448px; margin: 0 auto; z-index: 20;
+  padding: 12px 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; border-radius: var(--radio); text-align: center;
+}
+.logros { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.logros li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radio-ctl); }
+.logros li.hecho { border-color: var(--accent); }
+.logros .estado { color: var(--muted); font-size: .9rem; }

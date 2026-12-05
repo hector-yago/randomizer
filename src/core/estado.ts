@@ -31,7 +31,12 @@ export interface Registro {
 export interface Progreso {
   puntos: number;
   tiradas: number;
+  caras: number;
+  seises: number;
+  cantos: number;
   logros: string[];
+  /** Funciones desbloqueadas (p. ej. «dado»). */
+  funciones: string[];
   disenos: string[];
   disenoActivo: string;
 }
@@ -52,7 +57,7 @@ export function estadoInicial(): Estado {
     ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
     decisiones: [],
     historial: [],
-    progreso: { puntos: 0, tiradas: 0, logros: [], disenos: ['clasico'], disenoActivo: 'clasico' },
+    progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], funciones: [], disenos: ['clasico'], disenoActivo: 'clasico' },
   };
 }
 
@@ -100,7 +105,11 @@ export function sanear(bruto: unknown): Estado {
     progreso: {
       puntos: entero(p.puntos, 0, Number.MAX_SAFE_INTEGER, 0),
       tiradas: entero(p.tiradas, 0, Number.MAX_SAFE_INTEGER, 0),
+      caras: entero(p.caras, 0, Number.MAX_SAFE_INTEGER, 0),
+      seises: entero(p.seises, 0, Number.MAX_SAFE_INTEGER, 0),
+      cantos: entero(p.cantos, 0, Number.MAX_SAFE_INTEGER, 0),
       logros: texto(p.logros),
+      funciones: texto(p.funciones),
       disenos,
       disenoActivo: activo,
     },

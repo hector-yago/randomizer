@@ -1,4 +1,5 @@
-import { anotar } from '../core/estado';
+import { desbloqueada, FUNCION_DADO } from '../core/progreso';
+import { registrarTirada } from '../core/tirada';
 import { pitar } from '../core/efectos';
 import { escenario } from '../core/escenario';
 import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido, type Tipo } from '../core/rapida';
@@ -32,9 +33,10 @@ function rapidas(): HTMLElement {
       resultado.textContent = '…';
       const v = aVisual(tipo, t.resultado);
       await (typeof v === 'number' ? escenario.dado(v) : escenario.moneda(v));
-      tienda.cambiar((e) => anotar(e, t));
+      registrarTirada(t, typeof v === 'number' ? { metodo: 'dado', valor: v, caras: 6 } : { metodo: 'moneda', valor: v });
       resultado.textContent = `${tipo === 'moneda' ? 'Moneda' : 'Dado'}: ${t.resultado}`;
       botones.forEach((x) => (x.disabled = false));
+      bloqueo();
       navigator.vibrate?.(40);
       const a = tienda.leer().ajustes;
       if (tipo === 'moneda' ? a.sonidoMoneda : a.sonidoDado) pitar();
@@ -42,6 +44,14 @@ function rapidas(): HTMLElement {
     botones.push(b);
     acciones.append(b);
   }
+  const bloqueo = (): void => {
+    const b = botones[1];
+    const libre = desbloqueada(tienda.leer().progreso, FUNCION_DADO);
+    b.disabled = !libre;
+    b.textContent = libre ? NOMBRE_TIPO_ACCESO.dado : 'Dado bloqueado (haz 3 tiradas)';
+  };
+  tienda.suscribir(bloqueo);
+  bloqueo();
   s.append(h, escenario.el, acciones, resultado);
   return s;
 }
