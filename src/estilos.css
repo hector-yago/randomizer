@@ -278,3 +278,5 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .submenus { display: flex; gap: 8px; width: 100%; }
 .submenus .boton { flex: 1; padding: 8px 4px; }
 .submenus .boton[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+
+.vista-lista { width: 100%; }

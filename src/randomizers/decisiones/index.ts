@@ -152,6 +152,12 @@ export const decisiones: Randomizer = {
     const ul = document.createElement('ul');
     ul.className = 'lista';
 
+    const repetir = boton('Volver a reproducir', '', () => {
+      const d = actual && lista.find((x) => x.id === actual!.id);
+      if (d) void reproducir(d);
+    });
+    repetir.hidden = true;
+
     const aviso = (m: string): void => {
       error.textContent = m;
     };
@@ -182,6 +188,55 @@ export const decisiones: Randomizer = {
       ir('lista');
     }
 
+    let actual: Decision | null = null;
+    async function reproducir(d: Decision): Promise<void> {
+      actual = d;
+      ultimo.textContent = '…';
+      ir('resultados');
+      ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      repetir.disabled = true;
+      const n = numTiradas(d);
+      const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
+      const piezas = prepararEscena(simultaneo ? n : 1, d.titulo, d.opciones);
+      const resultados: string[] = [];
+      const lote = `${d.id}-${Date.now()}`;
+      const tirar = async (esc: Escenario, r: string): Promise<void> => {
+        const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+        await (d.metodo === 'moneda' ? esc.moneda(lado) : esc.dado(d.opciones.indexOf(r) + 1));
+        contar(r);
+      };
+      const anotar = (r: string): void => {
+        const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+        const valor = d.opciones.indexOf(r) + 1;
+        lista = registrar(lista, d.id, r);
+        const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
+        if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r, lote }, hecho, (e) => ({ ...e, decisiones: lista })))
+          aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+        resultados.push(r);
+      };
+      if (simultaneo) {
+        const rs = Array.from({ length: n }, () => jugar(d));
+        await Promise.all(rs.map((r, i) => tirar(piezas[i], r)));
+        rs.forEach(anotar);
+      } else {
+        for (let i = 0; i < n; i++) {
+          const r = jugar(d);
+          await tirar(piezas[0], r);
+          anotar(r);
+        }
+      }
+      pintar();
+      const v = n > 1 ? veredicto(d.opciones, resultados) : '';
+      ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}${v ? ` — ${v}` : ''}`;
+      veredictoEl.textContent = v;
+      veredictoEl.hidden = !v;
+      navigator.vibrate?.(40);
+      const aj = almacen.leer().ajustes;
+      if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
+      repetir.disabled = false;
+      repetir.hidden = false;
+    }
+
     function pintar(): void {
       ul.replaceChildren();
       if (!lista.length) {
@@ -196,56 +251,11 @@ export const decisiones: Randomizer = {
         li.className = 'tarjeta';
         const h = document.createElement('h3');
         h.textContent = d.titulo;
-        const ultima = d.historial[0];
-        const hist = document.createElement('p');
-        hist.className = 'resultado';
-        hist.hidden = !ultima;
-        hist.textContent = ultima ? ultima.opcion : '';
         const acciones = document.createElement('div');
         acciones.className = 'acciones';
         acciones.append(
           botonIcono('play', `Decidir: ${d.titulo}`, 'principal', async () => {
-            ultimo.textContent = '…';
-            ir('resultados');
-            ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
-            const n = numTiradas(d);
-            const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
-            const piezas = prepararEscena(simultaneo ? n : 1, d.titulo, d.opciones);
-            const resultados: string[] = [];
-            const lote = `${d.id}-${Date.now()}`;
-            const tirar = async (esc: Escenario, r: string): Promise<void> => {
-              const lado = r === d.opciones[0] ? 'cara' : 'cruz';
-              await (d.metodo === 'moneda' ? esc.moneda(lado) : esc.dado(d.opciones.indexOf(r) + 1));
-              contar(r);
-            };
-            const anotar = (r: string): void => {
-              const lado = r === d.opciones[0] ? 'cara' : 'cruz';
-              const valor = d.opciones.indexOf(r) + 1;
-              lista = registrar(lista, d.id, r);
-              const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
-              if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r, lote }, hecho, (e) => ({ ...e, decisiones: lista })))
-                aviso('No se pudo guardar: los datos se perderán al cerrar la app');
-              resultados.push(r);
-            };
-            if (simultaneo) {
-              const rs = Array.from({ length: n }, () => jugar(d));
-              await Promise.all(rs.map((r, i) => tirar(piezas[i], r)));
-              rs.forEach(anotar);
-            } else {
-              for (let i = 0; i < n; i++) {
-                const r = jugar(d);
-                await tirar(piezas[0], r);
-                anotar(r);
-              }
-            }
-            pintar();
-            const v = n > 1 ? veredicto(d.opciones, resultados) : '';
-            ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}${v ? ` — ${v}` : ''}`;
-            veredictoEl.textContent = v;
-            veredictoEl.hidden = !v;
-            navigator.vibrate?.(40);
-            const aj = almacen.leer().ajustes;
-            if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
+            await reproducir(d);
           }),
           botonIcono('edit', `Editar: ${d.titulo}`, '', () => {
             editando = d.id;
@@ -269,7 +279,7 @@ export const decisiones: Randomizer = {
             pintar();
           }),
         );
-        li.append(h, hist, acciones);
+        li.append(h, acciones);
         ul.append(li);
       }
     }
@@ -294,12 +304,10 @@ export const decisiones: Randomizer = {
     const vistaCrear = document.createElement('section');
     vistaCrear.append(form);
     const vistaLista = document.createElement('section');
+    vistaLista.className = 'vista-lista';
     vistaLista.append(ul);
     const vistaResultados = document.createElement('section');
-    const sinResultados = document.createElement('p');
-    sinResultados.className = 'vacio';
-    sinResultados.textContent = 'Reproduce una decisión de la lista para ver su resultado.';
-    vistaResultados.append(sinResultados, rejilla, tabla, veredictoEl, ultimo);
+    vistaResultados.append(rejilla, tabla, veredictoEl, repetir, ultimo);
     const vistas: Record<Vista, HTMLElement> = { crear: vistaCrear, lista: vistaLista, resultados: vistaResultados };
     const barra = document.createElement('div');
     barra.className = 'submenus';
@@ -312,7 +320,6 @@ export const decisiones: Randomizer = {
         botones[k].setAttribute('aria-selected', String(k === v));
         botones[k].tabIndex = k === v ? 0 : -1;
       }
-      sinResultados.hidden = !rejilla.hidden;
     }
     for (const [k, t] of Object.entries(SUBMENUS) as Array<[Vista, string]>) {
       const b = boton(t, 'secundario', () => ir(k));
