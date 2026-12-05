@@ -4,7 +4,6 @@ import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
-import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
 const ICONO_TEMA: Record<Tema, NombreIcono> = { sistema: 'monitor', claro: 'sun', oscuro: 'moon' };
@@ -52,19 +51,11 @@ function datos(): HTMLElement[] {
     const vaciar = document.createElement('button');
     vaciar.type = 'button';
     vaciar.className = 'boton peligro';
-    vaciar.textContent = 'Vaciar histórico';
+    vaciar.append(icono('trash', 16), ' Vaciar histórico');
     vaciar.addEventListener('click', () => {
       if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
       almacen.cambiar(vaciarHistorial);
     });
-    const persistencia = document.createElement('p');
-    persistencia.className = 'contador';
-    persistencia.setAttribute('role', 'status');
-    const pintarPersistencia = (): void => {
-      persistencia.textContent = `Almacenamiento persistente: ${TEXTO_PERSISTENCIA[estadoPersistencia()]}`;
-    };
-    alCambiarPersistencia(pintarPersistencia);
-    pintarPersistencia();
     const exportarBtn = document.createElement('button');
     exportarBtn.type = 'button';
     exportarBtn.className = 'boton secundario';
@@ -106,7 +97,7 @@ function datos(): HTMLElement[] {
       if (!confirm('Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). ¿Continuar?')) return;
       mensaje.textContent = almacen.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
     });
-    return [exportarBtn, importarBtn, fichero, mensaje, persistencia, vaciar];
+    return [exportarBtn, importarBtn, fichero, mensaje, vaciar];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {

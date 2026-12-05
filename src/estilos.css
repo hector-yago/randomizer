@@ -235,3 +235,5 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .opcion-icono input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .opcion-icono:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .opcion-icono:has(input:focus-visible) { outline: 3px solid var(--fg); outline-offset: 2px; }
+.boton.peligro:has(svg) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.contador.version { text-align: center; }
