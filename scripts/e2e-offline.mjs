@@ -30,7 +30,7 @@ try {
   await pagina.waitForFunction(() => /^Moneda: (Cara|Cruz|¡De canto!)$/.test(document.querySelector('#panel-inicio .resultado')?.textContent ?? ''), null, { timeout: 20000 });
   paso(true, 'sin red: una tirada funciona y muestra resultado');
 
-  await pagina.getByRole('link', { name: 'Histórico' }).click();
+  await pagina.getByRole('link', { name: 'Resultados' }).click();
   await pagina.waitForSelector('#panel-historico:not([hidden])');
   paso((await pagina.locator('#panel-historico .fila-historico').count()) === 0, 'sin red: la tirada rápida no aparece en el histórico (solo decisiones)');
 } catch (e) {
