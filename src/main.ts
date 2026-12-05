@@ -3,11 +3,14 @@ import type { Randomizer } from './core/tipos';
 import { inicio } from './pantallas/inicio';
 import { historico } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
+import { simulador } from './pantallas/simulador';
 
 import { tienda } from './core/tienda';
 import { aplicarTema } from './core/tema';
 
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
+/** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
+const anexas: Array<[Randomizer, string]> = [[simulador, 'ajustes']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
@@ -60,12 +63,33 @@ for (const r of randomizers) {
 }
 document.body.append(nav);
 
+const padres = new Map<string, string>();
+for (const [r, padre] of anexas) {
+  const sec = document.createElement('section');
+  sec.id = `panel-${r.id}`;
+  sec.classList.add('panel');
+  sec.setAttribute('aria-labelledby', `titulo-${r.id}`);
+  const h = document.createElement('h2');
+  h.id = `titulo-${r.id}`;
+  h.textContent = r.nombre;
+  const volver = document.createElement('a');
+  volver.href = `#${padre}`;
+  volver.className = 'volver';
+  volver.textContent = '← Volver a Ajustes';
+  sec.append(volver, h);
+  r.montar(sec);
+  app.append(sec);
+  paneles.set(r.id, sec);
+  padres.set(r.id, padre);
+}
+
 /** Muestra el aleatorizador indicado en el hash (o el primero si no existe). */
 function seleccionar(): void {
   const id = paneles.has(location.hash.slice(1)) ? location.hash.slice(1) : randomizers[0].id;
   for (const [k, sec] of paneles) sec.hidden = k !== id;
+  const activa = padres.get(id) ?? id;
   for (const [k, a] of pestanas) {
-    if (k === id) a.setAttribute('aria-current', 'page');
+    if (k === activa) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
 }

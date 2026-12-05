@@ -1,8 +1,7 @@
-import { esperarSuspense, pitar, reducirMovimiento } from '../../core/efectos';
-import type { Randomizer } from '../../core/tipos';
-import { media } from '../../core/estadistica';
-import { tienda } from '../../core/tienda';
-import { avanzar, crearSimulacion, DEFECTO, LIMITES, TIRADAS_POR_BLOQUE, tirarDados, validar, type Simulacion } from './logica';
+import type { Randomizer } from '../core/tipos';
+import { media } from '../core/estadistica';
+import { tienda } from '../core/tienda';
+import { avanzar, crearSimulacion, LIMITES, TIRADAS_POR_BLOQUE, validar, type Simulacion } from '../randomizers/dado/logica';
 
 const MAX_BARRAS = 100;
 const PRESUPUESTO_MS = 12;
@@ -56,17 +55,25 @@ function campo(etiqueta: string, valor: number, min: number, max: number): { fil
   return { fila, input };
 }
 
-export const dado: Randomizer = {
-  id: 'dado',
-  nombre: 'Dados',
-  icono: '🎲',
-  descripcion: 'Uno o varios dados, con tiradas masivas',
+export const simulador: Randomizer = {
+  id: 'simulador',
+  nombre: 'Simulador',
+  icono: '📊',
+  descripcion: 'Tiradas masivas con histograma',
   montar(el) {
     el.classList.add('dado');
 
     const form = document.createElement('div');
     form.className = 'formulario';
-    const nTiradas = campo('Tiradas', DEFECTO.tiradas, LIMITES.tiradas.min, LIMITES.tiradas.max);
+    const nTiradas = campo('Tiradas', 100_000, LIMITES.tiradas.min, LIMITES.tiradas.max);
+    const config = document.createElement('p');
+    config.className = 'contador';
+    const pintarConfig = (): void => {
+      const { dados, caras } = tienda.leer().ajustes;
+      config.textContent = `${dados} ${dados === 1 ? 'dado' : 'dados'} de ${caras} caras (se cambia en Ajustes)`;
+    };
+    tienda.suscribir(pintarConfig);
+    pintarConfig();
     nTiradas.input.className = 'ancho';
     form.append(nTiradas.fila);
 
@@ -87,7 +94,7 @@ export const dado: Randomizer = {
 
     const boton = document.createElement('button');
     boton.className = 'boton';
-    boton.textContent = 'Tirar dados';
+    boton.textContent = 'Simular';
 
     const error = document.createElement('p');
     error.className = 'error';
@@ -110,14 +117,6 @@ export const dado: Randomizer = {
     resumen.setAttribute('role', 'status');
     resumen.setAttribute('aria-live', 'polite');
 
-    const piezas = document.createElement('div');
-    piezas.className = 'dados';
-    piezas.setAttribute('role', 'status');
-    piezas.setAttribute('aria-live', 'polite');
-
-    const total = document.createElement('p');
-    total.className = 'resultado';
-
     let cancelado = false;
     cancelar.addEventListener('click', () => {
       cancelado = true;
@@ -129,8 +128,6 @@ export const dado: Randomizer = {
       boton.disabled = true;
       progresoBox.hidden = false;
       barra.value = 0;
-      piezas.replaceChildren();
-      total.textContent = '';
       resumen.replaceChildren();
       try {
         while (sim.tiradas < tiradas && !cancelado) {
@@ -169,43 +166,16 @@ export const dado: Randomizer = {
       );
     }
 
-    boton.addEventListener('click', async () => {
-      const { dados, caras, sonidoDado } = tienda.leer().ajustes;
+    boton.addEventListener('click', () => {
+      const { dados, caras } = tienda.leer().ajustes;
       const tiradas = nTiradas.input.valueAsNumber;
       const msg = validar({ dados, caras, tiradas });
       error.textContent = msg ?? '';
       if (msg) return;
       resumen.replaceChildren();
-      if (tiradas > 1) {
-        void masivo(dados, caras, tiradas);
-        return;
-      }
-      const { valores, total: suma } = tirarDados({ dados, caras });
-      boton.disabled = true;
-      piezas.replaceChildren();
-      total.textContent = '';
-      if (!reducirMovimiento()) {
-        piezas.classList.remove('sacude');
-        void piezas.offsetWidth; // reinicia la animación
-        piezas.classList.add('sacude');
-      }
-      await esperarSuspense();
-      piezas.classList.remove('sacude');
-      boton.disabled = false;
-      piezas.replaceChildren(
-        ...valores.map((v) => {
-          const d = document.createElement('span');
-          d.className = 'pieza-dado';
-          d.textContent = String(v);
-          d.setAttribute('aria-label', `Dado: ${v}`);
-          return d;
-        }),
-      );
-      total.textContent = dados > 1 ? `Total: ${suma}` : '';
-      navigator.vibrate?.(40);
-      if (sonidoDado) pitar();
+      void masivo(dados, caras, tiradas);
     });
 
-    el.append(form, atajos, boton, progresoBox, error, piezas, total, resumen);
+    el.append(config, form, atajos, boton, progresoBox, error, resumen);
   },
 };
