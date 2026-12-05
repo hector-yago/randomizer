@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402) y parte 2 (tarea 403). El resto de secciones sigue en 0.4.0 hasta sus tareas (404-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) y `producto` (tarea 404). El resto de secciones sigue en 0.4.0 hasta sus tareas (405-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -206,6 +206,29 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Transiciones de 150 ms solo en color/fondo/borde/sombra/opacidad; movimiento reducido | Parcial | `filter` y `transform` en `.boton`; reduced-motion solo cubre `.pieza` y `.boton`. #455 |
 | Progreso con barra si se conoce el porcentaje | Cumple | `<progress>` en Logros. |
 | Breadcrumb, stepper, accordion, toolbar, chips, badges, formulario agrupado, ventana, reglas-lista | No aplica | La app no tiene esos componentes; los chips de Inicio son un selector exclusivo con `aria-pressed` y 44 px (manda `movil`). |
+
+## producto (idioma, formatos, microcopy, glosario)
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación va en la tarea 405.
+
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| UI en es-ES; `lang="es"` | Cumple | `index.html`; todos los textos en castellano. |
+| Ningún texto visible en el código; claves en `src/i18n/<idioma>.json` | No cumple | Textos en los `.ts`; no existe `src/i18n`. #458 |
+| Código (identificadores, rutas, logs) en inglés | No cumple | Carpetas y funciones en castellano. #459 |
+| Errores de datos ya en castellano | Cumple | Mensajes de `intercambio.ts` y `logica.ts` salen en castellano. |
+| Fecha `dd/MM/yyyy`, hora 24 h, `Europe/Madrid` al mostrar | No aplica | La app no muestra fechas ni horas. |
+| Almacenar en UTC ISO-8601 | Cumple | `anotar` y `registrar` guardan `toISOString()`. |
+| Día de calendario en `Europe/Madrid` | No cumple | Nombre del fichero exportado con día UTC y nombre antiguo de la app. #465 |
+| Números con la API de localización | No cumple | Puntos y precios sin formato. #466 |
+| Orden de textos con `localeCompare('es')` | No aplica | No se ordenan textos. |
+| Tuteo, llano, sin jerga | Parcial | Mensajes de importación con «JSON» y «esquema». #463 |
+| Un concepto, un verbo; vocabulario del glosario | No cumple | Borrar frente a Eliminar (#460); «Lanzar moneda» frente a tiradas y «Resultados» con dos significados (#464). |
+| Error: qué pasó y qué hacer, sin trazas | Parcial | Los de guardado y tienda sí; los de importación no. #463 |
+| Destructivas: nombrar lo que se elimina y confirmar | Cumple | «Se borrará «X» y su historial…». |
+| Estados vacíos: qué falta y acción | Parcial | Frase sin botón. #449 |
+| Sin signos de exclamación | No cumple | «¡De canto!» en `src/core/rapida.ts` y `src/juego/catalogo-logros.ts` (el hub dice `moneda/logica.ts`; la ubicación correcta es esta). #462 |
+| `docs/glosario.md` del proyecto | No cumple | No existe. #461 |
 
 ## calidad
 
