@@ -18,7 +18,7 @@ const pestanas = new Map<string, HTMLAnchorElement>();
 
 const cabecera = document.createElement('header');
 const titulo = document.createElement('h1');
-titulo.textContent = 'Randomizer';
+titulo.textContent = 'A Suertes';
 cabecera.append(titulo);
 document.body.prepend(cabecera);
 const salto = document.createElement('a');

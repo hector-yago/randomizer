@@ -1,4 +1,4 @@
-﻿# randomizer
+﻿# A Suertes
 
 PWA de aleatorizadores (moneda y dados, con tiradas masivas e histograma). Funciona sin conexión y se instala en el móvil.
 
