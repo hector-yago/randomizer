@@ -8,7 +8,7 @@ import { servirDist } from './servidor.mjs';
 
 const { base, cerrar } = await servirDist();
 
-const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'ajustes-apariencia', 'logros', 'tienda', 'ajustes-datos'];
+const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'logros', 'tienda'];
 
 // Datos típicos: decisiones, 14 tiradas e historial de progreso.
 const ahora = Date.now();

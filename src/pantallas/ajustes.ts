@@ -34,56 +34,14 @@ function grupo<T extends string>(
   return f;
 }
 
-function enlace(href: string, texto: string, clase = 'boton secundario'): HTMLAnchorElement {
-  const a = document.createElement('a');
-  a.className = clase;
-  a.href = href;
-  a.textContent = texto;
-  return a;
+function apariencia(): HTMLElement[] {
+  const a = almacen.leer().ajustes;
+  return [
+      grupo<Tema>('Apariencia', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
+  ];
 }
 
-/** Ajustes: lista de secciones; cada una abre su subpantalla. */
-export const ajustes: Randomizer = {
-  id: 'ajustes',
-  nombre: 'Ajustes',
-  icono: '⚙️',
-  descripcion: 'Tema, suspense y configuración',
-  montar(el) {
-    el.classList.add('ajustes');
-    const ul = document.createElement('ul');
-    ul.className = 'lista secciones';
-    for (const [id, texto] of [
-      ['ajustes-apariencia', 'Apariencia'],
-      ['ajustes-datos', 'Datos'],
-    ]) {
-      const li = document.createElement('li');
-      li.append(enlace(`#${id}`, `${texto}  ›`, 'fila-seccion'));
-      ul.append(li);
-    }
-    const version = document.createElement('p');
-    version.className = 'contador version';
-    version.textContent = `Versión ${__VERSION_APP__}`;
-    el.append(ul, version);
-  },
-};
-
-export const ajustesApariencia: Randomizer = {
-  id: 'ajustes-apariencia',
-  nombre: 'Apariencia',
-  montar(el) {
-    el.classList.add('ajustes');
-    const a = almacen.leer().ajustes;
-    el.append(
-      grupo<Tema>('Tema', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
-    );
-  },
-};
-
-export const ajustesDatos: Randomizer = {
-  id: 'ajustes-datos',
-  nombre: 'Datos',
-  montar(el) {
-    el.classList.add('ajustes');
+function datos(): HTMLElement[] {
     const vaciar = document.createElement('button');
     vaciar.type = 'button';
     vaciar.className = 'boton peligro';
@@ -137,9 +95,32 @@ export const ajustesDatos: Randomizer = {
       if (!confirm('Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). ¿Continuar?')) return;
       mensaje.textContent = almacen.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
     });
-    el.append(exportarBtn, importarBtn, fichero, mensaje, persistencia, vaciar);
+    return [exportarBtn, importarBtn, fichero, mensaje, persistencia, vaciar];
+}
+
+function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
+  const s = document.createElement('section');
+  s.className = 'ajustes-seccion';
+  const h = document.createElement('h3');
+  h.textContent = titulo;
+  const c = document.createElement('div');
+  c.className = 'ajustes';
+  c.append(...hijos);
+  s.append(h, c);
+  return s;
+}
+
+/** Ajustes: Apariencia y Datos directamente, sin submenús. */
+export const ajustes: Randomizer = {
+  id: 'ajustes',
+  nombre: 'Ajustes',
+  icono: '⚙️',
+  descripcion: 'Apariencia y datos',
+  montar(el) {
+    el.classList.add('ajustes');
+    const version = document.createElement('p');
+    version.className = 'contador version';
+    version.textContent = `Versión ${__VERSION_APP__}`;
+    el.append(...apariencia(), seccion('Datos', datos()), version);
   },
 };
-
-/** Subpantallas de Ajustes. */
-export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesDatos];
