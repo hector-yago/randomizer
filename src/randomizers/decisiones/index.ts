@@ -12,6 +12,8 @@ import {
   type Decision, type Metodo, type Modo,
 } from './logica';
 
+type Vista = 'crear' | 'lista' | 'resultados';
+const SUBMENUS: Record<Vista, string> = { crear: 'Crear', lista: 'Lista', resultados: 'Resultados' };
 const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
 
 function campo(texto: string, control: HTMLElement): HTMLLabelElement {
@@ -177,6 +179,7 @@ export const decisiones: Randomizer = {
       persistir();
       limpiar();
       pintar();
+      ir('lista');
     }
 
     function pintar(): void {
@@ -184,7 +187,7 @@ export const decisiones: Randomizer = {
       if (!lista.length) {
         const li = document.createElement('li');
         li.className = 'vacio';
-        li.textContent = 'Aún no hay decisiones. Crea la primera arriba.';
+        li.textContent = 'Aún no hay decisiones. Crea la primera en «Crear».';
         ul.append(li);
         return;
       }
@@ -203,6 +206,7 @@ export const decisiones: Randomizer = {
         acciones.append(
           botonIcono('play', `Decidir: ${d.titulo}`, 'principal', async () => {
             ultimo.textContent = '…';
+            ir('resultados');
             ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
             const n = numTiradas(d);
             const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
@@ -254,6 +258,7 @@ export const decisiones: Randomizer = {
             guardarBtn.textContent = 'Guardar cambios';
             cancelar.hidden = false;
             aviso('');
+            ir('crear');
             titulo.focus();
           }),
           botonIcono('trash', `Borrar: ${d.titulo}`, 'peligro', async () => {
@@ -286,7 +291,37 @@ export const decisiones: Randomizer = {
     guardarBtn.type = 'submit';
     form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
-    el.append(form, rejilla, tabla, veredictoEl, ultimo, ul);
+    const vistaCrear = document.createElement('section');
+    vistaCrear.append(form);
+    const vistaLista = document.createElement('section');
+    vistaLista.append(ul);
+    const vistaResultados = document.createElement('section');
+    const sinResultados = document.createElement('p');
+    sinResultados.className = 'vacio';
+    sinResultados.textContent = 'Reproduce una decisión de la lista para ver su resultado.';
+    vistaResultados.append(sinResultados, rejilla, tabla, veredictoEl, ultimo);
+    const vistas: Record<Vista, HTMLElement> = { crear: vistaCrear, lista: vistaLista, resultados: vistaResultados };
+    const barra = document.createElement('div');
+    barra.className = 'submenus';
+    barra.setAttribute('role', 'tablist');
+    barra.setAttribute('aria-label', 'Decisiones');
+    const botones = {} as Record<Vista, HTMLButtonElement>;
+    function ir(v: Vista): void {
+      for (const k of Object.keys(vistas) as Vista[]) {
+        vistas[k].hidden = k !== v;
+        botones[k].setAttribute('aria-selected', String(k === v));
+        botones[k].tabIndex = k === v ? 0 : -1;
+      }
+      sinResultados.hidden = !rejilla.hidden;
+    }
+    for (const [k, t] of Object.entries(SUBMENUS) as Array<[Vista, string]>) {
+      const b = boton(t, 'secundario', () => ir(k));
+      b.setAttribute('role', 'tab');
+      botones[k] = b;
+      barra.append(b);
+    }
+    el.append(barra, vistaCrear, vistaLista, vistaResultados);
     pintar();
+    ir('lista');
   },
 };

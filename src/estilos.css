@@ -273,3 +273,8 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .rejilla-escenas.multi .escena { margin: -36px; transform: scale(.6); }
 .tabla-resultados th:first-child, .tabla-resultados td:first-child { width: auto; }
 .tabla-resultados th:last-child, .tabla-resultados td:last-child { width: 5rem; text-align: right; }
+
+/* Decisiones: submenús (crear, lista, resultados). */
+.submenus { display: flex; gap: 8px; width: 100%; }
+.submenus .boton { flex: 1; padding: 8px 4px; }
+.submenus .boton[aria-selected="true"] { background: var(--fg); color: var(--bg); }
