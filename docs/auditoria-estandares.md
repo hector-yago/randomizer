@@ -1,7 +1,7 @@
 # Auditoría de estándares
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
-Fecha: 2026-12-05 · App: A Suertes 0.4.0 · Perfil: PWA (`perfiles/web-spa`).
+Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
