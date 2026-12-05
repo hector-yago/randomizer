@@ -1,6 +1,7 @@
 import { tienda } from '../core/tienda';
 import { MAX_MONEDAS } from '../randomizers/moneda/logica';
 import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
+import { dado } from '../randomizers/dado';
 import type { Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
@@ -101,5 +102,13 @@ export const ajustes: Randomizer = {
         sonido(a.sonidoDado, (sonidoDado) => cambiar({ sonidoDado })),
       ),
     );
+    // Provisional: el simulador pasa a su propia pantalla en una tarea posterior.
+    const sim = document.createElement('section');
+    sim.className = 'subpanel';
+    const h = document.createElement('h3');
+    h.textContent = 'Simulador';
+    sim.append(h);
+    dado.montar(sim);
+    el.append(sim);
   },
 };
