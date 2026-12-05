@@ -1,8 +1,5 @@
 ﻿export type Lado = 'cara' | 'cruz';
-/** Generador de bytes aleatorios (inyectable para tests). */
-export type Generador = (n: number) => Uint8Array;
-
-export const generadorCripto: Generador = (n) => crypto.getRandomValues(new Uint8Array(n));
+import { generadorCripto, type Generador } from '../../core/azar';
 
 /** Lanza una moneda: usa el bit bajo de un byte, sin sesgo (256 es par). */
 export function lanzar(gen: Generador = generadorCripto): Lado {

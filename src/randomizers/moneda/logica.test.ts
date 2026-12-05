@@ -1,5 +1,6 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { crearContador, lanzar, lanzarContando, generadorCripto } from './logica';
+import { generadorCripto } from '../../core/azar';
+import { crearContador, lanzar, lanzarContando } from './logica';
 
 describe('moneda', () => {
   it('usa el generador inyectado', () => {
