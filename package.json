@@ -13,6 +13,7 @@
     "capturas": "node scripts/capturas.mjs"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "playwright": "^1.65.2",
     "typescript": "~5.6.3",
     "vite": "^6.0.0",
