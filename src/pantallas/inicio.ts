@@ -1,6 +1,7 @@
 import { anotar } from '../core/estado';
-import { esperarSuspense, pitar } from '../core/efectos';
-import { NOMBRE_TIPO_ACCESO, tirarRapido, type Tipo } from '../core/rapida';
+import { pitar } from '../core/efectos';
+import { escenario } from '../core/escenario';
+import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido, type Tipo } from '../core/rapida';
 import { tienda } from '../core/tienda';
 import type { Randomizer } from '../core/tipos';
 import { decisiones } from '../randomizers/decisiones';
@@ -29,7 +30,8 @@ function rapidas(): HTMLElement {
       const t = tirarRapido(tipo);
       botones.forEach((x) => (x.disabled = true));
       resultado.textContent = '…';
-      await esperarSuspense();
+      const v = aVisual(tipo, t.resultado);
+      await (typeof v === 'number' ? escenario.dado(v) : escenario.moneda(v));
       tienda.cambiar((e) => anotar(e, t));
       resultado.textContent = `${tipo === 'moneda' ? 'Moneda' : 'Dado'}: ${t.resultado}`;
       botones.forEach((x) => (x.disabled = false));
@@ -40,7 +42,7 @@ function rapidas(): HTMLElement {
     botones.push(b);
     acciones.append(b);
   }
-  s.append(h, acciones, resultado);
+  s.append(h, escenario.el, acciones, resultado);
   return s;
 }
 

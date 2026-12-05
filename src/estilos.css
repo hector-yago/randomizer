@@ -119,3 +119,15 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
 .grupo { border: 1px solid var(--border); border-radius: var(--radio); padding: 8px 16px 12px; margin: 0; }
 .grupo legend { font-weight: 600; padding: 0 8px; }
 .opcion input[type='radio'] { accent-color: var(--accent); }
+.escenario { display: grid; place-items: center; width: 100%; min-height: 180px; }
+.cara-dado {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: 700;
+  color: var(--fg); background: var(--surface); border: 4px solid var(--border); border-radius: 18px; backface-visibility: hidden;
+}
+.cara-dado.f1 { transform: translateZ(80px); }
+.cara-dado.f2 { transform: rotateY(180deg) translateZ(80px); }
+.cara-dado.f3 { transform: rotateY(90deg) translateZ(80px); }
+.cara-dado.f4 { transform: rotateY(-90deg) translateZ(80px); }
+.cara-dado.f5 { transform: rotateX(90deg) translateZ(80px); }
+.cara-dado.f6 { transform: rotateX(-90deg) translateZ(80px); }
+.pieza.revelado .cara-moneda, .pieza.revelado .cara-dado { box-shadow: 0 0 0 4px var(--accent); }

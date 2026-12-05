@@ -12,4 +12,10 @@ export function tirarRapido(tipo: Tipo, gen: Generador = generadorCripto): Pick<
   return { origen: null, metodo: tipo, resultado };
 }
 
+/** Resultado de una tirada rápida en forma visual: lado de la moneda o valor del dado. */
+export function aVisual(tipo: Tipo, resultado: string): Resultado | number {
+  if (tipo === 'dado') return Number(resultado);
+  return resultado === NOMBRE_LADO.cruz ? 'cruz' : resultado === NOMBRE_LADO.canto ? 'canto' : 'cara';
+}
+
 export const NOMBRE_TIPO_ACCESO: Record<Tipo, string> = { moneda: 'Lanzar moneda', dado: 'Lanzar dado (d6)' };
