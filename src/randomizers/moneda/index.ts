@@ -7,6 +7,8 @@ const DURACION_MS = 1000;
 export const moneda: Randomizer = {
   id: 'moneda',
   nombre: 'Moneda',
+  icono: '🪙',
+  descripcion: 'Cara o cruz',
   montar(el) {
     const contador = crearContador();
     let giros = 0;

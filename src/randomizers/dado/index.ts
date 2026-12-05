@@ -58,6 +58,8 @@ function campo(etiqueta: string, valor: number, min: number, max: number): { fil
 export const dado: Randomizer = {
   id: 'dado',
   nombre: 'Dados',
+  icono: '🎲',
+  descripcion: 'Uno o varios dados, con tiradas masivas',
   montar(el) {
     el.classList.add('dado');
 
