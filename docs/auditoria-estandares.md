@@ -2,6 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
+Reauditado el 2026-12-06 (app 0.18.1, tarea 401): `perfiles/web-spa` y `CLAUDE.md` global/proyecto. El resto de secciones sigue en 0.4.0 hasta sus tareas (402-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -9,40 +10,63 @@ Los incumplimientos enlazan a su tarea del hub (`#N`) o a una excepción (`EX-n`
 
 ## perfiles/web-spa/general.md
 
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub). Lo anterior era de 0.4.0.
+
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Stack `js-plano` o `angular-typescript` declarado en `CLAUDE.md` | No cumple | La app es TypeScript + Vite sin framework y `CLAUDE.md` no declara stack. EX-1 |
-| Sin backend, telemetría ni push; datos solo en el dispositivo | Cumple | Todo en `localStorage` (`src/core/estado.ts`). |
-| Exportar e importar los datos | No cumple | No existe. #345 |
+| Stack `js-plano` o `angular-typescript` declarado en `CLAUDE.md` | No cumple | TypeScript + Vite sin framework; `CLAUDE.md` no declara stack. EX-1 |
+| Sin backend, telemetría ni push; datos solo en el dispositivo | Cumple | Documento en `localStorage` (`src/core/estado.ts`, ADR 0003). Que el documento no esté en IndexedDB y las copias automáticas se revisan en la auditoría de `ingenieria`. |
+| Exportar e importar los datos | Cumple | Ajustes → Datos (`src/core/intercambio.ts`, ADR 0003). Antes: #345 |
 | Sin `.env` por defecto | Cumple | No hay ficheros `.env`. |
-| En local siempre `localhost`, nunca `127.0.0.1` | No cumple | `scripts/capturas.mjs` sirve y navega en `127.0.0.1`. EX-2 |
+| En local siempre `localhost`, nunca `127.0.0.1` | Cumple | Sin `127.0.0.1` en `scripts/` ni `src/`; `scripts/servidor.mjs` escucha en `localhost`. EX-2 retirada. |
 | Publicar en GitHub Pages tras cada release | Cumple | `.github/workflows/deploy.yml` en push a `main`. |
-| Escaneo de secretos del repo antes de publicar | No cumple | No hay escaneo. Propuesta (P-1) |
-| Sin CI por defecto: mismos pasos que `templates/ci-web-plano.yml` en local | Parcial | El workflow solo construye; `npm test` no forma parte del despliegue. Propuesta (P-2) |
-| Reglas de `ux` aplicables: accesibilidad, tema, color, tipografía y estados | Ver secciones `ux` | — |
+| Escaneo de secretos del repo antes de publicar | No cumple | No hay escaneo. #409 (antes P-1) |
+| Sin CI por defecto: mismos pasos que `templates/ci-web-plano.yml` | Parcial | El workflow solo hace `npm ci` y `npm run build`; `npm test`, `npm run e2e` y `npm audit` solo en local. #410 (antes P-2) |
+| Reglas de `ux` aplicables | Ver secciones `ux` | — |
 
 ## perfiles/web-spa/pwa.md
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | README explica la instalación en iPhone | Cumple | `README.md`, «Instalar en iPhone». |
 | Prueba manual en iPhone real al tocar manifest, SW o almacenamiento | No verificable | Sin registro de prueba en iPhone. |
 | Manifest: `name`, `short_name`, `start_url`, `scope` relativos, `display: standalone`, `theme_color`, `background_color` | Cumple | `public/manifest.webmanifest`. |
-| Manifest: `id` | No cumple | Falta. Propuesta (P-3) |
-| Iconos 192 y 512 `any`, 512 `maskable` y SVG | No cumple | Hay 180 y 512 con `purpose: "any maskable"` juntos; sin 192 ni SVG. Propuesta (P-3) |
+| Manifest: `id` | No cumple | Falta. #411 (antes P-3) |
+| Iconos 192 y 512 `any`, 512 `maskable` y SVG | No cumple | Hay 180 y 512 con `purpose: "any maskable"` junto; sin 192 ni SVG. #412 (antes P-3) |
 | `index.html`: `viewport-fit=cover`, `apple-touch-icon` | Cumple | `index.html`. |
-| `index.html`: `theme-color` por esquema claro y oscuro | No cumple | Un solo meta. #343 |
-| `index.html`: `apple-mobile-web-app-capable` y `apple-mobile-web-app-title` | No cumple | Faltan. Propuesta (P-3) |
-| SW: red primero con caché de respaldo y `index.html` como último recurso | No cumple | `vite.config.ts` es caché-primero. #346 |
-| SW: caché `<app>-<versión>` | No cumple | Usa `randomizer-<marca de tiempo>`. #346 |
-| SW: al activar borra cachés propias antiguas | Cumple | Evento `activate` en `vite.config.ts`. |
-| Lista de ficheros del shell completa y con test que lo comprueba | Parcial | La lista se genera del bundle (completa) pero no hay test. #346 |
-| Funciona sin conexión tras la primera visita; e2e sin red | Parcial | Precache implementado; sin e2e. #347 |
-| Se actualiza al abrirla con conexión | Cumple | `skipWaiting` + `clients.claim` con caché nueva por build. |
-| Sin push ni notificaciones del sistema | Cumple | No se usan. |
-| `navigator.storage.persist()` al arrancar y resultado en Ajustes | No cumple | No se llama. #344 |
-| Puertas de prueba solo en `localhost` | Cumple | No existen. |
+| `index.html`: `theme-color` por esquema claro y oscuro | Cumple | Dos metas con `media`. Antes: #343 |
+| `index.html`: `apple-mobile-web-app-capable` y `apple-mobile-web-app-title` | No cumple | Faltan. #413 (antes P-3) |
+| SW: red primero con caché de respaldo y `index.html` como último recurso | Cumple | `src/sw/generar.ts` (índice red primero, assets caché primero), ADR 0002. Antes: #346 |
+| SW: caché `<app>-<versión>` | Parcial | `randomizer-<versión>-<huella>`; justificado solo en el ADR 0002. #414 |
+| SW: al activar borra cachés propias antiguas | Cumple | Evento `activate`; test en `src/sw/generar.test.ts`. |
+| Lista de ficheros del shell completa y con test que lo comprueba | Cumple | Lista generada del bundle y de `public/`; test «precarga todos los ficheros del shell». |
+| Funciona sin conexión tras la primera visita; e2e sin red | Cumple | `npm run e2e` (Playwright, ver EX-6). Antes: #347 |
+| Se actualiza al abrirla con conexión | Cumple | Índice red primero, `skipWaiting` + `clients.claim`. |
+| Sin push ni notificaciones del sistema | Cumple | No se usan ni `setAppBadge`. |
+| `navigator.storage.persist()` al arrancar y resultado en Ajustes | Parcial | Se pide en `main.ts`, pero ninguna pantalla muestra el resultado (código muerto en `src/core/persistencia.ts`). #415 (antes #344) |
+| Puertas de prueba solo en `localhost` | Cumple | No existen (`?hoy` y globales ausentes). |
 | HTTP solo en `localhost`; fuera, HTTPS | Cumple | GitHub Pages sirve por HTTPS. |
+
+## CLAUDE.md global, rules y CLAUDE.md del proyecto
+
+Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
+
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Global: `CLAUDE.md` de proyecto con `perfil`, `estándares: vX.Y.Z` y contexto | No cumple | `perfil: PWA` (el perfil es `web-spa`), `estándares: v1` sin subir con la app, sin tipo ni contexto. #416 |
+| Global: ≤ 30 líneas | Cumple | 20 líneas. |
+| Global: excepciones a los estándares con motivo | No cumple | Solo en esta auditoría. #418 |
+| Global: stack declarado | No cumple | EX-1 |
+| Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | No cumple | Solo `decisiones/` lo tiene; moneda y dado van por `src/pantallas/inicio.ts`. #417 |
+| Proyecto: `src/core/`, `src/juego/`, `public/`, `vite.config.ts` (plugin de `sw.js`) | Cumple | Coincide con el árbol. |
+| Proyecto: comandos `dev`, `build`, `preview`, `capturas`, `e2e` | Cumple | `package.json`; `capturas` falla con scroll a 375×667 y usa `PW_CANAL`; `e2e` comprueba la tirada rápida fuera del histórico. |
+| Proyecto: sin framework, TypeScript estricto, `base: './'`, textos en español | Cumple | `vite.config.ts`, `tsconfig.json`. |
+| Proyecto: aleatoriedad con `crypto.getRandomValues` | No verificable | Revisar en la auditoría de `ingenieria`. |
+| Proyecto: `docs/` con ADR, `datos-y-migraciones.md` y esta auditoría, enlazados desde el README | Cumple | `docs/` y `README.md`. |
+| Rules (`innegociables.md`, `registro-hub.md`) | Cumple en lo de este área | Sin `.env` ni secretos a la vista en el repo (TLS y supresiones no revisados aquí); vulnerabilidades y despliegues se revisan en `calidad`/`seguridad` y `entrega`. |
+| Índice global: carpetas de `standards/` citadas existen | Cumple | `calidad`, `docs`, `entrega`, `general`, `ia`, `ingenieria`, `perfiles`, `proceso`, `producto`, `seguridad`, `stacks`, `ux`. |
 
 ## ux/*/movil.md
 
@@ -176,9 +200,9 @@ Los incumplimientos enlazan a su tarea del hub (`#N`) o a una excepción (`EX-n`
 ## Excepciones y propuestas
 
 - **EX-1** Stack: TypeScript + Vite sin framework no coincide con `js-plano` ni `angular-typescript`; decidir si se declara «js-plano con TypeScript» en `CLAUDE.md`.
-- **EX-2** `scripts/capturas.mjs` usa `127.0.0.1`: es un servidor efímero sin datos reales; se acepta hasta cambiarlo a `localhost`.
+- **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
 - **EX-3** Botón principal de Inicio como barra de 56 px centrada (decisión de #339, alternativa A) en lugar de flotante redondo de 58 px.
 - **EX-4** Histórico compacto con filtro en «…» para evitar scroll (decisión de #340); incumple altura de fila y posición del filtro de `ux/tablas/movil.md`.
 - **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`vite`/`esbuild`); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
-- **P-1** Escaneo de secretos antes de publicar. **P-2** Añadir `npm test` y `npm audit` al workflow. **P-3** Manifest e `index.html`: `id`, iconos 192/512/maskable/SVG y metas `apple-mobile-web-app-*`. **P-4** Medir contraste y scroll horizontal en capturas. **P-5** Anillo de foco al 55 % del primario. **P-6** Hoja inferior y «Deshacer» en lugar de `confirm()`; avisos de 8 s. **P-7** Ajustes de estilo: interlineado 1,45, `rem`, `text-size-adjust`, `tap-highlight`, 12 px arriba, radio 14, sombra, `overflow-wrap`. **P-8** Aplicar el tema antes de pintar. **P-9** Linter y cobertura.
+- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** Medir contraste y scroll horizontal en capturas. **P-5** Anillo de foco al 55 % del primario. **P-6** Hoja inferior y «Deshacer» en lugar de `confirm()`; avisos de 8 s. **P-7** Ajustes de estilo: interlineado 1,45, `rem`, `text-size-adjust`, `tap-highlight`, 12 px arriba, radio 14, sombra, `overflow-wrap`. **P-8** Aplicar el tema antes de pintar. **P-9** Linter y cobertura.
