@@ -68,7 +68,9 @@ function datos(): HTMLElement[] {
     const exportarBtn = document.createElement('button');
     exportarBtn.type = 'button';
     exportarBtn.className = 'boton secundario';
-    exportarBtn.textContent = 'Exportar datos (JSON)';
+    exportarBtn.append(icono('download'));
+    exportarBtn.title = 'Exportar datos (JSON)';
+    exportarBtn.setAttribute('aria-label', 'Exportar datos (JSON)');
     exportarBtn.addEventListener('click', () => {
       const url = URL.createObjectURL(new Blob([exportar(almacen.leer())], { type: 'application/json' }));
       const enlace = document.createElement('a');
@@ -85,7 +87,9 @@ function datos(): HTMLElement[] {
     const importarBtn = document.createElement('button');
     importarBtn.type = 'button';
     importarBtn.className = 'boton secundario';
-    importarBtn.textContent = 'Importar datos (JSON)';
+    importarBtn.append(icono('upload'));
+    importarBtn.title = 'Importar datos (JSON)';
+    importarBtn.setAttribute('aria-label', 'Importar datos (JSON)');
     importarBtn.addEventListener('click', () => fichero.click());
     const mensaje = document.createElement('p');
     mensaje.className = 'contador';
