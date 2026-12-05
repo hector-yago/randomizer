@@ -19,3 +19,6 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 - Sin framework; TypeScript estricto; rutas relativas (`base: './'`) por GitHub Pages.
 - Aleatoriedad con `crypto.getRandomValues`.
 - Textos en español.
+
+## Docs
+- `docs/`: ADR (`docs/adr/`), `datos-y-migraciones.md` y `auditoria-estandares.md`; enlazados desde el README.

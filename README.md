@@ -23,3 +23,11 @@ Activa antes **Settings → Pages → Source: GitHub Actions** en el repositorio
 
 ## Añadir un aleatorizador
 Crea `src/randomizers/<id>/index.ts` exportando un `Randomizer` (`src/core/tipos.ts`) y regístralo en `src/main.ts`. Aparece como pestaña inferior (campos opcionales `icono` y `descripcion`); la selección se guarda en `location.hash` (`#dado`).
+
+## Documentación
+- [Auditoría de estándares](docs/auditoria-estandares.md)
+- [Datos entre versiones](docs/datos-y-migraciones.md)
+- Decisiones (ADR): [0001 stack y publicación](docs/adr/0001-pwa-sin-framework.md), [0002 service worker](docs/adr/0002-politica-del-service-worker.md), [0003 datos y persistencia](docs/adr/0003-datos-locales-y-persistencia.md)
+
+## Pruebas
+`npm run capturas` (capturas y comprobación de scroll) y `npm run e2e` (sin red) requieren `npm run build` antes y usan Edge del sistema (`PW_CANAL` para cambiarlo).
