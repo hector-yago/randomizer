@@ -6,7 +6,7 @@ import { FUNCION_DADO } from '../../juego/catalogo-logros';
 import { desbloqueada } from '../../juego/logros';
 import { registrarTirada } from '../../core/tirada';
 import {
-  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, registrar, validar,
+  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, numTiradas, registrar, validar,
   type Decision, type Metodo,
 } from './logica';
 
@@ -48,6 +48,13 @@ export const decisiones: Randomizer = {
     const metodo = document.createElement('select');
     for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
     const opcionDado = metodo.options[1];
+    const tiradas = document.createElement('input');
+    tiradas.type = 'number';
+    tiradas.inputMode = 'numeric';
+    tiradas.min = '1';
+    tiradas.max = String(LIMITES.tiradas);
+    tiradas.step = '1';
+    tiradas.value = '1';
     const bloquearDado = (): void => {
       const libre = desbloqueada(almacen.leer().progreso, FUNCION_DADO);
       opcionDado.disabled = !libre;
@@ -83,13 +90,14 @@ export const decisiones: Randomizer = {
       editando = null;
       titulo.value = opciones.value = '';
       metodo.value = 'moneda';
+      tiradas.value = '1';
       guardarBtn.textContent = 'Crear decisión';
       cancelar.hidden = true;
       aviso('');
     }
 
     function enviar(): void {
-      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo };
+      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo, tiradas: Number(tiradas.value) };
       const e = validar(datos);
       if (e) return aviso(e);
       lista = editando ? editar(lista, editando, datos) : crear(lista, datos, crypto.randomUUID());
@@ -114,7 +122,7 @@ export const decisiones: Randomizer = {
         h.textContent = d.titulo;
         const info = document.createElement('p');
         info.className = 'contador';
-        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'}`;
+        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'} · ${numTiradas(d)} ${numTiradas(d) === 1 ? 'tirada' : 'tiradas'} por decisión`;
         const ultima = d.historial[0];
         const hist = document.createElement('p');
         hist.className = 'contador';
@@ -125,18 +133,22 @@ export const decisiones: Randomizer = {
         acciones.className = 'acciones';
         acciones.append(
           boton('Decidir', '', async () => {
-            const r = jugar(d);
             ultimo.textContent = '…';
             ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
-            const lado = r === d.opciones[0] ? 'cara' : 'cruz';
-            const valor = d.opciones.indexOf(r) + 1;
-            await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
-            lista = registrar(lista, d.id, r);
-            const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
-            if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
-              aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+            const resultados: string[] = [];
+            for (let i = 0; i < numTiradas(d); i++) {
+              const r = jugar(d);
+              const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+              const valor = d.opciones.indexOf(r) + 1;
+              await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
+              lista = registrar(lista, d.id, r);
+              const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
+              if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
+                aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+              resultados.push(r);
+            }
             pintar();
-            ultimo.textContent = `${d.titulo}: ${r}`;
+            ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}`;
             navigator.vibrate?.(40);
             const aj = almacen.leer().ajustes;
             if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
@@ -146,6 +158,7 @@ export const decisiones: Randomizer = {
             titulo.value = d.titulo;
             opciones.value = d.opciones.join('\n');
             metodo.value = d.metodo;
+            tiradas.value = String(numTiradas(d));
             guardarBtn.textContent = 'Guardar cambios';
             cancelar.hidden = false;
             aviso('');
@@ -179,7 +192,7 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), error, guardarBtn, cancelar);
+    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), error, guardarBtn, cancelar);
 
     el.append(form, ultimo, ul);
     pintar();

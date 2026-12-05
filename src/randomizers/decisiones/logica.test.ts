@@ -24,6 +24,17 @@ describe('validar', () => {
   });
 });
 
+describe('tiradas', () => {
+  it('admite de 1 a 10 y rechaza el resto', () => {
+    for (const n of [1, 10]) expect(validar({ ...base, tiradas: n })).toBeNull();
+    for (const n of [0, 11, 1.5, -1]) expect(validar({ ...base, tiradas: n })).toMatch(/tiradas/);
+  });
+  it('por defecto es 1 y se guarda al crear', () => {
+    expect(crear([], base, 'x')[0].tiradas).toBe(1);
+    expect(crear([], { ...base, tiradas: 5 }, 'x')[0].tiradas).toBe(5);
+  });
+});
+
 describe('crud', () => {
   it('crea, edita conservando historial y borra', () => {
     let l = crear([], base, 'x');
