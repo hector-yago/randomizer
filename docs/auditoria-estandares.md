@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) `producto/gamificacion` (tarea 405) e `ingenieria`/`stacks` (tarea 406). El resto de secciones sigue en 0.4.0 hasta sus tareas (407-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) `producto/gamificacion` (tarea 405) `ingenieria`/`stacks` (tarea 406) y `calidad`/`seguridad` (tarea 407). `entrega` sigue en 0.4.0 hasta la tarea 408.
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -276,22 +276,39 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 | js-plano: lógica en módulos puros y DOM aparte | Cumple | `src/core`, `src/juego` y `logica.ts` sin DOM; pantallas aparte. |
 | js-plano: fichero nuevo fuera del shell del SW | Cumple | Lista generada del bundle y de `public/`, con test. |
 
-## calidad
+## calidad y seguridad (incluye innegociables)
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a la sección `calidad` de 0.4.0.
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| análisis-estático: linter y analizador del stack | No cumple | Solo `tsc --noEmit` estricto; sin linter. Propuesta (P-9) |
-| análisis-estático: comprobar dependencias | No cumple | `npm audit` (2026-12-05): 0 en producción; 6 en desarrollo (1 crítica en `tinypool`, vía `vitest`). EX-5 |
-| análisis-estático: exclusiones justificadas, herramientas no ejecutadas declaradas | Cumple | Sin exclusiones; este documento declara lo no ejecutado. |
-| definición-de-hecho: criterio verificado y tests del módulo | Cumple | Cada tarea del hub se cierra con build y tests. |
-| umbrales-cobertura: cobertura ≥ 70 % | No verificable | Sin herramienta de cobertura instalada; no se estima. Propuesta (P-9) |
-| umbrales-cobertura: vulnerabilidades críticas y altas, 0 | No cumple | Ver `npm audit` arriba. EX-5 |
-| pruebas: tests unitarios de la lógica pura | Cumple | 67 tests Vitest sobre `src/core` y `src/randomizers`. |
-| pruebas: lógica dependiente del entorno es pura | Cumple | Generador, almacén y fecha por parámetro. |
-| pruebas: e2e sin red | No cumple | #347 (la regla pide CDP sin dependencias; la tarea usa Playwright, ver EX-6). |
-| pruebas: test del shell del SW | No cumple | #346 |
-| revisión-código: cambios pequeños y de un solo propósito | Cumple | Un commit por tarea. |
-| revisión-código: revisión independiente en cambios no triviales | No verificable | No consta. |
+| análisis estático: linter y analizador del stack | No cumple | Solo `tsc --noEmit` estricto. #478 (antes P-9) |
+| análisis estático: dependencias comprobadas | Cumple | `npm audit` ejecutado el 2026-12-06 (resultado abajo). |
+| análisis estático: sin exclusiones; herramientas no ejecutadas declaradas | Cumple | Sin supresiones; este documento declara lo no ejecutado. |
+| umbrales: críticas y altas de dependencias, 0 | No cumple | 6 en desarrollo (3 moderadas, 1 alta, 2 críticas; `tinypool`, `vitest`, `vite`, `esbuild`). #477; EX-5 |
+| umbrales: cobertura de líneas ≥ 70 % | No verificable | Sin herramienta de cobertura; no se estima. #479 (antes P-9) |
+| definición de hecho: criterio verificado, tests del módulo y suite una vez | Cumple | 126 tests en 14 ficheros en verde (2026-12-06); cada tarea cierra con build y tests. |
+| definición de hecho: README y `docs/` coherentes | Parcial | Ver la sección `entrega y docs` (tarea 408). |
+| pruebas: unitarios de lógica pura; tiempo y almacén por parámetro | Cumple | `ahora`, `Almacen` y `generador` inyectados; tests junto al código. |
+| pruebas: negativos y límites en la entrada | Cumple | `intercambio.test.ts`, `logica.test.ts` (validación, límites, fichero enorme). |
+| pruebas: e2e sin dependencias por CDP | No cumple | Playwright. EX-6 |
+| pruebas: test del shell del SW | Cumple | `src/sw/generar.test.ts`. Antes: #346 |
+| pruebas: plan de pruebas manual del iPhone | No cumple | No existe. #480 |
+| revisión de código: cambios pequeños, un propósito | Cumple | Un commit por tarea. |
+| revisión independiente en cambios no triviales | No verificable | No consta. |
+| privacidad: datos solo en el dispositivo, sin envío | Cumple | Sin red salvo la carga de la propia app. |
+| privacidad: exportar e importar JSON versionado | Cumple | `src/core/intercambio.ts`. Antes: #345 |
+| privacidad: aviso tras 14 días sin exportar | No cumple | #481 |
+| privacidad: información en la primera apertura, desactivar y borrar; retención declarada | No cumple | #482 |
+| privacidad: sin afirmar conformidad RGPD, ENS ni ISO 27001 | Cumple | No se afirma. |
+| secretos: ningún secreto ni `.env` en el repositorio | Cumple | `git ls-files` sin `.env`, claves ni `data.db`. |
+| secretos: escáner antes de entregar y en CI | No cumple | #409 |
+| validación: 1 MB, saneado campo a campo, sin `innerHTML` con datos externos | Parcial | Saneado y límite correctos; el tamaño se comprueba tras leer el fichero. #483 |
+| innegociables: sin TLS desactivado | Cumple | Sin `strict-ssl`, `insecure` ni equivalentes en scripts, workflow ni `package.json`. |
+| innegociables: sin datos reales de clientes a servicios externos | Cumple | App personal sin datos de clientes. |
+| innegociables: despliegues solo con autorización | Cumple | Publicación en Pages cubierta por la regla de release web. |
+
+`npm audit` (2026-12-06): `tinypool` (RCE por contaminación de prototipos, crítica) vía `vitest`; la corrección es `vitest@5.1.2` (salto mayor).
 
 ## entrega
 
@@ -313,6 +330,6 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 - **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
 - **EX-3** (obsoleta en 0.18.1) Inicio ya no tiene barra de 56 px: se tira tocando la pieza. Ver #435.
 - **EX-4** (revisada en 0.18.1) Histórico compacto de ≈ 48 px por fila y sin filtro; ver #445 y #457.
-- **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`vite`/`esbuild`); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05.
+- **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`tinypool`/`vite`/`esbuild`; 2 críticas y 1 alta el 2026-12-06); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05. Cuestionada por la regla innegociable: #477.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
-- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** Linter y cobertura.
+- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** pasó a #478 y #479.
