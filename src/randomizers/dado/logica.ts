@@ -50,41 +50,50 @@ export function tirarDados(
 }
 
 export interface Simulacion {
-  /** Distribución de la suma por tirada: sumas[s - dados] = veces que salió la suma s. */
+  /** Distribución de la suma por tirada: valor (suma - dados + 1) → veces. */
   sumas: Acumulador;
   /** Conteo por cara de todos los dados lanzados. */
   porCara: Acumulador;
   tiradas: number;
 }
 
-/**
- * Simula `tiradas` tiradas sin guardarlas: acumula suma por tirada y conteo por cara.
- * `progreso(hechas)` se llama tras cada trozo; si devuelve false se detiene.
- */
+export function crearSimulacion({ dados, caras, tiradas }: Config): Simulacion {
+  exigir({ dados, caras, tiradas });
+  // La suma por tirada va de dados a dados*caras; se indexa como valor (suma - dados + 1).
+  return { sumas: crearAcumulador(dados * (caras - 1) + 1), porCara: crearAcumulador(caras), tiradas: 0 };
+}
+
+/** Añade n tiradas completas a la simulación, sin guardarlas. */
+export function avanzar(sim: Simulacion, dados: number, n: number, gen: Generador = generadorCripto): void {
+  const caras = sim.porCara.conteos.length;
+  let pendientes = 0;
+  let sumaActual = 0;
+  lote(n * dados, caras, gen, (valores) => {
+    for (const v of valores) {
+      añadir(sim.porCara, v);
+      sumaActual += v;
+      if (++pendientes === dados) {
+        añadir(sim.sumas, sumaActual - dados + 1);
+        pendientes = 0;
+        sumaActual = 0;
+        sim.tiradas++;
+      }
+    }
+  });
+}
+
+/** Simula todas las tiradas; progreso(hechas) tras cada bloque, y false detiene. */
 export function simular(
-  { dados, caras, tiradas }: Config,
+  config: Config,
   gen: Generador = generadorCripto,
   progreso?: (hechas: number) => boolean | void,
 ): Simulacion {
-  exigir({ dados, caras, tiradas });
-  const porCara = crearAcumulador(caras);
-  // La suma por tirada va de `dados` a `dados*caras`; se indexa como valor (suma - dados + 1).
-  const sumas = crearAcumulador(dados * (caras - 1) + 1);
-  let pendientes = 0; // dados ya acumulados de la tirada en curso
-  let sumaActual = 0;
-  let hechas = 0;
-  lote(tiradas * dados, caras, gen, (valores) => {
-    for (const v of valores) {
-      añadir(porCara, v);
-      sumaActual += v;
-      if (++pendientes === dados) {
-        añadir(sumas, sumaActual - dados + 1);
-        pendientes = 0;
-        sumaActual = 0;
-        hechas++;
-      }
-    }
-    return progreso?.(hechas);
-  });
-  return { sumas, porCara, tiradas: hechas };
+  const sim = crearSimulacion(config);
+  while (sim.tiradas < config.tiradas) {
+    avanzar(sim, config.dados, Math.min(TIRADAS_POR_BLOQUE, config.tiradas - sim.tiradas), gen);
+    if (progreso?.(sim.tiradas) === false) break;
+  }
+  return sim;
 }
+
+export const TIRADAS_POR_BLOQUE = 16384;

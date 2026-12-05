@@ -65,3 +65,11 @@ h2 { text-align: center; }
   80% { transform: translateX(5px) rotate(2deg); }
 }
 @media (prefers-reduced-motion: reduce) { .dados.sacude { animation: none; } }
+.formulario { flex-wrap: wrap; justify-content: center; }
+.campo input.ancho { width: 150px; }
+.progreso { display: flex; align-items: center; gap: 12px; width: 100%; }
+.progreso progress { flex: 1; height: 16px; accent-color: var(--accent); }
+.resumen { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.resumen .contador { white-space: pre-line; text-align: center; }
+.histograma { width: 100%; height: 140px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.histograma rect { fill: var(--accent); }
