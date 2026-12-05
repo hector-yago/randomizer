@@ -62,9 +62,15 @@ export const inicio: Randomizer = {
     principal.type = 'button';
     principal.className = 'boton flotante';
 
-    const puntos = document.createElement('a');
-    puntos.href = '#logros';
-    puntos.className = 'linea-puntos';
+    const barra = document.createElement('div');
+    barra.className = 'barra-puntos';
+    const logrosEnlace = document.createElement('a');
+    logrosEnlace.href = '#logros';
+    logrosEnlace.className = 'enlace-logros';
+    const moneda = document.createElement('a');
+    moneda.href = '#tienda';
+    moneda.className = 'moneda-puntos';
+    barra.append(logrosEnlace, moneda);
 
     function pintar(): void {
       const e = almacen.leer();
@@ -80,7 +86,9 @@ export const inicio: Randomizer = {
       else principal.textContent = ds.length ? 'Decidir' : 'Crea una decisión primero';
       principal.disabled = ocupado || (modo === 'dado' && !libre) || (modo === 'decisiones' && !ds.length);
       const hechos = e.progreso.logros.length;
-      puntos.textContent = `⭐ ${e.progreso.puntos} puntos · ${hechos}/${LOGROS.length} logros ›`;
+      logrosEnlace.textContent = `🏆 ${hechos}/${LOGROS.length} logros ›`;
+      moneda.textContent = `🪙 ${e.progreso.puntos}`;
+      moneda.setAttribute('aria-label', `Tienda: ${e.progreso.puntos} puntos`);
     }
 
     async function tirar(): Promise<void> {
@@ -117,7 +125,7 @@ export const inicio: Randomizer = {
     almacen.suscribir(() => {
       if (!ocupado) pintar();
     });
-    el.append(chips, bloque, escenario.el, resultado, puntos, principal);
+    el.append(barra, chips, bloque, escenario.el, resultado, principal);
     pintar();
   },
 };
