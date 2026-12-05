@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "capturas": "node scripts/capturas.mjs"
+    "capturas": "node scripts/capturas.mjs",
+    "e2e": "node scripts/e2e-offline.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -2,23 +2,11 @@
 // Uso: npm run build && npm run capturas [-- pantalla1 pantalla2 …]  (por defecto: inicio)
 // Navegador: PW_CANAL (por defecto msedge; usar "chrome" o "chromium" si procede).
 import { chromium } from 'playwright';
-import { createServer } from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { servirDist } from './servidor.mjs';
 
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
-const raiz = join(process.cwd(), 'dist');
-const servidor = createServer(async (req, res) => {
-  const ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[\\/]+/, '') || 'index.html';
-  try {
-    const datos = await readFile(join(raiz, ruta));
-    res.writeHead(200, { 'content-type': TIPOS[extname(ruta)] ?? 'application/octet-stream' }).end(datos);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${servidor.address().port}/`;
+const { base, cerrar } = await servirDist();
 
 const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'ajustes-apariencia', 'ajustes-tiradas', 'ajustes-tienda', 'ajustes-datos', 'simulador'];
 
@@ -60,5 +48,5 @@ for (const [ancho, alto] of tamanos) {
   await ctx.close();
 }
 await navegador.close();
-servidor.close();
+cerrar();
 process.exit(fallos ? 1 : 0);
