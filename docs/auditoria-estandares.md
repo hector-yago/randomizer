@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) y `producto/gamificacion` (tarea 405). El resto de secciones sigue en 0.4.0 hasta sus tareas (406-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) `producto/gamificacion` (tarea 405) e `ingenieria`/`stacks` (tarea 406). El resto de secciones sigue en 0.4.0 hasta sus tareas (407-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -251,6 +251,30 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 405 del hub). La app usa ni
 | Logros por categoría con progreso; tienda con motivo visible de lo no comprable | Cumple | `<progress>` y «faltan N»; botón deshabilitado. |
 | Aviso al desbloquear o comprar con nombre y recompensa | Parcial | Sin recompensa. #468 |
 | Tests de contrato: desbloqueo, compra sin saldo, idempotencia, migración | Cumple | `src/juego/contrato.test.ts` y `catalogo.test.ts`. |
+
+## ingenieria y stacks (js-plano / web-spa)
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
+
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| configuración: sin `.env`, sin credenciales ni secretos en el código | Cumple | No hay configuración por entorno ni secretos. |
+| configuración: modo seguro sin perfil | No aplica | App estática sin servidor. |
+| datos: un solo documento con versión, escrito de una vez, tras un adaptador intercambiable | Parcial | Adaptador `Almacen` y tests en memoria; `localStorage` y campo `version`. #470 |
+| datos: paso `N → N+1` en código, fixture y test por versión | Cumple | `migrar`, `src/juego/fixtures/estado-v1.json` y `estado-v2.json`, `contrato.test.ts`. |
+| datos: documento de esquema más nuevo, error claro sin modificar nada | No cumple | `cargarEstado` lo sanea y reescribe; solo `importar` lo rechaza. #471 |
+| datos: copia automática antes de migrar o importar y diaria (7) | No cumple | Solo exportar e importar manuales. #472 |
+| datos: sanear descartando solo lo irrecuperable; lo derivable se calcula | Cumple | `sanear`; nivel y puntos son contadores, no indicadores reiniciables. |
+| errores: mensaje breve en castellano, sin trazas; sin `console.log` | Cumple | Sin `console.*` en `src/`. |
+| errores: no tragar excepciones | Parcial | `.catch(() => {})` en el registro del SW; el resto de `catch` vacíos llevan motivo. #473 |
+| datos de usuario sin escapar en HTML | Cumple | `innerHTML` solo con cadenas fijas (`escenario.ts`, `iconos.ts`); el resto con `textContent`. |
+| js-plano: sin bundler ni `dependencies`, estructura `css/ js/ tests/ tools/` | No cumple | Vite, TypeScript y Vitest como `devDependencies`; `src/` y `scripts/`. EX-1 |
+| js-plano: pruebas con `node --test` y e2e por CDP | No cumple | Vitest y Playwright. EX-1 y EX-6 |
+| js-plano: scripts `start`, `test`, `icons`, `version:sync` | Parcial | Faltan `start` y `version:sync`. #474 |
+| js-plano: Node fijado en `engines` | No cumple | No hay `engines`; solo el workflow fija Node 22. #475 |
+| js-plano: servidor local con lista blanca, `nosniff`, `no-cache` y solo `127.0.0.1` | No cumple | `scripts/servidor.mjs` en `localhost` sin cabeceras. #476 (conflicto con `web-spa/general.md`) |
+| js-plano: lógica en módulos puros y DOM aparte | Cumple | `src/core`, `src/juego` y `logica.ts` sin DOM; pantallas aparte. |
+| js-plano: fichero nuevo fuera del shell del SW | Cumple | Lista generada del bundle y de `public/`, con test. |
 
 ## calidad
 
