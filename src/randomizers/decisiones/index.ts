@@ -1,6 +1,6 @@
 import type { Randomizer } from '../../core/tipos';
 import { pitar } from '../../core/efectos';
-import { escenario } from '../../core/escenario';
+import { crearEscenario, type Escenario } from '../../core/escenario';
 import { almacen } from '../../core/almacen';
 import { FUNCION_DADO } from '../../juego/catalogo-logros';
 import { desbloqueada } from '../../juego/logros';
@@ -84,6 +84,40 @@ export const decisiones: Randomizer = {
     ultimo.setAttribute('role', 'status');
     ultimo.setAttribute('aria-live', 'polite');
 
+
+    // Escena de las decisiones: una pieza (secuencial) o una rejilla de piezas (simultáneo) y la tabla de resultados.
+    const rejilla = document.createElement('div');
+    rejilla.className = 'rejilla-escenas';
+    rejilla.hidden = true;
+    const tabla = document.createElement('table');
+    tabla.className = 'tabla-resultados';
+    tabla.hidden = true;
+    const leyenda = tabla.createCaption();
+    const cuerpo = tabla.createTBody();
+    const cabecera = tabla.createTHead().insertRow();
+    for (const h of ['Tirada', 'Resultado']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = h;
+      cabecera.append(th);
+    }
+    const escenas: Escenario[] = [];
+    function prepararEscena(cuantas: number, titulo: string): Escenario[] {
+      while (escenas.length < cuantas) escenas.push(crearEscenario());
+      const usadas = escenas.slice(0, cuantas);
+      rejilla.classList.toggle('multi', cuantas > 1);
+      rejilla.replaceChildren(...usadas.map((s) => s.el));
+      rejilla.hidden = false;
+      leyenda.textContent = titulo;
+      cuerpo.replaceChildren();
+      tabla.hidden = false;
+      return usadas;
+    }
+    function anadirFila(n: number, resultado: string): void {
+      const fila = cuerpo.insertRow();
+      fila.insertCell().textContent = String(n);
+      fila.insertCell().textContent = resultado;
+    }
     const ul = document.createElement('ul');
     ul.className = 'lista';
 
@@ -145,17 +179,34 @@ export const decisiones: Randomizer = {
           boton('Decidir', '', async () => {
             ultimo.textContent = '…';
             ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
+            const n = numTiradas(d);
+            const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
+            const piezas = prepararEscena(simultaneo ? n : 1, d.titulo);
             const resultados: string[] = [];
-            for (let i = 0; i < numTiradas(d); i++) {
-              const r = jugar(d);
+            const tirar = async (esc: Escenario, i: number, r: string): Promise<void> => {
+              const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+              await (d.metodo === 'moneda' ? esc.moneda(lado) : esc.dado(d.opciones.indexOf(r) + 1));
+              anadirFila(i + 1, r);
+            };
+            const anotar = (r: string): void => {
               const lado = r === d.opciones[0] ? 'cara' : 'cruz';
               const valor = d.opciones.indexOf(r) + 1;
-              if (i === 0 || modoDe(d) === 'secuencial') await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
               lista = registrar(lista, d.id, r);
               const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
               if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
                 aviso('No se pudo guardar: los datos se perderán al cerrar la app');
               resultados.push(r);
+            };
+            if (simultaneo) {
+              const rs = Array.from({ length: n }, () => jugar(d));
+              await Promise.all(rs.map((r, i) => tirar(piezas[i], i, r)));
+              rs.forEach(anotar);
+            } else {
+              for (let i = 0; i < n; i++) {
+                const r = jugar(d);
+                await tirar(piezas[0], i, r);
+                anotar(r);
+              }
             }
             pintar();
             ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}`;
@@ -206,7 +257,7 @@ export const decisiones: Randomizer = {
     guardarBtn.type = 'submit';
     form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
-    el.append(form, ultimo, ul);
+    el.append(form, rejilla, tabla, ultimo, ul);
     pintar();
   },
 };
