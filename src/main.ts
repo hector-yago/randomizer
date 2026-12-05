@@ -2,8 +2,9 @@
 import type { Randomizer } from './core/tipos';
 import { moneda } from './randomizers/moneda';
 import { dado } from './randomizers/dado';
+import { decisiones } from './randomizers/decisiones';
 
-const randomizers: Randomizer[] = [moneda, dado];
+const randomizers: Randomizer[] = [moneda, dado, decisiones];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();

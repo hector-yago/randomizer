@@ -1,0 +1,176 @@
+import type { Randomizer } from '../../core/tipos';
+import { pitar } from '../../core/efectos';
+import {
+  borrar, cargar, crear, editar, guardar, jugar, limpiarOpciones, LIMITES, registrar, validar,
+  type Decision, type Metodo,
+} from './logica';
+
+const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
+
+function almacen(): Storage | null {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function campo(texto: string, control: HTMLElement): HTMLLabelElement {
+  const l = document.createElement('label');
+  l.className = 'campo ancho-total';
+  l.append(texto, control);
+  return l;
+}
+
+function boton(texto: string, clase: string, onclick: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `boton ${clase}`.trim();
+  b.textContent = texto;
+  b.addEventListener('click', onclick);
+  return b;
+}
+
+export const decisiones: Randomizer = {
+  id: 'decisiones',
+  nombre: 'Decisiones',
+  icono: '🎯',
+  descripcion: 'Decide al azar entre tus opciones',
+  montar(el) {
+    const ls = almacen();
+    let lista: Decision[] = cargar(ls);
+    let editando: string | null = null;
+    el.classList.add('dado');
+
+    const titulo = document.createElement('input');
+    titulo.type = 'text';
+    titulo.maxLength = LIMITES.titulo;
+    titulo.autocomplete = 'off';
+    const opciones = document.createElement('textarea');
+    opciones.rows = 4;
+    opciones.placeholder = 'Una opción por línea';
+    const metodo = document.createElement('select');
+    for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
+
+    const error = document.createElement('p');
+    error.className = 'error';
+    error.setAttribute('role', 'alert');
+
+    const guardarBtn = boton('Crear decisión', '', () => {});
+    const cancelar = boton('Cancelar edición', 'secundario', () => limpiar());
+    cancelar.hidden = true;
+
+    const ultimo = document.createElement('p');
+    ultimo.className = 'resultado';
+    ultimo.setAttribute('role', 'status');
+    ultimo.setAttribute('aria-live', 'polite');
+
+    const ul = document.createElement('ul');
+    ul.className = 'lista';
+
+    const aviso = (m: string): void => {
+      error.textContent = m;
+    };
+    const persistir = () => {
+      if (!guardar(ls, lista)) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+    };
+
+    function limpiar(): void {
+      editando = null;
+      titulo.value = opciones.value = '';
+      metodo.value = 'moneda';
+      guardarBtn.textContent = 'Crear decisión';
+      cancelar.hidden = true;
+      aviso('');
+    }
+
+    function enviar(): void {
+      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo };
+      const e = validar(datos);
+      if (e) return aviso(e);
+      lista = editando ? editar(lista, editando, datos) : crear(lista, datos, crypto.randomUUID());
+      persistir();
+      limpiar();
+      pintar();
+    }
+
+    function pintar(): void {
+      ul.replaceChildren();
+      if (!lista.length) {
+        const li = document.createElement('li');
+        li.className = 'vacio';
+        li.textContent = 'Aún no hay decisiones. Crea la primera arriba.';
+        ul.append(li);
+        return;
+      }
+      for (const d of lista) {
+        const li = document.createElement('li');
+        li.className = 'tarjeta';
+        const h = document.createElement('h3');
+        h.textContent = d.titulo;
+        const info = document.createElement('p');
+        info.className = 'contador';
+        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'}`;
+        const ultima = d.historial[0];
+        const hist = document.createElement('p');
+        hist.className = 'contador';
+        hist.textContent = ultima
+          ? `Último resultado: ${ultima.opcion} (${new Date(ultima.fecha).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}) · ${d.historial.length} tiradas`
+          : 'Sin tiradas todavía';
+        const acciones = document.createElement('div');
+        acciones.className = 'acciones';
+        acciones.append(
+          boton('Decidir', '', () => {
+            const r = jugar(d);
+            lista = registrar(lista, d.id, r);
+            persistir();
+            pintar();
+            ultimo.textContent = `${d.titulo}: ${r}`;
+            navigator.vibrate?.(40);
+            if (document.querySelector<HTMLInputElement>('#sonido-decisiones')?.checked) pitar();
+          }),
+          boton('Editar', 'secundario', () => {
+            editando = d.id;
+            titulo.value = d.titulo;
+            opciones.value = d.opciones.join('\n');
+            metodo.value = d.metodo;
+            guardarBtn.textContent = 'Guardar cambios';
+            cancelar.hidden = false;
+            aviso('');
+            titulo.focus();
+          }),
+          boton('Borrar', 'peligro', () => {
+            if (!confirm(`¿Borrar la decisión «${d.titulo}»?`)) return;
+            lista = borrar(lista, d.id);
+            if (editando === d.id) limpiar();
+            persistir();
+            pintar();
+          }),
+        );
+        li.append(h, info, hist, acciones);
+        ul.append(li);
+      }
+    }
+
+    const opcion = document.createElement('label');
+    opcion.className = 'opcion';
+    const sonido = document.createElement('input');
+    sonido.type = 'checkbox';
+    sonido.id = 'sonido-decisiones';
+    opcion.append(sonido, ' Sonido');
+
+    const form = document.createElement('form');
+    form.className = 'dado';
+    form.noValidate = true;
+    form.style.width = '100%';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      enviar();
+    });
+    guardarBtn.type = 'submit';
+    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), error, guardarBtn, cancelar);
+
+    el.append(form, ultimo, ul, opcion);
+    pintar();
+  },
+};

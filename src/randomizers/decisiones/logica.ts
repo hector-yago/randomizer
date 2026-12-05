@@ -1,0 +1,109 @@
+import { enteroEntre, generadorCripto, type Generador } from '../../core/azar';
+import { lanzar } from '../moneda/logica';
+
+export type Metodo = 'moneda' | 'dado';
+
+export const LIMITES = { titulo: 80, opcion: 60, opciones: 20, historial: 20 } as const;
+export const CLAVE = 'randomizer.decisiones.v1';
+
+export interface Tirada {
+  /** Marca de tiempo ISO. */
+  fecha: string;
+  opcion: string;
+  metodo: Metodo;
+}
+
+export interface Decision {
+  id: string;
+  titulo: string;
+  opciones: string[];
+  metodo: Metodo;
+  historial: Tirada[];
+}
+
+export type Datos = Pick<Decision, 'titulo' | 'opciones' | 'metodo'>;
+
+/** Normaliza el texto: recorta, descarta líneas vacías. */
+export function limpiarOpciones(texto: string): string[] {
+  return texto.split('\n').map((l) => l.trim()).filter(Boolean);
+}
+
+/** Mensaje de error (en español) o null si los datos son válidos. */
+export function validar(d: Datos): string | null {
+  if (!d.titulo.trim()) return 'Escribe el título de la decisión';
+  if (d.titulo.trim().length > LIMITES.titulo) return `El título admite hasta ${LIMITES.titulo} caracteres`;
+  if (d.opciones.length < 2) return 'Escribe al menos dos opciones, una por línea';
+  if (d.opciones.length > LIMITES.opciones) return `Máximo ${LIMITES.opciones} opciones`;
+  if (d.opciones.some((o) => o.length > LIMITES.opcion)) return `Cada opción admite hasta ${LIMITES.opcion} caracteres`;
+  if (new Set(d.opciones.map((o) => o.toLowerCase())).size !== d.opciones.length) return 'Hay opciones repetidas';
+  if (d.metodo === 'moneda' && d.opciones.length !== 2) return 'La moneda necesita exactamente dos opciones; usa el dado para más';
+  return null;
+}
+
+function exigir(d: Datos): void {
+  const e = validar(d);
+  if (e) throw new RangeError(e);
+}
+
+export function crear(lista: Decision[], d: Datos, id: string): Decision[] {
+  exigir(d);
+  return [...lista, { id, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo, historial: [] }];
+}
+
+/** Edita título, opciones o método; el historial se conserva. */
+export function editar(lista: Decision[], id: string, d: Datos): Decision[] {
+  exigir(d);
+  if (!lista.some((x) => x.id === id)) throw new RangeError('La decisión no existe');
+  return lista.map((x) => (x.id === id ? { ...x, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo } : x));
+}
+
+export function borrar(lista: Decision[], id: string): Decision[] {
+  return lista.filter((x) => x.id !== id);
+}
+
+/** Decide al azar: moneda (cara = 1.ª opción, cruz = 2.ª) o dado con una cara por opción. */
+export function jugar(d: Decision, gen: Generador = generadorCripto): string {
+  exigir(d);
+  const i = d.metodo === 'moneda' ? (lanzar(gen) === 'cara' ? 0 : 1) : enteroEntre(0, d.opciones.length - 1, gen);
+  return d.opciones[i];
+}
+
+/** Anota el resultado al principio del historial (máximo LIMITES.historial). */
+export function registrar(lista: Decision[], id: string, opcion: string, ahora: Date = new Date()): Decision[] {
+  return lista.map((x) =>
+    x.id === id
+      ? { ...x, historial: [{ fecha: ahora.toISOString(), opcion, metodo: x.metodo }, ...x.historial].slice(0, LIMITES.historial) }
+      : x,
+  );
+}
+
+type Almacen = Pick<Storage, 'getItem' | 'setItem'>;
+
+function esDecision(x: unknown): x is Decision {
+  const d = x as Decision;
+  return (
+    !!d && typeof d.id === 'string' && typeof d.titulo === 'string' && Array.isArray(d.opciones) &&
+    d.opciones.every((o) => typeof o === 'string') && (d.metodo === 'moneda' || d.metodo === 'dado') && Array.isArray(d.historial)
+  );
+}
+
+/** Lee las decisiones guardadas; ante datos ausentes o dañados devuelve []. */
+export function cargar(almacen: Almacen | null): Decision[] {
+  try {
+    const bruto = almacen?.getItem(CLAVE);
+    const datos: unknown = bruto ? JSON.parse(bruto) : [];
+    return Array.isArray(datos) ? datos.filter(esDecision) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Guarda la lista; devuelve false si el almacenamiento no está disponible. */
+export function guardar(almacen: Almacen | null, lista: Decision[]): boolean {
+  try {
+    almacen?.setItem(CLAVE, JSON.stringify(lista));
+    return !!almacen;
+  } catch {
+    return false;
+  }
+}
