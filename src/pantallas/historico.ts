@@ -1,4 +1,4 @@
-import { vaciarHistorial, type Registro } from '../core/estado';
+import type { Registro } from '../core/estado';
 import { almacen } from '../core/almacen';
 import type { Randomizer } from '../core/tipos';
 
@@ -48,46 +48,19 @@ export const historico: Randomizer = {
     verMas.href = '#historico-resto';
     verMas.className = 'boton secundario';
 
-    const mas = document.createElement('button');
-    mas.type = 'button';
-    mas.className = 'boton secundario mas';
-    mas.textContent = '…';
-    mas.setAttribute('aria-label', 'Vaciar histórico');
-    mas.setAttribute('aria-expanded', 'false');
-    mas.setAttribute('aria-controls', 'opciones-historico');
-
-    const opciones = document.createElement('div');
-    opciones.id = 'opciones-historico';
-    opciones.className = 'opciones-historico';
-    opciones.hidden = true;
-    const vaciar = document.createElement('button');
-    vaciar.type = 'button';
-    vaciar.className = 'boton peligro';
-    vaciar.textContent = 'Vaciar histórico';
-    vaciar.addEventListener('click', () => {
-      if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
-      almacen.cambiar(vaciarHistorial);
-    });
-    opciones.append(vaciar);
-    mas.addEventListener('click', () => {
-      opciones.hidden = !opciones.hidden;
-      mas.setAttribute('aria-expanded', String(!opciones.hidden));
-    });
-
     const barra = document.createElement('div');
     barra.className = 'barra-historico';
-    barra.append(verMas, mas);
+    barra.append(verMas);
 
     const pintar = (): void => {
       const f = deDecisiones();
-      vaciar.hidden = !f.length;
       ul.replaceChildren(...(f.length ? f.slice(0, VISIBLES).map(fila) : [vacio('Aún no hay decisiones')]));
       verMas.hidden = f.length <= VISIBLES;
       verMas.textContent = `Ver más (${f.length - VISIBLES})`;
     };
     almacen.suscribir(pintar);
     pintar();
-    el.append(ul, barra, opciones);
+    el.append(ul, barra);
   },
 };
 
