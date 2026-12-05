@@ -1,7 +1,7 @@
 import type { Suspense } from './estado';
 import { fases } from './suspense';
 import { reducirMovimiento } from './efectos';
-import { articulo } from '../juego/catalogo-tienda';
+import { nivelDe } from '../juego/catalogo-tienda';
 import { alvo } from './giro';
 import { almacen } from './almacen';
 import type { Resultado } from '../randomizers/moneda/logica';
@@ -37,18 +37,20 @@ export function crearEscenario(): Escenario {
   pieza.innerHTML = '<div class="cara-moneda">●</div><div class="cara-moneda cruz">✚</div>';
   escenaMoneda.append(pieza);
   const aplicarDiseno = (): void => {
-    const d = articulo(almacen.leer().progreso.disenoActivo);
+    const p = almacen.leer().progreso;
+    const d = nivelDe('moneda', p.nivelEquipado.moneda);
     escenaMoneda.dataset.diseno = d.id;
+    escenaDado.dataset.diseno = nivelDe('dado', p.nivelEquipado.dado).id;
     const [a, b] = pieza.children;
-    a.textContent = d.cara;
-    b.textContent = d.cruz;
+    a.textContent = d.cara ?? '';
+    b.textContent = d.cruz ?? '';
   };
-  almacen.suscribir(aplicarDiseno);
-  aplicarDiseno();
 
   const escenaDado = document.createElement('div');
   escenaDado.className = 'escena';
   escenaDado.hidden = true;
+  almacen.suscribir(aplicarDiseno);
+  aplicarDiseno();
   const cubo = document.createElement('div');
   cubo.className = 'pieza';
   const caras = [1, 2, 3, 4, 5, 6].map((n) => {

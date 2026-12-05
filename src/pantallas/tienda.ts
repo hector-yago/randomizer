@@ -1,21 +1,15 @@
 import { almacen } from '../core/almacen';
 import { avisar } from '../core/aviso';
-import { ARTICULOS, type Articulo } from '../juego/catalogo-tienda';
-import { comprar, elegir, estadoArticulo, type ErrorTienda } from '../juego/tienda';
+import { APARATOS, ESCALERAS, NOMBRE_APARATO, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
+import { equipar, estadoNivel, subirNivel, type ErrorTienda } from '../juego/tienda';
 import type { Estado } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 
 const MENSAJE: Record<ErrorTienda, string> = {
-  desconocido: 'Ese artículo no existe',
-  'ya-comprado': 'Ya lo tienes',
+  'nivel-maximo': 'Ya está al nivel máximo',
   'sin-puntos': 'No tienes puntos suficientes',
-  'no-comprado': 'Aún no lo tienes',
-};
-
-const porCategoria = (): Array<[string, Articulo[]]> => {
-  const m = new Map<string, Articulo[]>();
-  for (const a of ARTICULOS) m.set(a.categoria, [...(m.get(a.categoria) ?? []), a]);
-  return [...m];
+  inexistente: 'Ese nivel no existe',
+  'no-alcanzado': 'Aún no has llegado a ese nivel',
 };
 
 export const tienda: Randomizer = {
@@ -43,48 +37,50 @@ export const tienda: Randomizer = {
       if (!error && ok) avisar(ok);
     };
 
+    const seccion = (e: Estado, aparato: Aparato): HTMLElement => {
+      const s = document.createElement('section');
+      const h = document.createElement('h3');
+      h.textContent = `${NOMBRE_APARATO[aparato]}: nivel ${e.progreso.nivel[aparato]} de ${nivelMaximo(aparato)}`;
+      const ul = document.createElement('ul');
+      ul.className = 'logros rejilla';
+      ESCALERAS[aparato].forEach((nv, n) => {
+        const li = document.createElement('li');
+        const est = estadoNivel(e, aparato, n);
+        if (est.tipo === 'equipado') li.className = 'hecho';
+        const t = document.createElement('strong');
+        t.textContent = `${nv.cara ? `${nv.cara} ${nv.cruz}  ` : ''}${n}. ${nv.nombre}`;
+        const motivo = document.createElement('span');
+        motivo.className = 'estado';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'boton secundario';
+        if (est.tipo === 'equipado' || est.tipo === 'alcanzado') {
+          const en = est.tipo === 'equipado';
+          b.textContent = en ? 'En uso' : 'Usar';
+          b.disabled = en;
+          motivo.textContent = en ? 'En uso' : 'Ya lo tienes';
+          b.addEventListener('click', () => ejecutar((x) => equipar(x, aparato, n)));
+        } else if (est.tipo === 'siguiente') {
+          b.textContent = `Subir (${nv.precio} puntos)`;
+          b.disabled = est.faltan > 0;
+          motivo.textContent = est.faltan > 0 ? `Te faltan ${est.faltan}` : 'Disponible';
+          b.addEventListener('click', () => ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${n}: ${nv.nombre}`));
+        } else {
+          b.textContent = 'Bloqueado';
+          b.disabled = true;
+          motivo.textContent = `Antes sube al nivel ${n - 1}`;
+        }
+        li.append(t, motivo, b);
+        ul.append(li);
+      });
+      s.append(h, ul);
+      return s;
+    };
+
     const pintar = (): void => {
       const e = almacen.leer();
       saldo.textContent = `Puntos: ${e.progreso.puntos}`;
-      contenido.replaceChildren(
-        ...porCategoria().map(([categoria, lista]) => {
-          const s = document.createElement('section');
-          const h = document.createElement('h3');
-          h.textContent = categoria;
-          const ul = document.createElement('ul');
-          ul.className = 'logros rejilla';
-          ul.append(
-            ...lista.map((a) => {
-              const li = document.createElement('li');
-              const activo = e.progreso.disenoActivo === a.id;
-              if (activo) li.className = 'hecho';
-              const t = document.createElement('strong');
-              t.textContent = `${a.cara} ${a.cruz}  ${a.nombre}`;
-              const est = estadoArticulo(e, a);
-              const b = document.createElement('button');
-              b.type = 'button';
-              b.className = 'boton secundario';
-              const motivo = document.createElement('span');
-              motivo.className = 'estado';
-              if (est.tipo === 'comprado') {
-                b.textContent = activo ? 'En uso' : 'Usar';
-                b.disabled = activo;
-                motivo.textContent = activo ? 'En uso' : 'Ya lo tienes';
-                b.addEventListener('click', () => ejecutar((x) => elegir(x, a.id)));
-              } else {
-                b.textContent = `Comprar (${a.precio} puntos)`;
-                b.disabled = est.tipo === 'sin-saldo';
-                motivo.textContent = est.tipo === 'sin-saldo' ? `Te faltan ${est.faltan}` : 'Disponible';
-                b.addEventListener('click', () => ejecutar((x) => comprar(x, a.id), `Comprado: ${a.nombre}`));
-              }
-              li.append(t, motivo, b);
-              return li;
-            }),
-          );
-          s.append(h, ul);
-          return s;
-        }),
-      );
+      contenido.replaceChildren(...APARATOS.map((a) => seccion(e, a)));
     };
     almacen.suscribir(pintar);
     pintar();

@@ -1,28 +1,51 @@
-/** Catálogo de la tienda: solo datos (sin dependencias del resto del juego). */
+/** Catálogo de la tienda: solo datos (sin dependencias del resto del juego). Cada aparato tiene una escalera de niveles que se sube de uno en uno. */
 
-export interface Articulo {
-  /** Estable y único; nunca se reutiliza ni se renombra. */
+export type Aparato = 'moneda' | 'dado';
+export const APARATOS: readonly Aparato[] = ['moneda', 'dado'];
+
+export interface Nivel {
+  /** Estable y único entre todas las escaleras; nunca se reutiliza ni se renombra. También es el aspecto en pantalla. */
   id: string;
   nombre: string;
-  categoria: string;
-  /** Puntos para comprarlo; 0 = de serie. */
+  /** Puntos para subir a este nivel; 0 = de serie. */
   precio: number;
-  /** Cara y cruz con que se pinta la moneda. */
-  cara: string;
-  cruz: string;
+  /** Cara y cruz con que se pinta la moneda (solo niveles de moneda). */
+  cara?: string;
+  cruz?: string;
 }
 
-export const CATEGORIA_DISENOS = 'Diseños de moneda';
+export const NOMBRE_APARATO: Record<Aparato, string> = { moneda: 'Moneda', dado: 'Dado' };
 
-export const ARTICULOS: readonly Articulo[] = [
-  { id: 'clasico', nombre: 'Clásica (de serie)', categoria: CATEGORIA_DISENOS, precio: 0, cara: '●', cruz: '✚' },
-  { id: 'diseno-2', nombre: 'Diseño 2: plata', categoria: CATEGORIA_DISENOS, precio: 50, cara: '★', cruz: '☾' },
-  { id: 'cobre', nombre: 'Cobre', categoria: CATEGORIA_DISENOS, precio: 100, cara: '♞', cruz: '♜' },
-  { id: 'esmeralda', nombre: 'Esmeralda', categoria: CATEGORIA_DISENOS, precio: 250, cara: '◆', cruz: '❖' },
-];
+/** Escaleras: el índice es el nivel (0 = de serie). */
+export const ESCALERAS: Record<Aparato, readonly Nivel[]> = {
+  moneda: [
+    { id: 'clasico', nombre: 'Clásica (de serie)', precio: 0, cara: '●', cruz: '✚' },
+    { id: 'diseno-2', nombre: 'Diseño 2: plata', precio: 50, cara: '★', cruz: '☾' },
+    { id: 'cobre', nombre: 'Cobre', precio: 100, cara: '♞', cruz: '♜' },
+    { id: 'esmeralda', nombre: 'Esmeralda', precio: 250, cara: '◆', cruz: '❖' },
+    { id: 'oro', nombre: 'Oro', precio: 500, cara: '♛', cruz: '♚' },
+    { id: 'diamante', nombre: 'Diamante', precio: 1000, cara: '✦', cruz: '✧' },
+  ],
+  dado: [
+    { id: 'dado-clasico', nombre: 'Clásico (de serie)', precio: 0 },
+    { id: 'dado-rubi', nombre: 'Rubí', precio: 50 },
+    { id: 'dado-zafiro', nombre: 'Zafiro', precio: 100 },
+    { id: 'dado-jade', nombre: 'Jade', precio: 250 },
+    { id: 'dado-oro', nombre: 'Oro', precio: 500 },
+  ],
+};
 
-/** Artículo de serie, siempre en propiedad. */
-export const ARTICULO_DE_SERIE = 'clasico';
+/** Nivel más alto de un aparato. */
+export const nivelMaximo = (a: Aparato, escaleras: Record<Aparato, readonly Nivel[]> = ESCALERAS): number => escaleras[a].length - 1;
 
-/** Artículo por id; uno desconocido cae al de serie. */
-export const articulo = (id: string): Articulo => ARTICULOS.find((a) => a.id === id) ?? ARTICULOS[0];
+/** Nivel por aparato e índice; uno fuera de rango cae al de serie. */
+export const nivelDe = (a: Aparato, n: number, escaleras: Record<Aparato, readonly Nivel[]> = ESCALERAS): Nivel => escaleras[a][n] ?? escaleras[a][0];
+
+/** Aparato y nivel de un id de nivel, o undefined si no existe. */
+export function buscarNivel(id: string, escaleras: Record<Aparato, readonly Nivel[]> = ESCALERAS): { aparato: Aparato; nivel: number } | undefined {
+  for (const aparato of APARATOS) {
+    const nivel = escaleras[aparato].findIndex((x) => x.id === id);
+    if (nivel >= 0) return { aparato, nivel };
+  }
+  return undefined;
+}

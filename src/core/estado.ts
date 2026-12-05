@@ -1,9 +1,9 @@
 import { cargar as cargarDecisiones, type Decision } from '../randomizers/decisiones/logica';
-import { ARTICULO_DE_SERIE, ARTICULOS } from '../juego/catalogo-tienda';
+import { APARATOS, buscarNivel, ESCALERAS, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
 import { LOGROS } from '../juego/catalogo-logros';
 
 export const CLAVE_ESTADO = 'randomizer.estado';
-export const VERSION_ESTADO = 2;
+export const VERSION_ESTADO = 3;
 export const MAX_REGISTROS = 500;
 
 export type Tema = 'sistema' | 'claro' | 'oscuro';
@@ -38,10 +38,10 @@ export interface Progreso {
   cantos: number;
   /** Ids de logros conseguidos. */
   logros: string[];
-  /** Ids de artículos en propiedad (comprados, de serie o desbloqueados por un logro). */
-  compras: string[];
-  /** Id del diseño de moneda equipado. */
-  disenoActivo: string;
+  /** Nivel alcanzado por aparato (0 = de serie). */
+  nivel: Record<Aparato, number>;
+  /** Nivel equipado por aparato (siempre ≤ nivel alcanzado). */
+  nivelEquipado: Record<Aparato, number>;
 }
 
 export interface Estado {
@@ -60,7 +60,7 @@ export function estadoInicial(): Estado {
     ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
     decisiones: [],
     historial: [],
-    progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], compras: [ARTICULO_DE_SERIE], disenoActivo: ARTICULO_DE_SERIE },
+    progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], nivel: { moneda: 0, dado: 0 }, nivelEquipado: { moneda: 0, dado: 0 } },
   };
 }
 
@@ -86,6 +86,7 @@ function esDecision(x: unknown): x is Decision {
 /**
  * Lleva un estado guardado de cualquier versión anterior a la actual, paso a paso.
  * v1 → v2: las compras pasan de `disenos` a `compras`; `funciones` desaparece (se deriva de los logros).
+ * v2 → v3: `compras` y `disenoActivo` pasan a `nivel` y `nivelEquipado` por aparato (la moneda conserva su nivel más alto y el equipado).
  */
 export function migrar(bruto: unknown): unknown {
   if (!esObj(bruto)) return bruto;
@@ -103,6 +104,18 @@ export function migrar(bruto: unknown): unknown {
     e.progreso = p;
     e.version = 2;
   }
+  if (version < 3) {
+    const p: Record<string, unknown> = esObj(e.progreso) ? { ...e.progreso } : {};
+    const idx = (id: string): number => { const b = buscarNivel(id); return b?.aparato === 'moneda' ? b.nivel : 0; };
+    const alcanzado = Math.max(0, ...texto(p.compras).map(idx));
+    const activo = typeof p.disenoActivo === 'string' ? idx(p.disenoActivo) : 0;
+    p.nivel = { moneda: alcanzado, dado: 0 };
+    p.nivelEquipado = { moneda: activo <= alcanzado ? activo : 0, dado: 0 };
+    delete p.compras;
+    delete p.disenoActivo;
+    e.progreso = p;
+    e.version = 3;
+  }
   return e;
 }
 
@@ -113,9 +126,14 @@ export function sanear(guardado: unknown): Estado {
   if (!esObj(bruto)) return base;
   const a = esObj(bruto.ajustes) ? bruto.ajustes : {};
   const p = esObj(bruto.progreso) ? bruto.progreso : {};
-  const compras = texto(p.compras).filter((id) => ARTICULOS.some((a) => a.id === id));
-  if (!compras.includes(ARTICULO_DE_SERIE)) compras.unshift(ARTICULO_DE_SERIE);
-  const activo = typeof p.disenoActivo === 'string' && compras.includes(p.disenoActivo) ? p.disenoActivo : ARTICULO_DE_SERIE;
+  const niv = esObj(p.nivel) ? p.nivel : {};
+  const equ = esObj(p.nivelEquipado) ? p.nivelEquipado : {};
+  const nivel = { moneda: 0, dado: 0 };
+  const nivelEquipado = { moneda: 0, dado: 0 };
+  for (const ap of APARATOS) {
+    nivel[ap] = entero(niv[ap], 0, nivelMaximo(ap, ESCALERAS), 0);
+    nivelEquipado[ap] = entero(equ[ap], 0, nivel[ap], 0);
+  }
   return {
     version: VERSION_ESTADO,
     ajustes: {
@@ -136,8 +154,8 @@ export function sanear(guardado: unknown): Estado {
       seises: entero(p.seises, 0, Number.MAX_SAFE_INTEGER, 0),
       cantos: entero(p.cantos, 0, Number.MAX_SAFE_INTEGER, 0),
       logros: texto(p.logros).filter((id) => LOGROS.some((l) => l.id === id)),
-      compras,
-      disenoActivo: activo,
+      nivel,
+      nivelEquipado,
     },
   };
 }

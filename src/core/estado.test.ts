@@ -39,10 +39,11 @@ describe('estado común', () => {
   });
 
   it('sanea valores inválidos y completa los que faltan', () => {
-    const e = sanear({ ajustes: { tema: 'rosa', monedas: 99, caras: 20, sonidoDado: true }, historial: [1, { fecha: 'x' }], progreso: { disenoActivo: 'zzz' } });
+    const e = sanear({ version: 3, ajustes: { tema: 'rosa', monedas: 99, caras: 20, sonidoDado: true }, historial: [1, { fecha: 'x' }], progreso: { nivel: { moneda: 2, dado: 99 }, nivelEquipado: { moneda: 4 } } });
     expect(e.ajustes).toMatchObject({ tema: 'sistema', monedas: 1, caras: 20, sonidoDado: true, suspense: 'normal' });
     expect(e.historial).toEqual([]);
-    expect(e.progreso.disenoActivo).toBe('clasico');
+    expect(e.progreso.nivel).toEqual({ moneda: 2, dado: 0 });
+    expect(e.progreso.nivelEquipado).toEqual({ moneda: 0, dado: 0 });
     expect(sanear(42)).toEqual(estadoInicial());
   });
 

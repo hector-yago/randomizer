@@ -50,6 +50,6 @@ describe('importar una exportación antigua', () => {
   it('migra un estado v1 (disenos/funciones) al esquema actual', () => {
     const v1 = { app: 'a-suertes', version: 1, datos: { version: 1, ajustes: {}, decisiones: [], historial: [], progreso: { puntos: 70, tiradas: 4, logros: ['tres-tiradas'], funciones: ['dado'], disenos: ['clasico', 'cobre'], disenoActivo: 'cobre' } } };
     const r = importar(JSON.stringify(v1));
-    expect(r.ok && r.estado.progreso).toMatchObject({ puntos: 70, compras: ['clasico', 'cobre'], disenoActivo: 'cobre' });
+    expect(r.ok && r.estado.progreso).toMatchObject({ puntos: 70, nivel: { moneda: 2, dado: 0 }, nivelEquipado: { moneda: 2, dado: 0 } });
   });
 });

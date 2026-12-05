@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "ajustes": { "tema": "claro", "suspense": "normal", "monedas": 1, "sonidoMoneda": false, "dados": 1, "caras": 6, "sonidoDado": false },
+  "decisiones": [],
+  "historial": [],
+  "progreso": {
+    "puntos": 640, "tiradas": 20, "caras": 8, "seises": 2, "cantos": 0,
+    "logros": ["tres-tiradas", "tres-caras"],
+    "compras": ["clasico", "diseno-2", "esmeralda", "articulo-retirado"],
+    "disenoActivo": "diseno-2"
+  }
+}

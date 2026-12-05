@@ -1,5 +1,6 @@
 import type { Estado, Progreso } from '../core/estado';
 import { LOGROS, type DefLogro } from './catalogo-logros';
+import { buscarNivel, ESCALERAS, type Aparato, type Nivel } from './catalogo-tienda';
 import { ganar, type Motivo } from './economia';
 
 export interface Evaluacion {
@@ -17,15 +18,17 @@ export function avance(p: Progreso, l: DefLogro): { actual: number; objetivo: nu
 export const cumple = (p: Progreso, l: DefLogro): boolean => p[l.condicion.contador] >= l.condicion.objetivo;
 
 /** Concede los logros cumplidos que aún no se tienen (con su bonus o desbloqueo). Idempotente. */
-export function evaluar(e: Estado, catalogo: readonly DefLogro[] = LOGROS): Evaluacion {
-  let estado: Estado = { ...e, progreso: { ...e.progreso, logros: [...e.progreso.logros], compras: [...e.progreso.compras] } };
+export function evaluar(e: Estado, catalogo: readonly DefLogro[] = LOGROS, escaleras: Record<Aparato, readonly Nivel[]> = ESCALERAS): Evaluacion {
+  let estado: Estado = { ...e, progreso: { ...e.progreso, logros: [...e.progreso.logros], nivel: { ...e.progreso.nivel }, nivelEquipado: { ...e.progreso.nivelEquipado } } };
   const nuevos: DefLogro[] = [];
   const motivos: Motivo[] = [];
   for (const l of catalogo) {
     if (estado.progreso.logros.includes(l.id) || !cumple(estado.progreso, l)) continue;
     estado.progreso.logros.push(l.id);
     const d = l.recompensa?.desbloquea;
-    if (d?.tipo === 'articulo' && !estado.progreso.compras.includes(d.id)) estado.progreso.compras.push(d.id);
+    // Un logro de artículo concede ese nivel (y los anteriores de su escalera) si aún no se alcanzó.
+    const n = d?.tipo === 'articulo' ? buscarNivel(d.id, escaleras) : undefined;
+    if (n && estado.progreso.nivel[n.aparato] < n.nivel) estado.progreso.nivel[n.aparato] = n.nivel;
     if (l.recompensa?.puntos) {
       const c = ganar(estado, { tipo: 'logro', id: l.id, puntos: l.recompensa.puntos });
       estado = c.estado;
