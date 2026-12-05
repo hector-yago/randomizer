@@ -78,6 +78,21 @@ export function jugar(d: Decision, gen: Generador = generadorCripto): string {
   return d.opciones[i];
 }
 
+/** Opciones con más resultados (en el orden de `opciones`); más de una = empate. Vacío si no hay resultados. */
+export function lideres(opciones: string[], resultados: string[]): string[] {
+  const cuenta = new Map<string, number>();
+  for (const r of resultados) cuenta.set(r, (cuenta.get(r) ?? 0) + 1);
+  const max = Math.max(0, ...cuenta.values());
+  return max === 0 ? [] : opciones.filter((o) => cuenta.get(o) === max);
+}
+
+/** Texto del veredicto con 2 o más tiradas: la opción ganadora o «Empate: A y B». */
+export function veredicto(opciones: string[], resultados: string[]): string {
+  const l = lideres(opciones, resultados);
+  if (l.length === 0) return '';
+  return l.length === 1 ? `Gana: ${l[0]}` : `Empate: ${l.join(' y ')}`;
+}
+
 /** Anota el resultado al principio del historial (máximo LIMITES.historial). */
 export function registrar(lista: Decision[], id: string, opcion: string, ahora: Date = new Date()): Decision[] {
   return lista.map((x) =>

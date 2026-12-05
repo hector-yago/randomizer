@@ -8,7 +8,7 @@ import { FUNCION_DADO } from '../../juego/catalogo-logros';
 import { desbloqueada } from '../../juego/logros';
 import { registrarTirada } from '../../core/tirada';
 import {
-  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, modoDe, numTiradas, registrar, validar,
+  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, modoDe, numTiradas, registrar, validar, veredicto,
   type Decision, type Metodo, type Modo,
 } from './logica';
 
@@ -144,6 +144,9 @@ export const decisiones: Randomizer = {
       const c = celdas.get(resultado);
       if (c) c.textContent = String(n);
     }
+    const veredictoEl = document.createElement('p');
+    veredictoEl.className = 'resultado';
+    veredictoEl.hidden = true;
     const ul = document.createElement('ul');
     ul.className = 'lista';
 
@@ -236,7 +239,10 @@ export const decisiones: Randomizer = {
               }
             }
             pintar();
-            ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}`;
+            const v = n > 1 ? veredicto(d.opciones, resultados) : '';
+            ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}${v ? ` — ${v}` : ''}`;
+            veredictoEl.textContent = v;
+            veredictoEl.hidden = !v;
             navigator.vibrate?.(40);
             const aj = almacen.leer().ajustes;
             if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
@@ -284,7 +290,7 @@ export const decisiones: Randomizer = {
     guardarBtn.type = 'submit';
     form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
-    el.append(form, rejilla, tabla, ultimo, ul);
+    el.append(form, rejilla, tabla, veredictoEl, ultimo, ul);
     pintar();
   },
 };

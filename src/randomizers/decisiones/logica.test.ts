@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { borrar, cargar, CLAVE, crear, editar, guardar, jugar, limpiarOpciones, registrar, validar, type Decision } from './logica';
+import { borrar, cargar, CLAVE, crear, editar, guardar, jugar, limpiarOpciones, registrar, validar, veredicto, type Decision } from './logica';
 
 const base = { titulo: 'Comer fuera', opciones: ['Sí', 'No'], metodo: 'moneda' as const };
 const gen = (...bytes: number[]) => {
@@ -84,4 +84,12 @@ describe('persistencia', () => {
     expect(guardar(null, l)).toBe(false);
   });
   it('limpiarOpciones', () => expect(limpiarOpciones(' a \n\n b ')).toEqual(['a', 'b']));
+});
+
+describe('veredicto', () => {
+  const o = ['A', 'B', 'C'];
+  it('un líder claro gana', () => expect(veredicto(o, ['A', 'B', 'A'])).toBe('Gana: A'));
+  it('dos opciones con el mejor resultado = empate', () => expect(veredicto(o, ['A', 'B'])).toBe('Empate: A y B'));
+  it('tres empatadas', () => expect(veredicto(o, ['A', 'B', 'C'])).toBe('Empate: A y B y C'));
+  it('sin resultados no hay veredicto', () => expect(veredicto(o, [])).toBe(''));
 });
