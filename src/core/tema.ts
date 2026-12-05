@@ -6,5 +6,10 @@ export function aplicarTema(t: Tema): void {
   if (t === 'sistema') delete raiz.dataset.tema;
   else raiz.dataset.tema = t;
   const color = getComputedStyle(raiz).getPropertyValue('--bg').trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color || '#1f2937');
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    const m = meta as HTMLMetaElement;
+    m.dataset.defecto ??= m.content;
+    // Con tema manual, ambos metas llevan el color elegido; con «sistema» vuelven a los de cada esquema.
+    m.content = t === 'sistema' ? m.dataset.defecto : color || m.dataset.defecto;
+  }
 }
