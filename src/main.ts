@@ -9,6 +9,22 @@ const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
 const pestanas = new Map<string, HTMLAnchorElement>();
 
+const cabecera = document.createElement('header');
+const titulo = document.createElement('h1');
+titulo.textContent = 'Randomizer';
+cabecera.append(titulo);
+document.body.prepend(cabecera);
+const salto = document.createElement('a');
+salto.className = 'salto';
+salto.href = '#app';
+salto.textContent = 'Saltar al contenido';
+salto.addEventListener('click', (e) => {
+  e.preventDefault();
+  app.focus();
+});
+document.body.prepend(salto);
+app.tabIndex = -1;
+
 const nav = document.createElement('nav');
 nav.className = 'pestanas';
 nav.setAttribute('aria-label', 'Aleatorizadores');
@@ -16,6 +32,7 @@ nav.setAttribute('aria-label', 'Aleatorizadores');
 for (const r of randomizers) {
   const sec = document.createElement('section');
   sec.id = `panel-${r.id}`;
+  sec.classList.add('panel');
   sec.setAttribute('aria-labelledby', `pestana-${r.id}`);
   const h = document.createElement('h2');
   h.textContent = r.nombre;
