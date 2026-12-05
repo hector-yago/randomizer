@@ -164,3 +164,8 @@ export function almacenLocal(): Storage | null {
     return null;
   }
 }
+
+/** Vacía el histórico de tiradas; el progreso y las decisiones se conservan. */
+export function vaciarHistorial(e: Estado): Estado {
+  return { ...e, historial: [] };
+}

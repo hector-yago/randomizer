@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLAVE as CLAVE_ANTIGUA, type Decision } from '../randomizers/decisiones/logica';
-import { anotar, cargarEstado, CLAVE_ESTADO, crearTienda, estadoInicial, guardarEstado, MAX_REGISTROS, sanear } from './estado';
+import { anotar, cargarEstado, CLAVE_ESTADO, crearTienda, estadoInicial, guardarEstado, MAX_REGISTROS, sanear, vaciarHistorial } from './estado';
 
 function memoria(): Storage {
   const m = new Map<string, string>();
@@ -51,6 +51,11 @@ describe('estado común', () => {
     for (let i = 0; i < MAX_REGISTROS + 5; i++) e = anotar(e, { origen: null, metodo: 'dado', resultado: String(i) });
     expect(e.historial).toHaveLength(MAX_REGISTROS);
     expect(e.historial[0].resultado).toBe(String(MAX_REGISTROS + 4));
+  });
+
+  it('vaciar el histórico conserva lo demás', () => {
+    const e = anotar({ ...estadoInicial(), decisiones: [dec] }, { origen: null, metodo: 'dado', resultado: '3' });
+    expect(vaciarHistorial(e)).toEqual({ ...e, historial: [] });
   });
 
   it('la tienda persiste y avisa a los suscriptores', () => {

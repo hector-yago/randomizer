@@ -131,3 +131,4 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
 .cara-dado.f5 { transform: rotateX(90deg) translateZ(80px); }
 .cara-dado.f6 { transform: rotateX(-90deg) translateZ(80px); }
 .pieza.revelado .cara-moneda, .pieza.revelado .cara-dado { box-shadow: 0 0 0 4px var(--accent); }
+.resultado.pequeno { font-size: 1.25rem; min-height: 0; }
