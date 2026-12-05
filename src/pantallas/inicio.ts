@@ -67,6 +67,7 @@ export const inicio: Randomizer = {
       // El icono de la pestaña refleja la opción seleccionada.
       const icoPestana = document.querySelector('#pestana-inicio .pestana-icono');
       if (icoPestana) icoPestana.textContent = ICONO_MODO[modo];
+      if (!ocupado) escenario.mostrar(modo);
       for (const [m, b] of botonesChip) b.setAttribute('aria-pressed', String(m === modo));
       const libre = desbloqueada(e.progreso, FUNCION_DADO);
       pieza.disabled = ocupado || (modo === 'dado' && !libre);

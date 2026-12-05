@@ -23,6 +23,8 @@ export interface Escenario {
   moneda(lado: Resultado): Promise<void>;
   /** Anima un dado; valor es 1..6 (o mayor: se rotula en la cara frontal). */
   dado(valor: number): Promise<void>;
+  /** Muestra la pieza indicada sin tirar. */
+  mostrar(pieza: 'moneda' | 'dado'): void;
 }
 
 export function crearEscenario(): Escenario {
@@ -90,6 +92,10 @@ export function crearEscenario(): Escenario {
 
   return {
     el,
+    mostrar(p) {
+      escenaMoneda.hidden = p !== 'moneda';
+      escenaDado.hidden = p !== 'dado';
+    },
     async moneda(lado) {
       escenaMoneda.hidden = false;
       escenaDado.hidden = true;
