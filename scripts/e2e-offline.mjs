@@ -32,7 +32,7 @@ try {
 
   await pagina.getByRole('link', { name: 'Histórico' }).click();
   await pagina.waitForSelector('#panel-historico:not([hidden])');
-  paso((await pagina.locator('#panel-historico .fila-historico').count()) === 1, 'sin red: la tirada aparece en el histórico');
+  paso((await pagina.locator('#panel-historico .fila-historico').count()) === 0, 'sin red: la tirada rápida no aparece en el histórico (solo decisiones)');
 } catch (e) {
   paso(false, `error: ${e.message}`);
 } finally {

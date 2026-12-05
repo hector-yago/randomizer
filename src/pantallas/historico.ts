@@ -12,7 +12,10 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString('es-ES', { d
 let filtro: Filtro = 'todo';
 const oyentesFiltro: Array<() => void> = [];
 
-const filtrados = (): Registro[] => almacen.leer().historial.filter((r) => filtro === 'todo' || r.metodo === filtro);
+/** El histórico solo muestra resultados de decisiones (origen no nulo), no las tiradas rápidas. */
+const deDecisiones = (): Registro[] => almacen.leer().historial.filter((r) => r.origen !== null);
+
+const filtrados = (): Registro[] => deDecisiones().filter((r) => filtro === 'todo' || r.metodo === filtro);
 
 function fila(r: Registro): HTMLLIElement {
   const li = document.createElement('li');
@@ -21,7 +24,7 @@ function fila(r: Registro): HTMLLIElement {
   res.textContent = r.resultado;
   const info = document.createElement('span');
   info.className = 'contador';
-  info.textContent = `${r.origen ?? 'Tirada rápida'} · ${r.metodo === 'moneda' ? 'Moneda' : 'Dado'} · ${fecha(r.fecha)}`;
+  info.textContent = `${r.origen} · ${r.metodo === 'moneda' ? 'Moneda' : 'Dado'} · ${fecha(r.fecha)}`;
   li.append(res, info);
   return li;
 }
@@ -93,11 +96,11 @@ export const historico: Randomizer = {
     barra.append(verMas, mas);
 
     const pintar = (): void => {
-      const todos = almacen.leer().historial;
+      const todos = deDecisiones();
       const f = filtrados();
       selector.value = filtro;
       vaciar.hidden = !todos.length;
-      ul.replaceChildren(...(f.length ? f.slice(0, VISIBLES).map(fila) : [vacio(todos.length ? 'Ninguna tirada con ese filtro.' : 'Aún no hay tiradas. Lanza una moneda o un dado desde Inicio.')]));
+      ul.replaceChildren(...(f.length ? f.slice(0, VISIBLES).map(fila) : [vacio(todos.length ? 'Ninguna decisión con ese filtro.' : 'Aún no hay decisiones. Resuelve una desde Inicio.')]));
       verMas.hidden = f.length <= VISIBLES;
       verMas.textContent = `Ver más (${f.length - VISIBLES})`;
     };
