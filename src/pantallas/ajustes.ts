@@ -1,7 +1,5 @@
 import { almacen } from '../core/almacen';
-import { MAX_MONEDAS } from '../randomizers/moneda/logica';
-import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
-import { vaciarHistorial, type Ajustes } from '../core/estado';
+import { vaciarHistorial } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
 import type { Randomizer } from '../core/tipos';
@@ -36,47 +34,6 @@ function grupo<T extends string>(
   }
   return f;
 }
-
-function numero(texto: string, valor: number, min: number, max: number, alCambiar: (n: number) => void): HTMLLabelElement {
-  const l = document.createElement('label');
-  l.className = 'campo';
-  const i = document.createElement('input');
-  i.type = 'number';
-  i.inputMode = 'numeric';
-  i.min = String(min);
-  i.max = String(max);
-  i.step = '1';
-  i.value = String(valor);
-  i.addEventListener('change', () => {
-    const n = Math.min(max, Math.max(min, Math.trunc(i.valueAsNumber) || min));
-    i.value = String(n);
-    alCambiar(n);
-  });
-  l.append(texto, i);
-  return l;
-}
-
-function sonido(valor: boolean, alCambiar: (b: boolean) => void): HTMLLabelElement {
-  const l = document.createElement('label');
-  l.className = 'opcion';
-  const c = document.createElement('input');
-  c.type = 'checkbox';
-  c.checked = valor;
-  c.addEventListener('change', () => alCambiar(c.checked));
-  l.append(c, ' Sonido');
-  return l;
-}
-
-function seccion(titulo: string, ...hijos: HTMLElement[]): HTMLFieldSetElement {
-  const f = document.createElement('fieldset');
-  f.className = 'grupo';
-  const l = document.createElement('legend');
-  l.textContent = titulo;
-  f.append(l, ...hijos);
-  return f;
-}
-
-const cambiar = (parcial: Partial<Ajustes>): void => void almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
 
 function enlace(href: string, texto: string, clase = 'boton secundario'): HTMLAnchorElement {
   const a = document.createElement('a');
