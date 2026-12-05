@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1, tarea 401): `perfiles/web-spa` y `CLAUDE.md` global/proyecto. El resto de secciones sigue en 0.4.0 hasta sus tareas (402-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) y `ux` parte 1 (tarea 402). El resto de secciones sigue en 0.4.0 hasta sus tareas (403-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -68,15 +68,63 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Rules (`innegociables.md`, `registro-hub.md`) | Cumple en lo de este área | Sin `.env` ni secretos a la vista en el repo (TLS y supresiones no revisados aquí); vulnerabilidades y despliegues se revisan en `calidad`/`seguridad` y `entrega`. |
 | Índice global: carpetas de `standards/` citadas existen | Cumple | `calidad`, `docs`, `entrega`, `general`, `ia`, `ingenieria`, `perfiles`, `proceso`, `producto`, `seguridad`, `stacks`, `ux`. |
 
-## ux/*/movil.md
+## ux, parte 1: accesibilidad, color, tipografía, iconos y tema
 
-### accesibilidad
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a las secciones accesibilidad, fuente y tema-claro-oscuro de 0.4.0. El resto de `ux` (botones, campos, diálogos, menú, notificaciones, radio, tablas, layout, responsive) se reaudita en la tarea 403.
+
+### accesibilidad (general y movil)
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Zona táctil de 44×44 px | Cumple | `.boton`, `.chip`, `.atajo`, `.opcion`, `.volver`, pestañas ≥ 44 px (`src/estilos.css`). |
-| VoiceOver: nombre accesible, `aria-live` en avisos, `aria-current` en pestaña activa | Cumple | Iconos con `aria-hidden` y texto visible; `role="status"`; `src/main.ts`. |
-| `prefers-reduced-motion` sin transiciones | Cumple | Regla CSS y `reducirMovimiento()` en el escenario. |
-| Contraste en claro y oscuro | No verificable | No se ha medido. Propuesta (P-4) |
+| WCAG 2.2 AA; excepción registrada en `CLAUDE.md` | Parcial | Sin excepciones registradas (ver #418). |
+| Contraste de texto normal ≥ 4,5:1 y grande ≥ 3:1 | Parcial | Medido: texto y `--muted` ≥ 5,8 en claro y oscuro; `--accent` 4,60–5,02. Falla `.boton.peligro-lleno` en oscuro (1,90). #422 |
+| Contraste de componentes (borde de campo y botón) ≥ 3:1 | No cumple | `--border` claro: 2,54 sobre superficie y 2,33 sobre fondo (oscuro 3,04 y 3,67 cumple). #421 (antes P-4) |
+| Tokens validados por `design-tokens.test.js` | No cumple | Sin test de contraste. #423 |
+| Anillo de foco visible, nunca `outline: none` | Cumple | `outline: 3px solid var(--fg)` en todos los controles; el grosor frente a la regla de iPhone se revisa en `buttons` (tarea 403, antes P-5). |
+| Objetivo táctil 44×44 | Cumple | `src/estilos.css` (`.boton`, `.chip`, `.atajo`, `.icono-boton`, pestañas). |
+| Usable al 200 % de zoom, sin scroll horizontal; no se bloquea el zoom | No verificable | El viewport no bloquea el zoom y `npm run capturas` falla con scroll horizontal; el zoom al 200 % no se ha probado. Resto de px: #429 |
+| `prefers-reduced-motion` | Cumple | Regla CSS y `reducirMovimiento()`. |
+| `lang="es"` | Cumple | `index.html`. |
+| Teclado: orden, sin trampas, foco devuelto | Cumple | Diálogo nativo, flechas/Inicio/Fin en pestañas, enlace «Saltar al contenido». |
+| Nombre accesible en iconos; `aria-live` en avisos; `aria-current` | Cumple | `aria-hidden` en SVG, `aria-label` en botones de icono, `role="status"`/`alert`, `aria-current="page"`. |
+| Campo con `<label>`; error enlazado (`aria-describedby`) y anunciado | Parcial | Etiquetas y `role="alert"` correctos; sin `aria-describedby`. #424 |
+| Un `h1` por vista y landmarks | Cumple | `h1` único en `header`, `nav` y `main`. |
+| El color no es el único portador | Cumple | Estados con texto y `aria-pressed`/`aria-current`; no se ha revisado pantalla por pantalla. |
+
+### iconos
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Solo iconos del catálogo `templates/icons.json` | Parcial | Los 8 SVG de `src/core/iconos.ts` están en el catálogo pero copiados a mano; el resto de la UI usa emoji. #419, #420 |
+| Tamaños 16 y 20 px | No cumple | 18 px en el borrado del histórico y 24 px en la pestaña. #420 |
+| Sin emoji en la interfaz | No cumple | Pestañas, saldo, enlace de logros y selector de modo. #419 |
+| Color heredado (`currentColor`) | Cumple | `src/core/iconos.ts`. |
+| Icono solo con texto de ayuda y `aria-label` | Cumple | Exportar, importar y borrar llevan `title` y `aria-label`. |
+| Botones principales con icono + texto | Cumple | La acción principal es la propia pieza; «Vaciar histórico» lleva icono y texto; Exportar e importar son secundarios y llevan solo icono. |
+
+### fuente y encabezados
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Fuente del sistema sin descargar | Cumple | `system-ui, -apple-system, sans-serif`; no se empaqueta fuente. |
+| Familia `'Segoe UI', system-ui` (web) y `-apple-system, BlinkMacSystemFont` (iPhone); `1rem/1.5` (1,45 iPhone) | No cumple | `body { font: 16px/1.4 system-ui, -apple-system, sans-serif }`. #425 (antes P-7) |
+| Texto en rem | Parcial | Caras 56 px, icono de pestaña 24 px y body 16 px en px. #429 (antes P-7) |
+| Pesos solo 400 y 600 | No cumple | 700 en `.resultado`, caras, `.moneda-puntos` y `.muestra`. #426 |
+| Controles con `font: inherit` | Parcial | Sí en chip, select y textarea; no en `.boton`, `.campo input`, `.atajo`, `.icono-boton`. #427 |
+| `-webkit-text-size-adjust: 100%` y `tap-highlight` transparente | No cumple | Sin el primero; el segundo solo en `.pieza-tirable`. #428 (antes P-7) |
+| Texto secundario ≥ 0,82 rem, nunca < 0,72 rem | Cumple | Mínimo 0,72 rem (pestañas), resto ≥ 0,85. |
+| Monoespaciada solo para código; `tabular-nums` en cifras | Cumple | Sin monoespaciada; `tabular-nums` en contadores y tabla. |
+| Escala de títulos h1 1.5 / h2 1.125 / h3 1, interlineado 1.25, peso 600 | No cumple | h2 1,25 rem y variantes 1,1 y 1,15 rem; interlineado heredado 1,4. #430 |
+| Un solo h1; sin saltar niveles | Cumple | `h1` en `header`; `h2` por panel; `h3` dentro. |
+
+### tema-claro-oscuro
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Sigue `prefers-color-scheme`; valores Auto / Claro / Oscuro; inicial Auto | Parcial | Funciona; la opción se llama «Sistema». #433 |
+| Guardado por app | Cumple | En el documento `randomizer.estado`, `ajustes.tema`. |
+| `data-theme` con `light` / `dark` y `:root:not(...)` bajo `@media` | No cumple | Usa `data-tema` con `claro` / `oscuro`. #431 |
+| Tema manual aplicado antes de pintar | No cumple | Se aplica desde `main.ts` tras montar el DOM. #432 (antes P-8) |
+| `theme-color` doble con `media` y `color-scheme` declarado | Cumple | `index.html`; `:root { color-scheme: light dark }`. |
+| Sin tema fijo | Cumple | — |
+
+## ux/*/movil.md (resto, pendiente de reauditar en 0.4.0)
 
 ### buttons
 | Norma | Estado | Evidencia / enlace |
@@ -101,14 +149,6 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 |---|---|---|
 | Confirmaciones y formularios en hoja inferior | No cumple | Se usa `confirm()` nativo (borrar decisión, vaciar histórico). Propuesta (P-6) |
 | Lo reversible se ejecuta y ofrece «Deshacer»; solo lo irreversible confirma | No cumple | Borrar decisión pide confirmación y no ofrece deshacer. Propuesta (P-6) |
-
-### fuente
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Fuente del sistema a 16 px, interlineado 1,45 | Parcial | Fuente y tamaño correctos; interlineado 1,4. Propuesta (P-7) |
-| Tamaños en `rem` | Parcial | Mayoría en `rem`; las caras de moneda y dado usan `px`. Propuesta (P-7) |
-| `-webkit-text-size-adjust: 100%` y `-webkit-tap-highlight-color: transparent` | No cumple | Ausentes. Propuesta (P-7) |
-| Texto secundario ≥ 0,82 rem, nunca < 0,72 rem | Cumple | Mínimo usado 0,85 rem. |
 
 ### layout
 | Norma | Estado | Evidencia / enlace |
@@ -158,14 +198,6 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Cabeceras de sección y filtros arriba a ancho completo | Parcial | Filtro dentro de «…», no arriba (#340). EX-4 |
 | Filas largas con `overflow-wrap: anywhere` | No cumple | Sin la regla. Propuesta (P-7) |
 
-### tema-claro-oscuro
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Sigue `prefers-color-scheme` con opción manual guardada | Cumple | `src/core/tema.ts`, Ajustes → Apariencia. |
-| Tema manual aplicado antes de pintar | No cumple | Se aplica desde `main.ts` tras montar el DOM; puede parpadear. Propuesta (P-8) |
-| `theme-color` doble con `media` | Cumple | Corregido en #343. |
-| `color-scheme` declarado | Cumple | `:root { color-scheme: light dark }`. |
-
 ## calidad
 
 | Norma | Estado | Evidencia / enlace |
@@ -205,4 +237,4 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 - **EX-4** Histórico compacto con filtro en «…» para evitar scroll (decisión de #340); incumple altura de fila y posición del filtro de `ux/tablas/movil.md`.
 - **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`vite`/`esbuild`); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
-- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** Medir contraste y scroll horizontal en capturas. **P-5** Anillo de foco al 55 % del primario. **P-6** Hoja inferior y «Deshacer» en lugar de `confirm()`; avisos de 8 s. **P-7** Ajustes de estilo: interlineado 1,45, `rem`, `text-size-adjust`, `tap-highlight`, 12 px arriba, radio 14, sombra, `overflow-wrap`. **P-8** Aplicar el tema antes de pintar. **P-9** Linter y cobertura.
+- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** Anillo de foco al 55 % del primario (se revisa en la tarea 403). **P-6** Hoja inferior y «Deshacer» en lugar de `confirm()`; avisos de 8 s. **P-7** Ajustes de estilo: fuente en #425-#429; 12 px arriba, radio 14, sombra y `overflow-wrap` se revisan en la tarea 403. **P-8** pasó a #432. **P-9** Linter y cobertura.
