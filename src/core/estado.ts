@@ -254,3 +254,14 @@ export function agrupar(registros: Registro[]): Grupo[] {
 export function borrarGrupo(e: Estado, g: Grupo): Estado {
   return g.registros.reduce(borrarRegistro, e);
 }
+
+/** Agrupa todos los registros con el mismo título de decisión (suma de sus intentos); el grupo va en la posición de su tirada más reciente. */
+export function agruparPorDecision(registros: Registro[]): Grupo[] {
+  const por = new Map<string | null, Grupo>();
+  for (const r of registros) {
+    const g = por.get(r.origen);
+    if (g) g.registros.push(r);
+    else por.set(r.origen, { registros: [r] });
+  }
+  return [...por.values()];
+}

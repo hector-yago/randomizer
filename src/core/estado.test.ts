@@ -93,3 +93,14 @@ describe('agrupar', () => {
     expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
   });
 });
+
+describe('agruparPorDecision', () => {
+  it('suma los intentos de la misma decisión aunque sean de lotes distintos', async () => {
+    const { agruparPorDecision, borrarGrupo } = await import('./estado');
+    const r = (origen: string, resultado: string, lote: string) => ({ fecha: '2026-01-01T00:00:00Z', origen, metodo: 'moneda' as const, resultado, lote });
+    const e = { ...estadoInicial(), historial: [r('A', 'Cara', 'x2'), r('B', 'Cara', 'y'), r('A', 'Cruz', 'x1')] };
+    const g = agruparPorDecision(e.historial);
+    expect(g.map((x) => x.registros.length)).toEqual([2, 1]);
+    expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
+  });
+});

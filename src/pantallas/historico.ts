@@ -1,4 +1,4 @@
-import { agrupar, borrarGrupo, type Grupo, type Registro } from '../core/estado';
+import { agruparPorDecision, borrarGrupo, type Grupo, type Registro } from '../core/estado';
 import { confirmar } from '../core/dialogo';
 import { icono } from '../core/iconos';
 import { almacen } from '../core/almacen';
@@ -6,8 +6,8 @@ import type { Randomizer } from '../core/tipos';
 
 const VISIBLES = 6;
 
-/** El histórico solo muestra resultados de decisiones (origen no nulo), no las tiradas rápidas. */
-const deDecisiones = (): Grupo[] => agrupar(almacen.leer().historial.filter((r) => r.origen !== null));
+/** Solo decisiones (origen no nulo), no tiradas rápidas; los intentos de la misma decisión se suman. */
+const deDecisiones = (): Grupo[] => agruparPorDecision(almacen.leer().historial.filter((r) => r.origen !== null));
 
 /** «Cara ×4 · Cruz ×1»: cuántas veces salió cada resultado, en orden de aparición. */
 function resumen(registros: Registro[]): string {
