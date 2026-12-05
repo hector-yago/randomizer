@@ -28,6 +28,8 @@ export interface Registro {
   origen: string | null;
   metodo: 'moneda' | 'dado';
   resultado: string;
+  /** Identificador de la decisión lanzada (agrupa sus tiradas); ausente en registros antiguos y en tiradas rápidas. */
+  lote?: string;
 }
 
 export interface Progreso {
@@ -72,7 +74,8 @@ const texto = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is s
 function esRegistro(x: unknown): x is Registro {
   return (
     esObj(x) && typeof x.fecha === 'string' && (x.origen === null || typeof x.origen === 'string') &&
-    (x.metodo === 'moneda' || x.metodo === 'dado') && typeof x.resultado === 'string'
+    (x.metodo === 'moneda' || x.metodo === 'dado') && typeof x.resultado === 'string' &&
+    (x.lote === undefined || typeof x.lote === 'string')
   );
 }
 
@@ -229,4 +232,25 @@ export function vaciarHistorial(e: Estado): Estado {
 export function borrarRegistro(e: Estado, r: Registro): Estado {
   const i = e.historial.findIndex((x) => x.fecha === r.fecha && x.origen === r.origen && x.metodo === r.metodo && x.resultado === r.resultado);
   return i < 0 ? e : { ...e, historial: e.historial.filter((_, j) => j !== i) };
+}
+
+/** Una decisión lanzada: sus tiradas agrupadas (un registro suelto sin lote es un grupo de una). */
+export interface Grupo {
+  registros: Registro[];
+}
+
+/** Agrupa registros consecutivos con el mismo lote, conservando el orden (más reciente primero). */
+export function agrupar(registros: Registro[]): Grupo[] {
+  const grupos: Grupo[] = [];
+  for (const r of registros) {
+    const ultimo = grupos[grupos.length - 1];
+    if (r.lote !== undefined && ultimo && ultimo.registros[0].lote === r.lote) ultimo.registros.push(r);
+    else grupos.push({ registros: [r] });
+  }
+  return grupos;
+}
+
+/** Quita del histórico todas las tiradas de un grupo. */
+export function borrarGrupo(e: Estado, g: Grupo): Estado {
+  return g.registros.reduce(borrarRegistro, e);
 }

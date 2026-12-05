@@ -1,4 +1,4 @@
-import { borrarRegistro, type Registro } from '../core/estado';
+import { agrupar, borrarGrupo, type Grupo, type Registro } from '../core/estado';
 import { confirmar } from '../core/dialogo';
 import { icono } from '../core/iconos';
 import { almacen } from '../core/almacen';
@@ -9,13 +9,21 @@ const VISIBLES = 6;
 const fecha = (iso: string): string => new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
 
 /** El histórico solo muestra resultados de decisiones (origen no nulo), no las tiradas rápidas. */
-const deDecisiones = (): Registro[] => almacen.leer().historial.filter((r) => r.origen !== null);
+const deDecisiones = (): Grupo[] => agrupar(almacen.leer().historial.filter((r) => r.origen !== null));
 
-function fila(r: Registro): HTMLLIElement {
+/** «Cara ×4 · Cruz ×1»: cuántas veces salió cada resultado, en orden de aparición. */
+function resumen(registros: Registro[]): string {
+  const cuenta = new Map<string, number>();
+  for (const r of [...registros].reverse()) cuenta.set(r.resultado, (cuenta.get(r.resultado) ?? 0) + 1);
+  return [...cuenta].map(([res, n]) => (registros.length > 1 ? `${res} ×${n}` : res)).join(' · ');
+}
+
+function fila(g: Grupo): HTMLLIElement {
+  const r = g.registros[0];
   const li = document.createElement('li');
   li.className = 'fila-historico';
   const res = document.createElement('strong');
-  res.textContent = r.resultado;
+  res.textContent = resumen(g.registros);
   const info = document.createElement('span');
   info.className = 'contador';
   info.textContent = `${r.origen} · ${r.metodo === 'moneda' ? 'Moneda' : 'Dado'} · ${fecha(r.fecha)}`;
@@ -25,11 +33,11 @@ function fila(r: Registro): HTMLLIElement {
   const borrar = document.createElement('button');
   borrar.type = 'button';
   borrar.className = 'icono-boton peligro';
-  borrar.title = 'Borrar esta tirada';
-  borrar.setAttribute('aria-label', `Borrar la tirada «${r.resultado}» de ${r.origen ?? 'tirada rápida'}`);
+  borrar.title = 'Borrar esta decisión';
+  borrar.setAttribute('aria-label', `Borrar la decisión «${r.origen}» con resultado ${res.textContent}`);
   borrar.append(icono('trash', 18));
   borrar.addEventListener('click', async () => {
-    if (await confirmar({ titulo: 'Borrar tirada', texto: `Se quitará «${r.resultado}» (${r.origen}) del histórico.`, aceptar: 'Borrar', peligro: true })) almacen.cambiar((e) => borrarRegistro(e, r));
+    if (await confirmar({ titulo: 'Borrar decisión del histórico', texto: `Se quitará «${r.origen}» (${res.textContent}) del histórico.`, aceptar: 'Borrar', peligro: true })) almacen.cambiar((e) => borrarGrupo(e, g));
   });
   li.append(texto, borrar);
   return li;

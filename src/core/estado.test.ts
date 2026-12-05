@@ -82,3 +82,14 @@ describe('borrarRegistro', () => {
     expect(borrarRegistro(e, r('2026-01-03T00:00:00Z', 'X'))).toBe(e);
   });
 });
+
+describe('agrupar', () => {
+  it('une tiradas consecutivas del mismo lote y deja sueltas las demás', async () => {
+    const { agrupar, borrarGrupo } = await import('./estado');
+    const r = (resultado: string, lote?: string) => ({ fecha: '2026-01-01T00:00:00Z', origen: 'D', metodo: 'moneda' as const, resultado, ...(lote ? { lote } : {}) });
+    const e = { ...estadoInicial(), historial: [r('Cara', 'a'), r('Cruz', 'a'), r('Cara', 'a'), r('Cara')] };
+    const g = agrupar(e.historial);
+    expect(g.map((x) => x.registros.length)).toEqual([3, 1]);
+    expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
+  });
+});

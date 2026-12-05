@@ -209,6 +209,7 @@ export const decisiones: Randomizer = {
             const simultaneo = n > 1 && modoDe(d) === 'simultaneo';
             const piezas = prepararEscena(simultaneo ? n : 1, d.titulo, d.opciones);
             const resultados: string[] = [];
+            const lote = `${d.id}-${Date.now()}`;
             const tirar = async (esc: Escenario, r: string): Promise<void> => {
               const lado = r === d.opciones[0] ? 'cara' : 'cruz';
               await (d.metodo === 'moneda' ? esc.moneda(lado) : esc.dado(d.opciones.indexOf(r) + 1));
@@ -219,7 +220,7 @@ export const decisiones: Randomizer = {
               const valor = d.opciones.indexOf(r) + 1;
               lista = registrar(lista, d.id, r);
               const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
-              if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
+              if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r, lote }, hecho, (e) => ({ ...e, decisiones: lista })))
                 aviso('No se pudo guardar: los datos se perderán al cerrar la app');
               resultados.push(r);
             };
