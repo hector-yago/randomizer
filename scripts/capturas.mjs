@@ -27,7 +27,7 @@ const estado = {
   })),
   progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], nivel: { moneda: 2, dado: 1 }, nivelEquipado: { moneda: 1, dado: 0 } },
 };
-const tamanos = [[320, 568], [375, 667], [430, 932]];
+const tamanos = [[320, 568], [375, 667], [430, 932], [568, 320], [667, 375], [932, 430]];
 const salida = join(process.cwd(), 'capturas');
 await mkdir(salida, { recursive: true });
 
@@ -41,7 +41,9 @@ for (const [ancho, alto] of tamanos) {
     await pagina.goto(`${base}#${id}`);
     await pagina.waitForSelector(`#panel-${id}:not([hidden])`);
     const sobra = await pagina.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    const ancha = await pagina.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const desborda = sobra > 1;
+    if (ancha > 1) { console.log(`  desborda en horizontal (+${ancha}px)`); fallos++; }
     await pagina.screenshot({ path: join(salida, `${id}-${ancho}x${alto}.png`) });
     console.log(`${id} ${ancho}x${alto}: ${desborda ? `CON scroll (+${sobra}px)` : 'sin scroll'}`);
     if (desborda && ancho === 375 && !id.includes('resto')) fallos++;
