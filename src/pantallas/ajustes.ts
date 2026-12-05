@@ -1,7 +1,6 @@
 import { almacen } from '../core/almacen';
 import { vaciarHistorial } from '../core/estado';
-import type { Suspense, Tema } from '../core/estado';
-import { NOMBRE_SUSPENSE } from '../core/suspense';
+import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { exportar, importar } from '../core/intercambio';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
@@ -76,9 +75,6 @@ export const ajustesApariencia: Randomizer = {
     const a = almacen.leer().ajustes;
     el.append(
       grupo<Tema>('Tema', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
-      grupo<Suspense>('Suspense de las tiradas', 'suspense', NOMBRE_SUSPENSE, a.suspense, (suspense) =>
-        almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, suspense } })),
-      ),
     );
   },
 };
