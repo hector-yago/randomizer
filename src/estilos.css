@@ -17,10 +17,10 @@ body {
   font: 16px/1.4 system-ui, -apple-system, sans-serif;
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   min-height: 100dvh;
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  padding-bottom: calc(150px + env(safe-area-inset-bottom));
 }
 #app { max-width: 480px; margin: 0 auto; outline: none; }
-h1 { margin: 0 0 16px; font-size: 1.5rem; font-weight: 600; text-align: center; }
+h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 600; text-align: center; }
 h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radio); box-shadow: var(--sombra); padding: 24px 16px; }
 .salto { position: absolute; left: 8px; top: -80px; z-index: 10; padding: 8px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--radio-ctl); }
@@ -131,3 +131,32 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .escena[data-diseno='cobre'] .cara-moneda { background: #d98a5a; border-color: #8a4b24; color: #5a2a0e; }
 .escena[data-diseno='esmeralda'] .cara-moneda { background: #34d399; border-color: #047857; color: #064e3b; }
 .logros li .boton { align-self: flex-start; }
+:root { --alto-pestanas: 72px; }
+.inicio-compacto { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#panel-inicio { padding: 12px 16px; }
+#panel-inicio > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chips { display: flex; gap: 8px; justify-content: center; width: 100%; }
+.chip {
+  flex: 1; min-height: 44px; padding: 8px 12px; font: inherit; font-weight: 600; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip:focus-visible, .linea-puntos:focus-visible, .enlace-gestion:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.bloque-decision { display: flex; align-items: center; gap: 12px; width: 100%; }
+.decision-elegida { flex: 1; }
+.decision-elegida select { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radio-ctl); }
+.enlace-gestion { color: var(--fg); min-height: 44px; display: inline-flex; align-items: center; font-size: .9rem; }
+.inicio-compacto .escenario { height: 160px; min-height: 0; }
+.inicio-compacto .escena { transform: scale(.88); }
+.linea-puntos { display: flex; align-items: center; justify-content: center; min-height: 44px; width: 100%; color: var(--muted); text-decoration: none; border-top: 1px solid var(--border); }
+.boton.flotante {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 5; width: min(448px, calc(100% - 32px));
+  bottom: calc(var(--alto-pestanas) + 8px + env(safe-area-inset-bottom));
+}
+.boton.flotante:active:not(:disabled) { transform: translateX(-50%) scale(.98); }
+#panel-inicio[hidden] .boton.flotante { display: none; }
+@media (max-height: 600px) {
+  .inicio-compacto .escenario { height: 110px; min-height: 0; }
+  .inicio-compacto .escena { transform: scale(.6); }
+  .resultado { font-size: 1.5rem; }
+}

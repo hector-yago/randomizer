@@ -4,13 +4,15 @@ import { inicio } from './pantallas/inicio';
 import { historico } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
 import { simulador } from './pantallas/simulador';
+import { logros } from './pantallas/logros';
+import { decisiones } from './randomizers/decisiones';
 
 import { tienda } from './core/tienda';
 import { aplicarTema } from './core/tema';
 
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
-const anexas: Array<[Randomizer, string]> = [[simulador, 'ajustes']];
+const anexas: Array<[Randomizer, string]> = [[simulador, 'ajustes'], [logros, 'inicio'], [decisiones, 'inicio']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
@@ -75,7 +77,7 @@ for (const [r, padre] of anexas) {
   const volver = document.createElement('a');
   volver.href = `#${padre}`;
   volver.className = 'volver';
-  volver.textContent = '← Volver a Ajustes';
+  volver.textContent = `← Volver a ${randomizers.find((x) => x.id === padre)!.nombre}`;
   sec.append(volver, h);
   r.montar(sec);
   app.append(sec);

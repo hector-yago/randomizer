@@ -1,60 +1,14 @@
-import { desbloqueada, FUNCION_DADO } from '../core/progreso';
+import { desbloqueada, FUNCION_DADO, LOGROS } from '../core/progreso';
 import { registrarTirada } from '../core/tirada';
 import { pitar } from '../core/efectos';
 import { escenario } from '../core/escenario';
-import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido, type Tipo } from '../core/rapida';
+import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido } from '../core/rapida';
 import { tienda } from '../core/tienda';
 import type { Randomizer } from '../core/tipos';
-import { decisiones } from '../randomizers/decisiones';
+import { jugar, registrar } from '../randomizers/decisiones/logica';
 
-function rapidas(): HTMLElement {
-  const s = document.createElement('section');
-  s.className = 'subpanel';
-  s.setAttribute('aria-label', 'Tirada rápida');
-  const h = document.createElement('h3');
-  h.textContent = 'Tirada rápida';
-
-  const acciones = document.createElement('div');
-  acciones.className = 'acciones';
-  const resultado = document.createElement('p');
-  resultado.className = 'resultado';
-  resultado.setAttribute('role', 'status');
-  resultado.setAttribute('aria-live', 'polite');
-
-  const botones: HTMLButtonElement[] = [];
-  for (const tipo of ['moneda', 'dado'] as Tipo[]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'boton';
-    b.textContent = NOMBRE_TIPO_ACCESO[tipo];
-    b.addEventListener('click', async () => {
-      const t = tirarRapido(tipo);
-      botones.forEach((x) => (x.disabled = true));
-      resultado.textContent = '…';
-      const v = aVisual(tipo, t.resultado);
-      await (typeof v === 'number' ? escenario.dado(v) : escenario.moneda(v));
-      registrarTirada(t, typeof v === 'number' ? { metodo: 'dado', valor: v, caras: 6 } : { metodo: 'moneda', valor: v });
-      resultado.textContent = `${tipo === 'moneda' ? 'Moneda' : 'Dado'}: ${t.resultado}`;
-      botones.forEach((x) => (x.disabled = false));
-      bloqueo();
-      navigator.vibrate?.(40);
-      const a = tienda.leer().ajustes;
-      if (tipo === 'moneda' ? a.sonidoMoneda : a.sonidoDado) pitar();
-    });
-    botones.push(b);
-    acciones.append(b);
-  }
-  const bloqueo = (): void => {
-    const b = botones[1];
-    const libre = desbloqueada(tienda.leer().progreso, FUNCION_DADO);
-    b.disabled = !libre;
-    b.textContent = libre ? NOMBRE_TIPO_ACCESO.dado : 'Dado bloqueado (haz 3 tiradas)';
-  };
-  tienda.suscribir(bloqueo);
-  bloqueo();
-  s.append(h, escenario.el, acciones, resultado);
-  return s;
-}
+type Modo = 'moneda' | 'dado' | 'decisiones';
+const CHIPS: Array<[Modo, string]> = [['moneda', 'Moneda'], ['dado', 'Dado'], ['decisiones', 'Decisiones']];
 
 export const inicio: Randomizer = {
   id: 'inicio',
@@ -62,14 +16,107 @@ export const inicio: Randomizer = {
   icono: '🏠',
   descripcion: 'Decisiones y tiradas rápidas',
   montar(el) {
-    el.classList.add('inicio');
-    el.append(rapidas());
-    const s = document.createElement('section');
-    s.className = 'subpanel';
-    const h = document.createElement('h3');
-    h.textContent = 'Decisiones';
-    s.append(h);
-    decisiones.montar(s);
-    el.append(s);
+    el.classList.add('inicio-compacto');
+    let modo: Modo = 'moneda';
+    let ocupado = false;
+
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', 'Aleatorizador');
+    const botonesChip = new Map<Modo, HTMLButtonElement>();
+    for (const [m, texto] of CHIPS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = texto;
+      b.addEventListener('click', () => {
+        if (ocupado) return;
+        modo = m;
+        pintar();
+      });
+      botonesChip.set(m, b);
+      chips.append(b);
+    }
+
+    const elegida = document.createElement('label');
+    elegida.className = 'decision-elegida';
+    const selector = document.createElement('select');
+    selector.setAttribute('aria-label', 'Decisión');
+    const gestionar = document.createElement('a');
+    gestionar.href = '#decisiones';
+    gestionar.className = 'enlace-gestion';
+    gestionar.textContent = 'Gestionar decisiones';
+    const bloque = document.createElement('div');
+    bloque.className = 'bloque-decision';
+    elegida.append(selector);
+    bloque.append(elegida, gestionar);
+
+    const resultado = document.createElement('p');
+    resultado.className = 'resultado';
+    resultado.setAttribute('role', 'status');
+    resultado.setAttribute('aria-live', 'polite');
+
+    const principal = document.createElement('button');
+    principal.type = 'button';
+    principal.className = 'boton flotante';
+
+    const puntos = document.createElement('a');
+    puntos.href = '#logros';
+    puntos.className = 'linea-puntos';
+
+    function pintar(): void {
+      const e = tienda.leer();
+      for (const [m, b] of botonesChip) b.setAttribute('aria-pressed', String(m === modo));
+      bloque.hidden = modo !== 'decisiones';
+      const ds = e.decisiones;
+      const previo = selector.value;
+      selector.replaceChildren(...ds.map((d) => new Option(d.titulo, d.id)));
+      if (ds.some((d) => d.id === previo)) selector.value = previo;
+      const libre = desbloqueada(e.progreso, FUNCION_DADO);
+      if (modo === 'moneda') principal.textContent = NOMBRE_TIPO_ACCESO.moneda;
+      else if (modo === 'dado') principal.textContent = libre ? NOMBRE_TIPO_ACCESO.dado : 'Dado bloqueado (haz 3 tiradas)';
+      else principal.textContent = ds.length ? 'Decidir' : 'Crea una decisión primero';
+      principal.disabled = ocupado || (modo === 'dado' && !libre) || (modo === 'decisiones' && !ds.length);
+      const hechos = e.progreso.logros.length;
+      puntos.textContent = `⭐ ${e.progreso.puntos} puntos · ${hechos}/${LOGROS.length} logros ›`;
+    }
+
+    async function tirar(): Promise<void> {
+      ocupado = true;
+      resultado.textContent = '…';
+      pintar();
+      const aj = tienda.leer().ajustes;
+      if (modo === 'decisiones') {
+        const d = tienda.leer().decisiones.find((x) => x.id === selector.value);
+        if (d) {
+          const r = jugar(d);
+          const lado = r === d.opciones[0] ? 'cara' : 'cruz';
+          const valor = d.opciones.indexOf(r) + 1;
+          await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
+          const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
+          registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: registrar(e.decisiones, d.id, r) }));
+          resultado.textContent = `${d.titulo}: ${r}`;
+          if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
+        }
+      } else {
+        const t = tirarRapido(modo);
+        const v = aVisual(modo, t.resultado);
+        await (typeof v === 'number' ? escenario.dado(v) : escenario.moneda(v));
+        registrarTirada(t, typeof v === 'number' ? { metodo: 'dado', valor: v, caras: 6 } : { metodo: 'moneda', valor: v });
+        resultado.textContent = `${modo === 'moneda' ? 'Moneda' : 'Dado'}: ${t.resultado}`;
+        if (modo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
+      }
+      navigator.vibrate?.(40);
+      ocupado = false;
+      pintar();
+    }
+    principal.addEventListener('click', () => void tirar());
+
+    tienda.suscribir(() => {
+      if (!ocupado) pintar();
+    });
+    el.append(chips, bloque, escenario.el, resultado, puntos, principal);
+    pintar();
   },
 };

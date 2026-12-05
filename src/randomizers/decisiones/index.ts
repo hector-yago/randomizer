@@ -163,6 +163,12 @@ export const decisiones: Randomizer = {
       }
     }
 
+    tienda.suscribir((e) => {
+      if (e.decisiones === lista) return;
+      lista = e.decisiones;
+      pintar();
+    });
+
     const form = document.createElement('form');
     form.className = 'dado';
     form.noValidate = true;

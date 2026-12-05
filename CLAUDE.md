@@ -12,6 +12,7 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 
 ## Comandos
 - `npm run dev` / `npm run build` (typecheck + dist) / `npm run preview`.
+- `npm run capturas [-- pantalla…]`: Playwright (Edge del sistema, `PW_CANAL` para cambiarlo) sobre `dist`; guarda capturas a 320/375/430 en `capturas/` y falla si hay scroll a 375x667. Ejecutar tras `build`.
 
 ## Reglas
 - Sin framework; TypeScript estricto; rutas relativas (`base: './'`) por GitHub Pages.
