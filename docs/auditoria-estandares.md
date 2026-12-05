@@ -1,8 +1,8 @@
 # Auditoría de estándares
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
-Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) `producto/gamificacion` (tarea 405) `ingenieria`/`stacks` (tarea 406) y `calidad`/`seguridad` (tarea 407). `entrega` sigue en 0.4.0 hasta la tarea 408.
+Primera auditoría: 2026-12-05 sobre la app 0.4.0 (entonces «A Suertes»; tarea 336). Perfil: PWA (`perfiles/web-spa`).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) `producto/gamificacion` (tarea 405) `ingenieria`/`stacks` (tarea 406) y `calidad`/`seguridad` (tarea 407). `entrega` y `docs` (tarea 408). Toda la auditoría está al día con 0.18.1.
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -310,19 +310,26 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 
 `npm audit` (2026-12-06): `tinypool` (RCE por contaminación de prototipos, crítica) vía `vitest`; la corrección es `vitest@5.1.2` (salto mayor).
 
-## entrega
+## entrega y docs
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a la sección `entrega` de 0.4.0.
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| ci-cd: etapas instalar, test, construir, análisis, dependencias | Parcial | El workflow instala y construye; sin test ni análisis. Propuesta (P-2) |
-| ci-cd: ejecución reproducible (runtime fijado, lockfile) | Cumple | Node 22 y `npm ci`. |
-| ci-cd: sin secretos en el pipeline | Cumple | — |
-| commits-y-push: mensaje en una línea, imperativo, en español, sin prefijos | Cumple | `git log`. |
-| commits-y-push: rama actual, sin secretos ni artefactos | Cumple | `capturas/` y `dist/` en `.gitignore`. |
+| ci-cd: etapas instalar, test, construir, análisis y dependencias | No cumple | Solo `npm ci` y `npm run build`. #410 |
+| ci-cd: disparo en PR y push; sin despliegue automático en personal | No cumple | Solo push a `main`, que despliega siempre. #484 |
+| ci-cd: runtime fijado y lockfile; sin secretos en el pipeline | Cumple | Node 22, `npm ci`, sin secretos. |
+| commits: una línea, imperativo, español, sin prefijos; rama actual; sin secretos ni artefactos | Cumple | `git log`; `dist/` y `capturas/` en `.gitignore`; sin etiquetas ni `CHANGELOG`. |
 | operación: despliegue solo con autorización | Cumple | La publicación en Pages la cubre la regla de release web. |
-| versionado: SemVer en 0.x y versión en un solo fichero | Cumple | `package.json` 0.4.0. |
-| versionado web: derivados con `npm run version:sync` | No cumple | No existe el script; la caché del SW usa marca de tiempo. #346 |
-| versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Sin registro. |
+| versionado: SemVer 0.x y versión en un solo fichero | Cumple | `package.json` 0.18.1; ningún otro fichero repite el número salvo el historial de esquema. |
+| versionado: `estándares: vX.Y.Z` subido con la app | No cumple | `estándares: v1`. #416 |
+| versionado web: derivados con `npm run version:sync` | No cumple | No existe el script; la versión y la caché del SW se derivan en el build. #474 |
+| versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Sin registro. #480 |
+| docs/adr: ADR por decisión, ruta, secciones, estados y origen | Cumple | 0001-0003 con Estado, Fecha, Origen, Contexto, Opciones, Decisión y Consecuencias. |
+| docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |
+| docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Ninguno existe. #487 (requisitos), #488 (informe) y #480 (plan de pruebas) |
+| docs/readme: secciones de la plantilla y «qué no hace» | No cumple | #485 |
+| docs/readme: comandos y estructura reales | Parcial | Describe un aleatorizador por pestaña y `#dado`. #486; ver #417 para `CLAUDE.md` |
 
 ## Excepciones y propuestas
 
