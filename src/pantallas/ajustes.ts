@@ -102,7 +102,6 @@ export const ajustes: Randomizer = {
       ['logros', 'Logros'],
       ['tienda', 'Tienda'],
       ['ajustes-datos', 'Datos'],
-      ['simulador', 'Simulador'],
     ]) {
       const li = document.createElement('li');
       li.append(enlace(`#${id}`, `${texto}  ›`, 'fila-seccion'));
