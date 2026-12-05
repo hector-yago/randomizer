@@ -1,4 +1,4 @@
-import { pitar, reducirMovimiento } from '../../core/efectos';
+import { esperarSuspense, pitar, reducirMovimiento } from '../../core/efectos';
 import type { Randomizer } from '../../core/tipos';
 import { media } from '../../core/estadistica';
 import { avanzar, crearSimulacion, DEFECTO, LIMITES, TIRADAS_POR_BLOQUE, tirarDados, validar, type Simulacion } from './logica';
@@ -176,7 +176,7 @@ export const dado: Randomizer = {
       );
     }
 
-    boton.addEventListener('click', () => {
+    boton.addEventListener('click', async () => {
       const dados = nDados.input.valueAsNumber;
       const caras = nCaras.input.valueAsNumber;
       const tiradas = nTiradas.input.valueAsNumber;
@@ -189,6 +189,17 @@ export const dado: Randomizer = {
         return;
       }
       const { valores, total: suma } = tirarDados({ dados, caras });
+      boton.disabled = true;
+      piezas.replaceChildren();
+      total.textContent = '';
+      if (!reducirMovimiento()) {
+        piezas.classList.remove('sacude');
+        void piezas.offsetWidth; // reinicia la animación
+        piezas.classList.add('sacude');
+      }
+      await esperarSuspense();
+      piezas.classList.remove('sacude');
+      boton.disabled = false;
       piezas.replaceChildren(
         ...valores.map((v) => {
           const d = document.createElement('span');
@@ -199,11 +210,6 @@ export const dado: Randomizer = {
         }),
       );
       total.textContent = dados > 1 ? `Total: ${suma}` : '';
-      if (!reducirMovimiento()) {
-        piezas.classList.remove('sacude');
-        void piezas.offsetWidth; // reinicia la animación
-        piezas.classList.add('sacude');
-      }
       navigator.vibrate?.(40);
       if (sonido.checked) pitar();
     });

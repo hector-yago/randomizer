@@ -4,6 +4,9 @@ import { inicio } from './pantallas/inicio';
 import { historico } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
 
+import { tienda } from './core/tienda';
+import { aplicarTema } from './core/tema';
+
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
 
 const app = document.getElementById('app')!;
@@ -80,6 +83,15 @@ nav.addEventListener('keydown', (e) => {
   location.hash = ids[j];
 });
 seleccionar();
+
+let temaAplicado = '';
+const aplicar = (): void => {
+  const t = tienda.leer().ajustes.tema;
+  if (t !== temaAplicado) aplicarTema(t);
+  temaAplicado = t;
+};
+tienda.suscribir(aplicar);
+aplicar();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

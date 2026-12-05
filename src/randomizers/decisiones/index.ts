@@ -1,5 +1,5 @@
 import type { Randomizer } from '../../core/tipos';
-import { pitar } from '../../core/efectos';
+import { esperarSuspense, pitar } from '../../core/efectos';
 import { tienda } from '../../core/tienda';
 import { anotar } from '../../core/estado';
 import {
@@ -113,8 +113,11 @@ export const decisiones: Randomizer = {
         const acciones = document.createElement('div');
         acciones.className = 'acciones';
         acciones.append(
-          boton('Decidir', '', () => {
+          boton('Decidir', '', async () => {
             const r = jugar(d);
+            ultimo.textContent = '…';
+            ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
+            await esperarSuspense();
             lista = registrar(lista, d.id, r);
             if (!tienda.cambiar((e) => anotar({ ...e, decisiones: lista }, { origen: d.titulo, metodo: d.metodo, resultado: r })))
               aviso('No se pudo guardar: los datos se perderán al cerrar la app');

@@ -1,3 +1,5 @@
+import { tienda } from "./tienda";
+import { duracion } from "./suspense";
 /** Pitido corto (opcional; ignora errores si no hay audio). */
 export function pitar(): void {
   try {
@@ -14,3 +16,13 @@ export function pitar(): void {
 }
 
 export const reducirMovimiento = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Espera lo que marque el nivel de suspense elegido (nada con movimiento reducido). */
+export function esperarSuspense(): Promise<void> {
+  const ms = duracion(tienda.leer().ajustes.suspense, reducirMovimiento());
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+export function duracionActual(): number {
+  return duracion(tienda.leer().ajustes.suspense, reducirMovimiento());
+}

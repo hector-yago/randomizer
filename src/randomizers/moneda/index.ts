@@ -1,8 +1,7 @@
 ﻿import type { Randomizer } from '../../core/tipos';
-import { pitar } from '../../core/efectos';
+import { duracionActual, pitar } from '../../core/efectos';
 import { crearContador, lanzarVarias, MAX_MONEDAS, type Resultado } from './logica';
 
-const DURACION_MS = 1000;
 const NOMBRE: Record<Resultado, string> = { cara: 'Cara', cruz: 'Cruz', canto: '¡De canto!' };
 
 /** Una moneda: su resultado; varias: lista en orden y recuento. */
@@ -76,8 +75,8 @@ export const moneda: Randomizer = {
       giros += 5;
       const extra = lado === 'cruz' ? 180 : lado === 'canto' ? 90 : 0;
       const grados = giros * 360 + extra;
-      const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      pieza.style.transition = reducir ? 'none' : `transform ${DURACION_MS}ms cubic-bezier(.2,.7,.2,1)`;
+      const ms = duracionActual();
+      pieza.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2,.7,.2,1)` : 'none';
       pieza.style.transform = `rotateY(${grados}deg)`;
       setTimeout(
         () => {
@@ -87,7 +86,7 @@ export const moneda: Randomizer = {
           navigator.vibrate?.(40);
           if (sonido.checked) pitar();
         },
-        reducir ? 0 : DURACION_MS,
+        ms,
       );
     });
 
