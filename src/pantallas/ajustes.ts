@@ -6,6 +6,7 @@ import { vaciarHistorial, type Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
 import type { Randomizer } from '../core/tipos';
+import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
 
@@ -230,7 +231,15 @@ export const ajustesDatos: Randomizer = {
       if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
       tienda.cambiar(vaciarHistorial);
     });
-    el.append(vaciar);
+    const persistencia = document.createElement('p');
+    persistencia.className = 'contador';
+    persistencia.setAttribute('role', 'status');
+    const pintarPersistencia = (): void => {
+      persistencia.textContent = `Almacenamiento persistente: ${TEXTO_PERSISTENCIA[estadoPersistencia()]}`;
+    };
+    alCambiarPersistencia(pintarPersistencia);
+    pintarPersistencia();
+    el.append(persistencia, vaciar);
   },
 };
 

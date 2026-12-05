@@ -9,6 +9,7 @@ import { decisiones } from './randomizers/decisiones';
 
 import { tienda } from './core/tienda';
 import { aplicarTema } from './core/tema';
+import { iniciarPersistencia } from './core/persistencia';
 
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
@@ -118,6 +119,8 @@ const aplicar = (): void => {
 };
 tienda.suscribir(aplicar);
 aplicar();
+
+void iniciarPersistencia();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
