@@ -21,6 +21,8 @@ const porCategoria = (): Array<[string, Articulo[]]> => {
 export const tienda: Randomizer = {
   id: 'tienda',
   nombre: 'Tienda',
+  icono: '🛒',
+  descripcion: 'Tienda de recompensas',
   montar(el) {
     const saldo = document.createElement('p');
     saldo.className = 'saldo';

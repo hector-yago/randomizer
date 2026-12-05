@@ -11,9 +11,9 @@ import { almacen } from './core/almacen';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
 
-const randomizers: Randomizer[] = [inicio, historico, ajustes];
+const randomizers: Randomizer[] = [inicio, historico, logros, tienda, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
-const anexas: Array<[Randomizer, string]> = [...pantallasAjustes.map((p): [Randomizer, string] => [p, 'ajustes']), [logros, 'ajustes'], [tienda, 'ajustes'], [decisiones, 'inicio'], [historicoResto, 'historico']];
+const anexas: Array<[Randomizer, string]> = [...pantallasAjustes.map((p): [Randomizer, string] => [p, 'ajustes']), [decisiones, 'inicio'], [historicoResto, 'historico']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();

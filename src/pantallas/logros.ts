@@ -12,6 +12,8 @@ const porCategoria = (): Array<[string, DefLogro[]]> => {
 export const logros: Randomizer = {
   id: 'logros',
   nombre: 'Logros',
+  icono: '🏆',
+  descripcion: 'Logros y puntos',
   montar(el) {
     const saldo = document.createElement('p');
     saldo.className = 'saldo';

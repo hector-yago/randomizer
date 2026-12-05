@@ -99,8 +99,6 @@ export const ajustes: Randomizer = {
     for (const [id, texto] of [
       ['ajustes-apariencia', 'Apariencia'],
       ['ajustes-tiradas', 'Moneda y dado'],
-      ['logros', 'Logros'],
-      ['tienda', 'Tienda'],
       ['ajustes-datos', 'Datos'],
     ]) {
       const li = document.createElement('li');
