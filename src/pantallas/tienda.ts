@@ -1,7 +1,7 @@
 import { almacen } from '../core/almacen';
 import { avisar } from '../core/aviso';
-import { APARATOS, ESCALERAS, NOMBRE_APARATO, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
-import { equipar, estadoNivel, subirNivel, type ErrorTienda } from '../juego/tienda';
+import { APARATOS, ESCALERAS, NOMBRE_APARATO, nivelDe, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
+import { equipar, subirNivel, type ErrorTienda } from '../juego/tienda';
 import type { Estado } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 
@@ -37,50 +37,78 @@ export const tienda: Randomizer = {
       if (!error && ok) avisar(ok);
     };
 
-    const seccion = (e: Estado, aparato: Aparato): HTMLElement => {
-      const s = document.createElement('section');
+    /** Tarjeta de un aparato; devuelve la tarjeta y su función de refresco (los controles no se recrean, para no perder el foco). */
+    const tarjeta = (aparato: Aparato): { el: HTMLElement; pintar: (e: Estado) => void } => {
+      const art = document.createElement('article');
+      art.className = 'tarjeta tarjeta-tienda';
+      const cab = document.createElement('div');
+      cab.className = 'cabecera-tienda';
+      const muestra = document.createElement('span');
+      muestra.className = `muestra ${aparato}`;
+      muestra.setAttribute('aria-hidden', 'true');
+      const titulos = document.createElement('div');
       const h = document.createElement('h3');
-      h.textContent = `${NOMBRE_APARATO[aparato]}: nivel ${e.progreso.nivel[aparato]} de ${nivelMaximo(aparato)}`;
-      const ul = document.createElement('ul');
-      ul.className = 'logros rejilla';
-      ESCALERAS[aparato].forEach((nv, n) => {
-        const li = document.createElement('li');
-        const est = estadoNivel(e, aparato, n);
-        if (est.tipo === 'equipado') li.className = 'hecho';
-        const t = document.createElement('strong');
-        t.textContent = `${nv.cara ? `${nv.cara} ${nv.cruz}  ` : ''}${n}. ${nv.nombre}`;
-        const motivo = document.createElement('span');
-        motivo.className = 'estado';
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'boton secundario';
-        if (est.tipo === 'equipado' || est.tipo === 'alcanzado') {
-          const en = est.tipo === 'equipado';
-          b.textContent = en ? 'En uso' : 'Usar';
-          b.disabled = en;
-          motivo.textContent = en ? 'En uso' : 'Ya lo tienes';
-          b.addEventListener('click', () => ejecutar((x) => equipar(x, aparato, n)));
-        } else if (est.tipo === 'siguiente') {
-          b.textContent = `Subir (${nv.precio} puntos)`;
-          b.disabled = est.faltan > 0;
-          motivo.textContent = est.faltan > 0 ? `Te faltan ${est.faltan}` : 'Disponible';
-          b.addEventListener('click', () => ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${n}: ${nv.nombre}`));
-        } else {
-          b.textContent = 'Bloqueado';
-          b.disabled = true;
-          motivo.textContent = `Antes sube al nivel ${n - 1}`;
-        }
-        li.append(t, motivo, b);
-        ul.append(li);
+      h.textContent = NOMBRE_APARATO[aparato];
+      const estado = document.createElement('span');
+      estado.className = 'estado';
+      titulos.append(h, estado);
+      cab.append(muestra, titulos);
+
+      const subir = document.createElement('button');
+      subir.type = 'button';
+      subir.className = 'boton';
+      subir.addEventListener('click', () => {
+        const nuevo = almacen.leer().progreso.nivel[aparato] + 1;
+        ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${nuevo + 1}: ${nivelDe(aparato, nuevo).nombre}`);
       });
-      s.append(h, ul);
-      return s;
+      const maximo = document.createElement('p');
+      maximo.className = 'maximo';
+      maximo.textContent = 'Nivel máximo';
+
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', `Aspecto de ${NOMBRE_APARATO[aparato].toLowerCase()} en uso`);
+      sel.addEventListener('change', () => ejecutar((x) => equipar(x, aparato, Number(sel.value))));
+
+      art.append(cab, subir, maximo, sel);
+
+      return {
+        el: art,
+        pintar(e) {
+          const n = e.progreso.nivel[aparato];
+          const eq = e.progreso.nivelEquipado[aparato];
+          const max = nivelMaximo(aparato);
+          const actual = nivelDe(aparato, eq);
+          muestra.dataset.diseno = actual.id;
+          muestra.textContent = actual.cara ?? '6';
+          const alTope = n >= max;
+          subir.hidden = alTope;
+          maximo.hidden = !alTope;
+          if (!alTope) {
+            const sig = nivelDe(aparato, n + 1);
+            subir.textContent = `Subir a nivel ${n + 2} (${sig.precio} puntos)`;
+            subir.disabled = e.progreso.puntos < sig.precio;
+            const faltan = sig.precio - e.progreso.puntos;
+            estado.textContent = `Nivel ${n + 1} de ${max + 1}${faltan > 0 ? ` · faltan ${faltan}` : ''}`;
+          } else estado.textContent = `Nivel ${n + 1} de ${max + 1}`;
+          sel.replaceChildren(
+            ...ESCALERAS[aparato].slice(0, n + 1).map((nv, i) => {
+              const o = document.createElement('option');
+              o.value = String(i);
+              o.textContent = `${i + 1}. ${nv.nombre}`;
+              o.selected = i === eq;
+              return o;
+            }),
+          );
+        },
+      };
     };
 
+    const tarjetas = APARATOS.map(tarjeta);
+    contenido.append(...tarjetas.map((t) => t.el));
     const pintar = (): void => {
       const e = almacen.leer();
       saldo.textContent = `Puntos: ${e.progreso.puntos}`;
-      contenido.replaceChildren(...APARATOS.map((a) => seccion(e, a)));
+      for (const t of tarjetas) t.pintar(e);
     };
     almacen.suscribir(pintar);
     pintar();

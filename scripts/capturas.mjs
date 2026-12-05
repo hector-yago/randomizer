@@ -13,7 +13,7 @@ const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inici
 // Datos típicos: decisiones, 14 tiradas e historial de progreso.
 const ahora = Date.now();
 const estado = {
-  version: 2,
+  version: 3,
   ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
   decisiones: [
     { id: 'd1', titulo: '¿Dónde cenamos?', opciones: ['Pizza', 'Sushi', 'Tacos'], metodo: 'dado', historial: [] },
@@ -25,7 +25,7 @@ const estado = {
     metodo: i % 2 ? 'moneda' : 'dado',
     resultado: i % 2 ? 'Cara' : String((i % 6) + 1),
   })),
-  progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], compras: ['clasico', 'diseno-2'], disenoActivo: 'clasico' },
+  progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], nivel: { moneda: 2, dado: 1 }, nivelEquipado: { moneda: 1, dado: 0 } },
 };
 const tamanos = [[320, 568], [375, 667], [430, 932]];
 const salida = join(process.cwd(), 'capturas');
@@ -40,9 +40,10 @@ for (const [ancho, alto] of tamanos) {
   for (const id of pantallas) {
     await pagina.goto(`${base}#${id}`);
     await pagina.waitForSelector(`#panel-${id}:not([hidden])`);
-    const desborda = await pagina.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1);
+    const sobra = await pagina.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    const desborda = sobra > 1;
     await pagina.screenshot({ path: join(salida, `${id}-${ancho}x${alto}.png`) });
-    console.log(`${id} ${ancho}x${alto}: ${desborda ? 'CON scroll' : 'sin scroll'}`);
+    console.log(`${id} ${ancho}x${alto}: ${desborda ? `CON scroll (+${sobra}px)` : 'sin scroll'}`);
     if (desborda && ancho === 375 && !id.includes('resto')) fallos++;
   }
   await ctx.close();
