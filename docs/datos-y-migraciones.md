@@ -19,3 +19,9 @@ Los datos no se pierden al actualizar la app. Mecanismo:
 - **v1**: versión inicial (app 0.4.0): `ajustes`, `decisiones`, `historial` y `progreso` (puntos, contadores, logros, `funciones`, `disenos`, `disenoActivo`).
 - **v2** (tarea 351, estándar de gamificación): `progreso.disenos` pasa a `progreso.compras` (ids en propiedad) y desaparece `funciones` (se deriva de los logros). `migrar` en `src/core/estado.ts` lo aplica al leer y al importar; los ids que ya no existen en el catálogo se ignoran. Fixture: `src/juego/fixtures/estado-v1.json`; test: `src/juego/contrato.test.ts`.
 - **v3** (tarea 363): progreso.compras y disenoActivo pasan a progreso.nivel y progreso.nivelEquipado ({ moneda, dado }, 0 = de serie). La moneda conserva el nivel más alto de los diseños que tenía y el equipado; el dado empieza en 0. Fixture: `src/juego/fixtures/estado-v2.json`; test en `src/juego/contrato.test.ts`.
+
+## Tienda por niveles (esquema v3)
+- Cada aparato (`moneda`, `dado`) tiene una escalera en `ESCALERAS` (`src/juego/catalogo-tienda.ts`): el índice es el nivel y el 0 es de serie. Moneda: 6 niveles (precios 0, 50, 100, 250, 500, 1000); dado: 5 (0, 50, 100, 250, 500).
+- `progreso.nivel[aparato]` es el nivel alcanzado y `progreso.nivelEquipado[aparato]` el que se pinta (siempre ≤ alcanzado). `sanear` descarta valores fuera de rango.
+- `subirNivel` (`src/juego/tienda.ts`) solo sube al siguiente nivel y descuenta su precio; en el máximo no deja subir. `equipar` admite cualquier nivel ya alcanzado.
+- Los ids de nivel no se reutilizan ni se renombran; un logro de tipo `articulo` concede el nivel con ese id (y los anteriores).

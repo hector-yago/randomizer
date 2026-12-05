@@ -5,7 +5,7 @@
 - **Origen**: tareas 344 y 345 del hub; norma en `standards/ingenieria/datos-y-migraciones/almacen-documento.md`.
 
 ## Contexto
-Sin backend, todo (ajustes, decisiones, histórico, puntos y compras) debe guardarse en el dispositivo y poder salvarse si el navegador purga el almacenamiento.
+Sin backend, todo (ajustes, decisiones, histórico, puntos y niveles de la tienda) debe guardarse en el dispositivo y poder salvarse si el navegador purga el almacenamiento.
 
 ## Opciones consideradas
 | Opción | Coste / consecuencias |
