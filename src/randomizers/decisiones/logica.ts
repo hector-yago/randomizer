@@ -2,6 +2,7 @@ import { enteroEntre, generadorCripto, type Generador } from '../../core/azar';
 import { lanzar } from '../moneda/logica';
 
 export type Metodo = 'moneda' | 'dado';
+export type Modo = 'secuencial' | 'simultaneo';
 
 export const LIMITES = { titulo: 80, opcion: 60, opciones: 20, historial: 20, tiradas: 10 } as const;
 export const CLAVE = 'randomizer.decisiones.v1';
@@ -20,11 +21,14 @@ export interface Decision {
   metodo: Metodo;
   /** Tiradas por decisión (1 a 10); ausente en datos antiguos = 1. */
   tiradas?: number;
+  /** Con 2 o más tiradas: una detrás de otra o todas a la vez; ausente = secuencial. */
+  modo?: Modo;
   historial: Tirada[];
 }
 
-export type Datos = Pick<Decision, 'titulo' | 'opciones' | 'metodo' | 'tiradas'>;
+export type Datos = Pick<Decision, 'titulo' | 'opciones' | 'metodo' | 'tiradas' | 'modo'>;
 
+export const modoDe = (d: { modo?: Modo }): Modo => d.modo ?? 'secuencial';
 export const numTiradas = (d: { tiradas?: number }): number => d.tiradas ?? 1;
 
 /** Normaliza el texto: recorta, descarta líneas vacías. */
@@ -42,6 +46,7 @@ export function validar(d: Datos): string | null {
   if (new Set(d.opciones.map((o) => o.toLowerCase())).size !== d.opciones.length) return 'Hay opciones repetidas';
   if (d.metodo === 'moneda' && d.opciones.length !== 2) return 'La moneda necesita exactamente dos opciones; usa el dado para más';
   if (!Number.isInteger(numTiradas(d)) || numTiradas(d) < 1 || numTiradas(d) > LIMITES.tiradas) return `El número de tiradas va de 1 a ${LIMITES.tiradas}`;
+  if (modoDe(d) !== 'secuencial' && modoDe(d) !== 'simultaneo') return 'Modo de tiradas no válido';
   return null;
 }
 
@@ -52,14 +57,14 @@ function exigir(d: Datos): void {
 
 export function crear(lista: Decision[], d: Datos, id: string): Decision[] {
   exigir(d);
-  return [...lista, { id, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo, tiradas: numTiradas(d), historial: [] }];
+  return [...lista, { id, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo, tiradas: numTiradas(d), modo: modoDe(d), historial: [] }];
 }
 
 /** Edita título, opciones o método; el historial se conserva. */
 export function editar(lista: Decision[], id: string, d: Datos): Decision[] {
   exigir(d);
   if (!lista.some((x) => x.id === id)) throw new RangeError('La decisión no existe');
-  return lista.map((x) => (x.id === id ? { ...x, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo, tiradas: numTiradas(d) } : x));
+  return lista.map((x) => (x.id === id ? { ...x, titulo: d.titulo.trim(), opciones: [...d.opciones], metodo: d.metodo, tiradas: numTiradas(d), modo: modoDe(d) } : x));
 }
 
 export function borrar(lista: Decision[], id: string): Decision[] {
@@ -89,7 +94,8 @@ function esDecision(x: unknown): x is Decision {
   return (
     !!d && typeof d.id === 'string' && typeof d.titulo === 'string' && Array.isArray(d.opciones) &&
     d.opciones.every((o) => typeof o === 'string') && (d.metodo === 'moneda' || d.metodo === 'dado') && Array.isArray(d.historial) &&
-    (d.tiradas === undefined || (Number.isInteger(d.tiradas) && d.tiradas >= 1 && d.tiradas <= LIMITES.tiradas))
+    (d.tiradas === undefined || (Number.isInteger(d.tiradas) && d.tiradas >= 1 && d.tiradas <= LIMITES.tiradas)) &&
+    (d.modo === undefined || d.modo === 'secuencial' || d.modo === 'simultaneo')
   );
 }
 

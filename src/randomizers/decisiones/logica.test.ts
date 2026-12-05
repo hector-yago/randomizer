@@ -29,6 +29,11 @@ describe('tiradas', () => {
     for (const n of [1, 10]) expect(validar({ ...base, tiradas: n })).toBeNull();
     for (const n of [0, 11, 1.5, -1]) expect(validar({ ...base, tiradas: n })).toMatch(/tiradas/);
   });
+  it('modo: secuencial por defecto, simultáneo válido, otro no', () => {
+    expect(crear([], base, 'x')[0].modo).toBe('secuencial');
+    expect(crear([], { ...base, tiradas: 3, modo: 'simultaneo' }, 'x')[0].modo).toBe('simultaneo');
+    expect(validar({ ...base, modo: 'otro' as never })).toMatch(/Modo/);
+  });
   it('por defecto es 1 y se guarda al crear', () => {
     expect(crear([], base, 'x')[0].tiradas).toBe(1);
     expect(crear([], { ...base, tiradas: 5 }, 'x')[0].tiradas).toBe(5);

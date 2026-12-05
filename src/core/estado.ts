@@ -80,7 +80,8 @@ function esDecision(x: unknown): x is Decision {
   return (
     esObj(x) && typeof x.id === 'string' && typeof x.titulo === 'string' && Array.isArray(x.opciones) &&
     x.opciones.every((o) => typeof o === 'string') && (x.metodo === 'moneda' || x.metodo === 'dado') && Array.isArray(x.historial) &&
-    (x.tiradas === undefined || (typeof x.tiradas === 'number' && Number.isInteger(x.tiradas) && x.tiradas >= 1 && x.tiradas <= 10))
+    (x.tiradas === undefined || (typeof x.tiradas === 'number' && Number.isInteger(x.tiradas) && x.tiradas >= 1 && x.tiradas <= 10)) &&
+    (x.modo === undefined || x.modo === 'secuencial' || x.modo === 'simultaneo')
   );
 }
 

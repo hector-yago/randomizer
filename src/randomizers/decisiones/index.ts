@@ -6,8 +6,8 @@ import { FUNCION_DADO } from '../../juego/catalogo-logros';
 import { desbloqueada } from '../../juego/logros';
 import { registrarTirada } from '../../core/tirada';
 import {
-  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, numTiradas, registrar, validar,
-  type Decision, type Metodo,
+  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, modoDe, numTiradas, registrar, validar,
+  type Decision, type Metodo, type Modo,
 } from './logica';
 
 const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
@@ -55,6 +55,14 @@ export const decisiones: Randomizer = {
     tiradas.max = String(LIMITES.tiradas);
     tiradas.step = '1';
     tiradas.value = '1';
+    const modo = document.createElement('select');
+    modo.append(new Option('Secuencial (una detrás de otra)', 'secuencial'), new Option('Simultáneo (todas a la vez)', 'simultaneo'));
+    const campoModo = campo('Tiradas', modo);
+    const verModo = (): void => {
+      campoModo.hidden = !(Number(tiradas.value) >= 2);
+    };
+    tiradas.addEventListener('input', verModo);
+    verModo();
     const bloquearDado = (): void => {
       const libre = desbloqueada(almacen.leer().progreso, FUNCION_DADO);
       opcionDado.disabled = !libre;
@@ -91,13 +99,15 @@ export const decisiones: Randomizer = {
       titulo.value = opciones.value = '';
       metodo.value = 'moneda';
       tiradas.value = '1';
+      modo.value = 'secuencial';
+      verModo();
       guardarBtn.textContent = 'Crear decisión';
       cancelar.hidden = true;
       aviso('');
     }
 
     function enviar(): void {
-      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo, tiradas: Number(tiradas.value) };
+      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo, tiradas: Number(tiradas.value), modo: (Number(tiradas.value) >= 2 ? modo.value : 'secuencial') as Modo };
       const e = validar(datos);
       if (e) return aviso(e);
       lista = editando ? editar(lista, editando, datos) : crear(lista, datos, crypto.randomUUID());
@@ -122,7 +132,7 @@ export const decisiones: Randomizer = {
         h.textContent = d.titulo;
         const info = document.createElement('p');
         info.className = 'contador';
-        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'} · ${numTiradas(d)} ${numTiradas(d) === 1 ? 'tirada' : 'tiradas'} por decisión`;
+        info.textContent = `${d.opciones.join(' · ')} — ${d.metodo === 'moneda' ? 'moneda' : 'dado'} · ${numTiradas(d)} ${numTiradas(d) === 1 ? 'tirada' : 'tiradas'} por decisión${numTiradas(d) > 1 ? `, ${modoDe(d)}` : ''}`;
         const ultima = d.historial[0];
         const hist = document.createElement('p');
         hist.className = 'contador';
@@ -140,7 +150,7 @@ export const decisiones: Randomizer = {
               const r = jugar(d);
               const lado = r === d.opciones[0] ? 'cara' : 'cruz';
               const valor = d.opciones.indexOf(r) + 1;
-              await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
+              if (i === 0 || modoDe(d) === 'secuencial') await (d.metodo === 'moneda' ? escenario.moneda(lado) : escenario.dado(valor));
               lista = registrar(lista, d.id, r);
               const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
               if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r }, hecho, (e) => ({ ...e, decisiones: lista })))
@@ -159,6 +169,8 @@ export const decisiones: Randomizer = {
             opciones.value = d.opciones.join('\n');
             metodo.value = d.metodo;
             tiradas.value = String(numTiradas(d));
+            modo.value = modoDe(d);
+            verModo();
             guardarBtn.textContent = 'Guardar cambios';
             cancelar.hidden = false;
             aviso('');
@@ -192,7 +204,7 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), error, guardarBtn, cancelar);
+    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
     el.append(form, ultimo, ul);
     pintar();
