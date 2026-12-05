@@ -157,7 +157,10 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
   bottom: calc(var(--alto-pestanas) + 8px + env(safe-area-inset-bottom));
 }
 .boton.flotante:active:not(:disabled) { transform: translateX(-50%) scale(.98); }
-#panel-inicio[hidden] .boton.flotante { display: none; }
+#panel-inicio[hidden] .boton.flotante, .boton.flotante[hidden] { display: none; }
+.pieza-tirable { display: block; width: 100%; padding: 0; margin: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radio-ctl); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pieza-tirable:disabled { cursor: default; }
+.pieza-tirable:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
 @media (max-height: 600px) {
   .inicio-compacto .escenario { height: 110px; min-height: 0; }
   .inicio-compacto .escena { transform: scale(.6); }

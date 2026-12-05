@@ -62,6 +62,12 @@ export const inicio: Randomizer = {
     principal.type = 'button';
     principal.className = 'boton flotante';
 
+    /** En moneda y dado se tira pulsando la propia pieza (sin botón aparte). */
+    const pieza = document.createElement('button');
+    pieza.type = 'button';
+    pieza.className = 'pieza-tirable';
+    pieza.append(escenario.el);
+
     const barra = document.createElement('div');
     barra.className = 'barra-puntos';
     const logrosEnlace = document.createElement('a');
@@ -82,9 +88,14 @@ export const inicio: Randomizer = {
       if (ds.some((d) => d.id === previo)) selector.value = previo;
       const libre = desbloqueada(e.progreso, FUNCION_DADO);
       if (modo === 'moneda') principal.textContent = NOMBRE_TIPO_ACCESO.moneda;
-      else if (modo === 'dado') principal.textContent = libre ? NOMBRE_TIPO_ACCESO.dado : 'Dado bloqueado (haz 3 tiradas)';
+      else if (modo === 'dado') principal.textContent = NOMBRE_TIPO_ACCESO.dado;
       else principal.textContent = ds.length ? 'Decidir' : 'Crea una decisión primero';
       principal.disabled = ocupado || (modo === 'dado' && !libre) || (modo === 'decisiones' && !ds.length);
+      principal.hidden = modo !== 'decisiones';
+      pieza.disabled = principal.disabled || modo === 'decisiones';
+      if (modo === 'decisiones') pieza.removeAttribute('aria-label');
+      else pieza.setAttribute('aria-label', NOMBRE_TIPO_ACCESO[modo]);
+      if (modo === 'dado' && !libre && !ocupado) resultado.textContent = 'Dado bloqueado (haz 3 tiradas)';
       const hechos = e.progreso.logros.length;
       logrosEnlace.textContent = `🏆 ${hechos}/${LOGROS.length} logros ›`;
       moneda.textContent = `🪙 ${e.progreso.puntos}`;
@@ -121,11 +132,12 @@ export const inicio: Randomizer = {
       pintar();
     }
     principal.addEventListener('click', () => void tirar());
+    pieza.addEventListener('click', () => void tirar());
 
     almacen.suscribir(() => {
       if (!ocupado) pintar();
     });
-    el.append(barra, chips, bloque, escenario.el, resultado, principal);
+    el.append(barra, chips, bloque, pieza, resultado, principal);
     pintar();
   },
 };

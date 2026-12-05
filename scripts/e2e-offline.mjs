@@ -26,7 +26,7 @@ try {
   await pagina.waitForSelector('#panel-inicio:not([hidden])', { timeout: 10000 });
   paso(true, 'sin red: la app carga desde la caché');
 
-  await pagina.getByRole('button', { name: 'Lanzar moneda' }).click();
+  await pagina.getByRole('button', { name: 'Lanzar moneda' }) /* la propia pieza */.click();
   await pagina.waitForFunction(() => /^Moneda: (Cara|Cruz|¡De canto!)$/.test(document.querySelector('#panel-inicio .resultado')?.textContent ?? ''), null, { timeout: 20000 });
   paso(true, 'sin red: una tirada funciona y muestra resultado');
 
