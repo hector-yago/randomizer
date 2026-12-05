@@ -1,4 +1,5 @@
-﻿import type { Randomizer } from './core/tipos';
+﻿import './estilos.css';
+import type { Randomizer } from './core/tipos';
 import { moneda } from './randomizers/moneda';
 
 const randomizers: Randomizer[] = [moneda];
@@ -16,3 +17,4 @@ for (const r of randomizers) {
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
