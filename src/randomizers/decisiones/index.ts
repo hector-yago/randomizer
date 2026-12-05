@@ -1,19 +1,13 @@
 import type { Randomizer } from '../../core/tipos';
 import { pitar } from '../../core/efectos';
+import { tienda } from '../../core/tienda';
+import { anotar } from '../../core/estado';
 import {
-  borrar, cargar, crear, editar, guardar, jugar, limpiarOpciones, LIMITES, registrar, validar,
+  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, registrar, validar,
   type Decision, type Metodo,
 } from './logica';
 
 const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
-
-function almacen(): Storage | null {
-  try {
-    return localStorage;
-  } catch {
-    return null;
-  }
-}
 
 function campo(texto: string, control: HTMLElement): HTMLLabelElement {
   const l = document.createElement('label');
@@ -37,8 +31,7 @@ export const decisiones: Randomizer = {
   icono: '🎯',
   descripcion: 'Decide al azar entre tus opciones',
   montar(el) {
-    const ls = almacen();
-    let lista: Decision[] = cargar(ls);
+    let lista: Decision[] = tienda.leer().decisiones;
     let editando: string | null = null;
     el.classList.add('dado');
 
@@ -72,7 +65,7 @@ export const decisiones: Randomizer = {
       error.textContent = m;
     };
     const persistir = () => {
-      if (!guardar(ls, lista)) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+      if (!tienda.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
     };
 
     function limpiar(): void {
@@ -123,7 +116,8 @@ export const decisiones: Randomizer = {
           boton('Decidir', '', () => {
             const r = jugar(d);
             lista = registrar(lista, d.id, r);
-            persistir();
+            if (!tienda.cambiar((e) => anotar({ ...e, decisiones: lista }, { origen: d.titulo, metodo: d.metodo, resultado: r })))
+              aviso('No se pudo guardar: los datos se perderán al cerrar la app');
             pintar();
             ultimo.textContent = `${d.titulo}: ${r}`;
             navigator.vibrate?.(40);

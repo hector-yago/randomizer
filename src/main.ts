@@ -1,10 +1,10 @@
 ﻿import './estilos.css';
 import type { Randomizer } from './core/tipos';
-import { moneda } from './randomizers/moneda';
-import { dado } from './randomizers/dado';
-import { decisiones } from './randomizers/decisiones';
+import { inicio } from './pantallas/inicio';
+import { historico } from './pantallas/historico';
+import { ajustes } from './pantallas/ajustes';
 
-const randomizers: Randomizer[] = [moneda, dado, decisiones];
+const randomizers: Randomizer[] = [inicio, historico, ajustes];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
@@ -28,7 +28,7 @@ app.tabIndex = -1;
 
 const nav = document.createElement('nav');
 nav.className = 'pestanas';
-nav.setAttribute('aria-label', 'Aleatorizadores');
+nav.setAttribute('aria-label', 'Secciones');
 
 for (const r of randomizers) {
   const sec = document.createElement('section');
@@ -67,6 +67,18 @@ function seleccionar(): void {
   }
 }
 window.addEventListener('hashchange', seleccionar);
+// Flechas, Inicio y Fin mueven entre pestañas.
+nav.addEventListener('keydown', (e) => {
+  const ids = [...pestanas.keys()];
+  const i = ids.indexOf((e.target as HTMLElement).id.replace('pestana-', ''));
+  if (i < 0) return;
+  const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!paso && e.key !== 'Home' && e.key !== 'End') return;
+  const j = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : (i + paso + ids.length) % ids.length;
+  e.preventDefault();
+  pestanas.get(ids[j])!.focus();
+  location.hash = ids[j];
+});
 seleccionar();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

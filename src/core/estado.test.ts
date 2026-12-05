@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { CLAVE as CLAVE_ANTIGUA, type Decision } from '../randomizers/decisiones/logica';
+import { anotar, cargarEstado, CLAVE_ESTADO, crearTienda, estadoInicial, guardarEstado, MAX_REGISTROS, sanear } from './estado';
+
+function memoria(): Storage {
+  const m = new Map<string, string>();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) } as Storage;
+}
+
+const dec: Decision = { id: 'a', titulo: 'Cena', opciones: ['Pizza', 'Sushi'], metodo: 'moneda', historial: [] };
+
+describe('estado común', () => {
+  it('guarda y recupera el estado', () => {
+    const a = memoria();
+    const e = { ...estadoInicial(), decisiones: [dec] };
+    expect(guardarEstado(a, e)).toBe(true);
+    expect(cargarEstado(a)).toEqual(e);
+    expect(guardarEstado(null, e)).toBe(false);
+  });
+
+  it('migra las decisiones del almacén anterior', () => {
+    const a = memoria();
+    a.setItem(CLAVE_ANTIGUA, JSON.stringify([dec]));
+    expect(cargarEstado(a).decisiones).toEqual([dec]);
+  });
+
+  it('el estado nuevo manda sobre el almacén anterior', () => {
+    const a = memoria();
+    a.setItem(CLAVE_ANTIGUA, JSON.stringify([dec]));
+    guardarEstado(a, estadoInicial());
+    expect(cargarEstado(a).decisiones).toEqual([]);
+  });
+
+  it('ante datos dañados o ausentes devuelve el estado inicial', () => {
+    const a = memoria();
+    a.setItem(CLAVE_ESTADO, '{no json');
+    expect(cargarEstado(a)).toEqual(estadoInicial());
+    expect(cargarEstado(null)).toEqual(estadoInicial());
+  });
+
+  it('sanea valores inválidos y completa los que faltan', () => {
+    const e = sanear({ ajustes: { tema: 'rosa', monedas: 99, caras: 20, sonidoDado: true }, historial: [1, { fecha: 'x' }], progreso: { disenoActivo: 'zzz' } });
+    expect(e.ajustes).toMatchObject({ tema: 'sistema', monedas: 1, caras: 20, sonidoDado: true, suspense: 'normal' });
+    expect(e.historial).toEqual([]);
+    expect(e.progreso.disenoActivo).toBe('clasico');
+    expect(sanear(42)).toEqual(estadoInicial());
+  });
+
+  it('anota tiradas, las recientes primero y con tope', () => {
+    let e = estadoInicial();
+    for (let i = 0; i < MAX_REGISTROS + 5; i++) e = anotar(e, { origen: null, metodo: 'dado', resultado: String(i) });
+    expect(e.historial).toHaveLength(MAX_REGISTROS);
+    expect(e.historial[0].resultado).toBe(String(MAX_REGISTROS + 4));
+  });
+
+  it('la tienda persiste y avisa a los suscriptores', () => {
+    const a = memoria();
+    const t = crearTienda(a);
+    let avisos = 0;
+    t.suscribir(() => avisos++);
+    expect(t.cambiar((e) => anotar(e, { origen: 'Cena', metodo: 'moneda', resultado: 'Pizza' }))).toBe(true);
+    expect(avisos).toBe(1);
+    expect(cargarEstado(a).historial[0].resultado).toBe('Pizza');
+    expect(crearTienda(null).cambiar((e) => e)).toBe(false);
+  });
+});
