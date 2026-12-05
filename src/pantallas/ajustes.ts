@@ -1,4 +1,5 @@
 import { almacen } from '../core/almacen';
+import { confirmar } from '../core/dialogo';
 import { vaciarHistorial } from '../core/estado';
 import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
@@ -52,8 +53,8 @@ function datos(): HTMLElement[] {
     vaciar.type = 'button';
     vaciar.className = 'boton peligro';
     vaciar.append(icono('trash', 16), ' Vaciar histórico');
-    vaciar.addEventListener('click', () => {
-      if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
+    vaciar.addEventListener('click', async () => {
+      if (!(await confirmar({ titulo: 'Vaciar histórico', texto: 'Se borrarán todas las tiradas del histórico. Esta acción no se puede deshacer.', aceptar: 'Vaciar', peligro: true }))) return;
       almacen.cambiar(vaciarHistorial);
     });
     const exportarBtn = document.createElement('button');
@@ -94,7 +95,7 @@ function datos(): HTMLElement[] {
         mensaje.textContent = `No se importó nada: ${r.error}`;
         return;
       }
-      if (!confirm('Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). ¿Continuar?')) return;
+      if (!(await confirmar({ titulo: 'Importar datos', texto: 'Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos).', aceptar: 'Importar' }))) return;
       mensaje.textContent = almacen.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
     });
     return [exportarBtn, importarBtn, fichero, mensaje, vaciar];

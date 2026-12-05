@@ -1,4 +1,5 @@
 import type { Randomizer } from '../../core/tipos';
+import { confirmar } from '../../core/dialogo';
 import { pitar } from '../../core/efectos';
 import { crearEscenario, type Escenario } from '../../core/escenario';
 import { almacen } from '../../core/almacen';
@@ -227,8 +228,8 @@ export const decisiones: Randomizer = {
             aviso('');
             titulo.focus();
           }),
-          boton('Borrar', 'peligro', () => {
-            if (!confirm(`¿Borrar la decisión «${d.titulo}»?`)) return;
+          boton('Borrar', 'peligro', async () => {
+            if (!(await confirmar({ titulo: 'Borrar decisión', texto: `Se borrará «${d.titulo}» y su historial. Esta acción no se puede deshacer.`, aceptar: 'Borrar', peligro: true }))) return;
             lista = borrar(lista, d.id);
             if (editando === d.id) limpiar();
             persistir();
