@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLAVE as CLAVE_ANTIGUA, type Decision } from '../randomizers/decisiones/logica';
-import { anotar, cargarEstado, CLAVE_ESTADO, crearTienda, estadoInicial, guardarEstado, MAX_REGISTROS, sanear, vaciarHistorial } from './estado';
+import { anotar, cargarEstado, CLAVE_ESTADO, crearTienda, estadoInicial, guardarEstado, MAX_REGISTROS, sanear, vaciarHistorial, borrarRegistro } from './estado';
 
 function memoria(): Storage {
   const m = new Map<string, string>();
@@ -68,5 +68,17 @@ describe('estado común', () => {
     expect(avisos).toBe(1);
     expect(cargarEstado(a).historial[0].resultado).toBe('Pizza');
     expect(crearTienda(null).cambiar((e) => e)).toBe(false);
+  });
+});
+
+describe('borrarRegistro', () => {
+  const r = (fecha: string, resultado: string) => ({ fecha, origen: 'Cena', metodo: 'moneda' as const, resultado });
+  it('quita solo la tirada indicada', () => {
+    const e = { ...estadoInicial(), historial: [r('2026-01-02T00:00:00Z', 'Pizza'), r('2026-01-01T00:00:00Z', 'Sushi')] };
+    expect(borrarRegistro(e, r('2026-01-01T00:00:00Z', 'Sushi')).historial).toEqual([r('2026-01-02T00:00:00Z', 'Pizza')]);
+  });
+  it('no cambia nada si no existe', () => {
+    const e = { ...estadoInicial(), historial: [r('2026-01-02T00:00:00Z', 'Pizza')] };
+    expect(borrarRegistro(e, r('2026-01-03T00:00:00Z', 'X'))).toBe(e);
   });
 });

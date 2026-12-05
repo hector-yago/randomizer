@@ -1,4 +1,6 @@
-import type { Registro } from '../core/estado';
+import { borrarRegistro, type Registro } from '../core/estado';
+import { confirmar } from '../core/dialogo';
+import { icono } from '../core/iconos';
 import { almacen } from '../core/almacen';
 import type { Randomizer } from '../core/tipos';
 
@@ -17,7 +19,19 @@ function fila(r: Registro): HTMLLIElement {
   const info = document.createElement('span');
   info.className = 'contador';
   info.textContent = `${r.origen} · ${r.metodo === 'moneda' ? 'Moneda' : 'Dado'} · ${fecha(r.fecha)}`;
-  li.append(res, info);
+  const texto = document.createElement('div');
+  texto.className = 'texto-historico';
+  texto.append(res, info);
+  const borrar = document.createElement('button');
+  borrar.type = 'button';
+  borrar.className = 'icono-boton peligro';
+  borrar.title = 'Borrar esta tirada';
+  borrar.setAttribute('aria-label', `Borrar la tirada «${r.resultado}» de ${r.origen ?? 'tirada rápida'}`);
+  borrar.append(icono('trash', 18));
+  borrar.addEventListener('click', async () => {
+    if (await confirmar({ titulo: 'Borrar tirada', texto: `Se quitará «${r.resultado}» (${r.origen}) del histórico.`, aceptar: 'Borrar', peligro: true })) almacen.cambiar((e) => borrarRegistro(e, r));
+  });
+  li.append(texto, borrar);
   return li;
 }
 

@@ -255,3 +255,10 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .dialogo-acciones { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
 .dialogo-acciones .boton { min-width: 0; min-height: 44px; font-size: 1rem; padding: 8px 20px; }
 .boton.peligro-lleno { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+
+.fila-historico { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.texto-historico { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.icono-boton { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: var(--radio-ctl); cursor: pointer; }
+.icono-boton.peligro { color: var(--peligro); border-color: var(--peligro); }
+.icono-boton:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.icono-boton:disabled { opacity: .6; cursor: not-allowed; }

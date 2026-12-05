@@ -224,3 +224,9 @@ export function almacenLocal(): Storage | null {
 export function vaciarHistorial(e: Estado): Estado {
   return { ...e, historial: [] };
 }
+
+/** Quita del histórico una tirada concreta (la primera que coincide en fecha, origen, método y resultado). */
+export function borrarRegistro(e: Estado, r: Registro): Estado {
+  const i = e.historial.findIndex((x) => x.fecha === r.fecha && x.origen === r.origen && x.metodo === r.metodo && x.resultado === r.resultado);
+  return i < 0 ? e : { ...e, historial: e.historial.filter((_, j) => j !== i) };
+}
