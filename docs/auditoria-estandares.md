@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) y `producto` (tarea 404). El resto de secciones sigue en 0.4.0 hasta sus tareas (405-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402), parte 2 (tarea 403) `producto` (tarea 404) y `producto/gamificacion` (tarea 405). El resto de secciones sigue en 0.4.0 hasta sus tareas (406-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -229,6 +229,28 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Estados vacíos: qué falta y acción | Parcial | Frase sin botón. #449 |
 | Sin signos de exclamación | No cumple | «¡De canto!» en `src/core/rapida.ts` y `src/juego/catalogo-logros.ts` (el hub dice `moneda/logica.ts`; la ubicación correcta es esta). #462 |
 | `docs/glosario.md` del proyecto | No cumple | No existe. #461 |
+
+## producto/gamificacion
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 405 del hub). La app usa niveles por aparato (moneda 6, dado 5) en lugar de artículos sueltos; el contrato lo cubre con «nivel» como artículo.
+
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Una sola moneda (puntos) | Cumple | `src/juego/economia.ts`. |
+| Puntos por acción en una tabla única; bonus en el logro; precios en el catálogo | Cumple | `PUNTOS`, `recompensa` en `catalogo-logros.ts`, `precio` en `catalogo-tienda.ts`. |
+| Ganar y gastar puras, con motivo | Cumple | `ganar`, `contarTirada`, `subirNivel` devuelven `Cambio` con `Motivo`. |
+| Primer artículo alcanzable en la primera sesión | Cumple | 50 puntos y 10 por tirada. |
+| Módulos `logros`, `tienda`, `economia`, `catalogo-*`; catálogo solo datos; interfaz sin lógica | Cumple | `src/juego/`; los catálogos no importan módulos del juego. |
+| `tienda` único módulo que resta saldo | Parcial | Resta con `economia.ganar` negativo. #469 |
+| Catálogo declarativo, ids estables, serie a precio 0 | Cumple | `catalogo.test.ts` (ids únicos, minúsculas y guiones; serie gratuita). |
+| Estado mínimo (ids y contadores), sin derivables | Cumple | `progreso.nivel`, `nivelEquipado`, `logros`, contadores. |
+| Saldo nunca negativo; id desconocido se ignora | Cumple | Tests «sin saldo…» y migración. |
+| Migración con versión | Cumple | `VERSION_ESTADO` y fixtures v1 y v2. |
+| Logros y Tienda desde Ajustes o Perfil, sin pestaña | No cumple | Se abren desde Inicio. #467 |
+| Saldo en la cabecera de ambas | Cumple | `.saldo` en las dos pantallas. |
+| Logros por categoría con progreso; tienda con motivo visible de lo no comprable | Cumple | `<progress>` y «faltan N»; botón deshabilitado. |
+| Aviso al desbloquear o comprar con nombre y recompensa | Parcial | Sin recompensa. #468 |
+| Tests de contrato: desbloqueo, compra sin saldo, idempotencia, migración | Cumple | `src/juego/contrato.test.ts` y `catalogo.test.ts`. |
 
 ## calidad
 
