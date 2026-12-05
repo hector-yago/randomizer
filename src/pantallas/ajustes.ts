@@ -2,10 +2,12 @@ import { almacen } from '../core/almacen';
 import { vaciarHistorial } from '../core/estado';
 import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
+import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
+const ICONO_TEMA: Record<Tema, NombreIcono> = { sistema: 'monitor', claro: 'sun', oscuro: 'moon' };
 
 function grupo<T extends string>(
   leyenda: string,
@@ -13,6 +15,7 @@ function grupo<T extends string>(
   opciones: Record<T, string>,
   actual: T,
   alCambiar: (v: T) => void,
+  iconos?: Record<T, NombreIcono>,
 ): HTMLFieldSetElement {
   const f = document.createElement('fieldset');
   f.className = 'grupo';
@@ -21,14 +24,18 @@ function grupo<T extends string>(
   f.append(l);
   for (const [valor, texto] of Object.entries(opciones) as Array<[T, string]>) {
     const etiqueta = document.createElement('label');
-    etiqueta.className = 'opcion';
+    etiqueta.className = iconos ? 'opcion opcion-icono' : 'opcion';
     const r = document.createElement('input');
     r.type = 'radio';
     r.name = nombre;
     r.value = valor;
     r.checked = valor === actual;
     r.addEventListener('change', () => r.checked && alCambiar(valor));
-    etiqueta.append(r, ` ${texto}`);
+    if (iconos) {
+      etiqueta.title = texto;
+      r.setAttribute('aria-label', texto);
+      etiqueta.append(r, icono(iconos[valor]));
+    } else etiqueta.append(r, ` ${texto}`);
     f.append(etiqueta);
   }
   return f;
@@ -37,7 +44,7 @@ function grupo<T extends string>(
 function apariencia(): HTMLElement[] {
   const a = almacen.leer().ajustes;
   return [
-      grupo<Tema>('Apariencia', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
+      grupo<Tema>('Apariencia', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } })), ICONO_TEMA),
   ];
 }
 

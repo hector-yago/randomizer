@@ -231,3 +231,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
   .catalogo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
   .catalogo h3 { grid-column: 1 / -1; }
 }
+.opcion-icono { position: relative; flex: 1; justify-content: center; min-width: 44px; border: 1px solid var(--border); border-radius: var(--radio-ctl); cursor: pointer; }
+.opcion-icono input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opcion-icono:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opcion-icono:has(input:focus-visible) { outline: 3px solid var(--fg); outline-offset: 2px; }
