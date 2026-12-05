@@ -105,7 +105,10 @@ export const ajustes: Randomizer = {
       li.append(enlace(`#${id}`, `${texto}  ›`, 'fila-seccion'));
       ul.append(li);
     }
-    el.append(ul);
+    const version = document.createElement('p');
+    version.className = 'contador version';
+    version.textContent = `Versión ${__VERSION_APP__}`;
+    el.append(ul, version);
   },
 };
 

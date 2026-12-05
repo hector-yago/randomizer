@@ -26,5 +26,6 @@ function swPrecache(): Plugin {
 
 export default defineConfig({
   base: './',
+  define: { __VERSION_APP__: JSON.stringify(VERSION) },
   plugins: [swPrecache()],
 });
