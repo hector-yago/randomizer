@@ -2,7 +2,7 @@
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Fecha: 2026-12-05 · App: A Suertes 0.4.0 (auditada antes del release 0.5.0) · Perfil: PWA (`perfiles/web-spa`).
-Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) y `ux` parte 1 (tarea 402). El resto de secciones sigue en 0.4.0 hasta sus tareas (403-408).
+Reauditado el 2026-12-06 (app 0.18.1): `perfiles/web-spa` y `CLAUDE.md` global/proyecto (tarea 401) `ux` parte 1 (tarea 402) y parte 2 (tarea 403). El resto de secciones sigue en 0.4.0 hasta sus tareas (404-408).
 Rutas de estándar relativas a `~/.claude/standards/`.
 
 Estados: **Cumple** · **No cumple** · **Parcial** (se cuenta como no cumple y enlaza su tarea) · **No verificable** (necesita dispositivo real o herramienta no ejecutada).
@@ -70,7 +70,7 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 
 ## ux, parte 1: accesibilidad, color, tipografía, iconos y tema
 
-Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a las secciones accesibilidad, fuente y tema-claro-oscuro de 0.4.0. El resto de `ux` (botones, campos, diálogos, menú, notificaciones, radio, tablas, layout, responsive) se reaudita en la tarea 403.
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a las secciones accesibilidad, fuente y tema-claro-oscuro de 0.4.0. El resto de `ux` está en la sección siguiente (tarea 403).
 
 ### accesibilidad (general y movil)
 | Norma | Estado | Evidencia / enlace |
@@ -124,79 +124,88 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | `theme-color` doble con `media` y `color-scheme` declarado | Cumple | `index.html`; `:root { color-scheme: light dark }`. |
 | Sin tema fijo | Cumple | — |
 
-## ux/*/movil.md (resto, pendiente de reauditar en 0.4.0)
+## ux, parte 2: componentes, pantallas, navegación, estados y movimiento
+
+Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a las secciones `ux/*/movil.md` de 0.4.0. En iPhone mandan los `movil.md` sobre los `general.md`/`web.md` de escritorio (p. ej. botón de 44 px, no 32 px; radio 12 px, no 6 px).
 
 ### buttons
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Objetivos de 44×44 con 8 px de separación | Cumple | Separaciones de 8 px en `.acciones`, `.chips`, `.atajos`. |
-| Botón de 44 px, radio 12, peso 600, principal relleno | Cumple | `.boton`, `--radio: 12px`. |
-| Botón flotante de 58 px, redondo, abajo a la derecha | No cumple | El botón principal (#339) es una barra centrada de 56 px. EX-3 |
-| Nada depende de `:hover` | Cumple | No hay reglas `:hover`. |
-| Foco visible: anillo de 3 px del color primario al 55 % | No cumple | Anillo de 3 px sólido en `var(--fg)`. Propuesta (P-5) |
-| Ningún gesto es la única vía | Cumple | No hay gestos. |
+| Variantes principal, secundario y peligro; texto con verbo | Cumple | `.boton`, `.secundario`, `.peligro`; textos «Guardar cambios», «Vaciar histórico», «Borrar». |
+| Objetivos 44×44 con 8 px de separación; radio 12; peso 600 | Cumple | `.boton.secundario`, `.icono-boton`, `.acciones`. |
+| Botón principal de 44 px | No cumple | `.boton` principal con 56 px de alto y 220 px de ancho mínimo. #436 |
+| Botón flotante de 58 px, uno por pantalla | No cumple | No existe; Inicio se tira tocando la pieza. #435 (EX-3 obsoleta) |
+| Nada depende de `:hover`; ningún gesto es la única vía | Cumple | Sin `:hover` ni gestos. |
+| Foco: anillo de 3 px del primario al 55 % | No cumple | 3 px en `var(--fg)`. #437 (antes P-5) |
+| Deshabilitado atenuado sin `title` del motivo | Cumple | `opacity: .6` y sin `title`. |
+| Acción en curso con indicador | No aplica | Las tiradas son síncronas y animadas; no hay operaciones largas. |
 
-### campos
+### campos, label y textarea
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Alto 44 px y fuente ≥ 16 px | Cumple | `.campo input` 48 px / 1.25 rem; `select` hereda 16 px. |
-| Radio 10 px, borde 1 px | Cumple | `--radio-ctl`. |
-| Selectores nativos de iOS | Cumple | `<select>` y `<input type=number>` nativos. |
-| Teclado correcto y sin autofoco al abrir | Cumple | `inputmode="numeric"`; el foco solo se mueve al pulsar «Editar». |
+| Alto 44 y fuente ≥ 16 px; radio 10; borde 1 px | Cumple | `.panel .campo input` 44 px; select/textarea 48 px. |
+| Selectores nativos; teclado correcto; sin autofoco al abrir | Cumple | `<select>` y `type="number"`; el foco solo se mueve al editar. |
+| Error con borde de peligro y validación al salir del campo | No cumple | Solo texto y valida al enviar. #441 |
+| Ancho según el contenido, sin 100 % por defecto | No cumple | `.campo.ancho-total`. #442 |
+| Etiqueta encima, `<label>` asociado, sin dos puntos | Cumple | `label.campo`. |
+| Obligatorios con asterisco; ayuda bajo el campo, no en el placeholder | No cumple | #443 |
+| Textarea de 3 a 12 filas y Ctrl+Intro | No cumple | `rows=4` fijo. #444 |
+| Fuente de la app en textarea | Cumple | `font: inherit`. |
 
-### dialogos
+### dialogos y notificaciones
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Confirmaciones y formularios en hoja inferior | No cumple | Se usa `confirm()` nativo (borrar decisión, vaciar histórico). Propuesta (P-6) |
-| Lo reversible se ejecuta y ofrece «Deshacer»; solo lo irreversible confirma | No cumple | Borrar decisión pide confirmación y no ofrece deshacer. Propuesta (P-6) |
-
-### layout
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Columna de 720 px como máximo, 16 px laterales y 12 px arriba | Parcial | 480 px y 16 px laterales; arriba 16 px. Propuesta (P-7) |
-| `viewport-fit=cover` y zonas seguras | Cumple | `index.html`, `env(safe-area-inset-*)`. |
-| Reservar ≈150 px abajo más zona segura | Cumple | `body { padding-bottom: calc(150px + env(safe-area-inset-bottom)) }`. |
-| `min-height: 100dvh` y un solo scroll | Cumple | `body`. |
-
-### menu
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Pestañas fijas abajo, 2-5 destinos, icono + texto, `aria-current="page"` | Cumple | 3 pestañas (`src/main.ts`). |
-| Alto 58 px, icono 24 px, texto 0,72 rem | Cumple | Corregido en #348 (`--alto-pestanas: 58px`, icono 24 px, texto 0,72 rem). |
-| Sin submenús, menú contextual ni barra lateral | Cumple | «…» del Histórico es un panel en línea, no un menú flotante (#340). |
-| Acción principal como botón flotante sobre las pestañas | Cumple | Solo en Inicio (#339); ver EX-3 sobre su forma. |
-
-### notificaciones
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Aviso flotante centrado sobre las pestañas, ancho máx. `100vw − 32 px` | Cumple | `.aviso`. |
-| Uno a la vez | Cumple | `src/core/aviso.ts` reutiliza una sola zona. |
-| Éxito y «Deshacer» 8 s; error hasta cerrarlo | No cumple | Siempre 6 s, sin acción ni cierre. Propuesta (P-6) |
-| Acción única «Deshacer» subrayada de 44 px | No cumple | No hay acción. Propuesta (P-6) |
+| Diálogo modal con fondo atenuado, Esc cierra, foco inicial en «Cancelar», acción principal a la derecha, verbo concreto, borrar en rojo | Cumple | `src/core/dialogo.ts` (`<dialog>` nativo). |
+| Hoja inferior de 92 %, radio superior 20 px | No cumple | Diálogo centrado de 380 px. #438 (antes P-6) |
+| Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | No cumple | Borrar decisión y borrar del histórico confirman. #439 (antes P-6) |
+| Aviso centrado sobre las pestañas, `100vw − 32 px`, uno a la vez, `role="status"` | Cumple | `.aviso`, `src/core/aviso.ts`. |
+| Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | No cumple | 6 s y sin acción. #440, #439 (antes P-6) |
 | Sin notificaciones del sistema | Cumple | No se usan. |
 
-### radio
+### menu y tabs
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Contenedores, listas y tarjetas 14 px | No cumple | `--radio: 12px`. Propuesta (P-7) |
-| Botones 12 px, campos 10 px | Cumple | — |
-| Píldoras con radio completo | Cumple | `.chip` 999 px. |
-| Sombra suave solo en contenedores y botón flotante (`0 1px 2px` y `0 4px 14px` al 6 %) | No cumple | `0 1px 3px` al 12 %. Propuesta (P-7) |
+| Pestañas fijas abajo, 2-5 destinos, icono + texto, `aria-current`, alto 58, icono 24, texto 0,72 rem | Cumple | 4 pestañas (`src/main.ts`, `--alto-pestanas: 58px`); los iconos son emoji, ver #419. |
+| Sin submenús, menú contextual ni barra lateral; pantallas anexas con acceso | Cumple | Solo el selector segmentado de Decisiones; Tienda, Logros y Resto cuelgan de enlaces de su pantalla. |
+| Pestañas con flechas, primera pestaña al abrir | No cumple | Sin flechas, inactivas con `tabindex=-1` y abre en Lista. #434 |
+| Flechas, Inicio y Fin en la barra principal | Cumple | `nav` en `src/main.ts`. |
 
-### responsive
+### tablas y listas
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Diseñar para 375 px y comprobar 320 y 430 | Cumple | `npm run capturas` genera las tres (#339-#341). |
+| Filas de lista en contenedor; título en 600 y dato debajo; acción a la derecha; `overflow-wrap: anywhere` | Cumple | `.fila-historico`, `.texto-historico`. |
+| Fila de 60 px mínimo | No cumple | ≈ 48 px. #445 (EX-4 revisada) |
+| Paginación solo con más de 10 filas, página de 10 y selector | No cumple | «Ver más» tras 6 filas. #446 |
+| Ordenación, cebra, cabecera y relleno de `tablas/web.md` | No cumple | `.tabla-resultados`. #447 |
+| Acciones por fila con icono, ayuda y confirmación al destruir | Cumple | `borrar` con `aria-label`, `title` y `confirmar`. |
+| Tabla vacía con frase accionable | Parcial | Frase sin acción. #449 |
+| Búsqueda y filtros con más de 10 filas | No cumple | El histórico admite hasta 500 registros sin búsqueda ni filtro. #457 |
+
+### layout, radio, bordes y separadores
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| `viewport-fit=cover`, zonas seguras, 150 px abajo, `min-height: 100dvh`, un solo scroll | Cumple | `body`. |
+| Columna de 720 px, 16 px laterales y 12 px arriba | No cumple | 480 px y 16 px arriba. #452 (antes P-7) |
+| Valores de la escala 4·8·12·16·24·32 | No cumple | 2, 6, 10, 14 y 20 px. #453 |
+| Contenedores 14 px, botones 12, campos 10, píldoras completas | Parcial | Contenedores a 12 px. #450 (antes P-7) |
+| Sombra solo en contenedores y botón flotante, `0 1px 2px` y `0 4px 14px` al 6 % | No cumple | #451 (antes P-7) |
+| Tarjeta plana con borde y sin sombra; un botón por tarjeta | Cumple | `.tarjeta`, `.tarjeta-tienda`. |
+| Filas de lista sin borde | No cumple | #448 |
+| Separar con espacio antes que con línea; línea de 1 px en `--border` | Cumple | `.subpanel` y `.fila-seccion` usan `--border`. |
+| Rejillas adaptables, sin columnas fijas | Parcial | `auto-fit` solo en `.rejilla-escenas.multi`. #454 |
+| Barra de scroll fina con colores del tema | No cumple | #456 |
+
+### responsive, estados y movimiento
+| Norma | Estado | Evidencia / enlace |
+|---|---|---|
+| Diseñar para 375 y comprobar 320 y 430, sin scroll horizontal | Cumple | `npm run capturas` mide 320/375/430 y apaisado y falla con scroll horizontal. |
 | Probar en iPhone real | No verificable | Sin registro. |
-| Sin scroll horizontal | No verificable | No hay comprobación automática. Propuesta (P-4) |
-
-### tablas
-| Norma | Estado | Evidencia / enlace |
-|---|---|---|
-| Datos como filas de lista en contenedor con radio 14 px | Parcial | Filas dentro del panel (12 px). Propuesta (P-7) |
-| Fila de 60 px mínimo | No cumple | Las filas del Histórico (≈ 48 px) se compactaron para evitar scroll (#340). EX-4 |
-| Cabeceras de sección y filtros arriba a ancho completo | Parcial | Filtro dentro de «…», no arriba (#340). EX-4 |
-| Filas largas con `overflow-wrap: anywhere` | No cumple | Sin la regla. Propuesta (P-7) |
+| Vista apaisada reorganizada, nada oculto | Cumple | `@media (orientation: landscape)`. |
+| Cuatro estados por vista | Parcial | Vacío y error con texto; sin carga ni operaciones largas. Vacío sin icono ni acción: #449 |
+| Error con qué pasó y qué hacer, en castellano, sin trazas | Cumple | «No se pudo guardar: los datos se perderán al cerrar la app». |
+| Transiciones de 150 ms solo en color/fondo/borde/sombra/opacidad; movimiento reducido | Parcial | `filter` y `transform` en `.boton`; reduced-motion solo cubre `.pieza` y `.boton`. #455 |
+| Progreso con barra si se conoce el porcentaje | Cumple | `<progress>` en Logros. |
+| Breadcrumb, stepper, accordion, toolbar, chips, badges, formulario agrupado, ventana, reglas-lista | No aplica | La app no tiene esos componentes; los chips de Inicio son un selector exclusivo con `aria-pressed` y 44 px (manda `movil`). |
 
 ## calidad
 
@@ -233,8 +242,8 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 
 - **EX-1** Stack: TypeScript + Vite sin framework no coincide con `js-plano` ni `angular-typescript`; decidir si se declara «js-plano con TypeScript» en `CLAUDE.md`.
 - **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
-- **EX-3** Botón principal de Inicio como barra de 56 px centrada (decisión de #339, alternativa A) en lugar de flotante redondo de 58 px.
-- **EX-4** Histórico compacto con filtro en «…» para evitar scroll (decisión de #340); incumple altura de fila y posición del filtro de `ux/tablas/movil.md`.
+- **EX-3** (obsoleta en 0.18.1) Inicio ya no tiene barra de 56 px: se tira tocando la pieza. Ver #435.
+- **EX-4** (revisada en 0.18.1) Histórico compacto de ≈ 48 px por fila y sin filtro; ver #445 y #457.
 - **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`vite`/`esbuild`); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
-- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** Anillo de foco al 55 % del primario (se revisa en la tarea 403). **P-6** Hoja inferior y «Deshacer» en lugar de `confirm()`; avisos de 8 s. **P-7** Ajustes de estilo: fuente en #425-#429; 12 px arriba, radio 14, sombra y `overflow-wrap` se revisan en la tarea 403. **P-8** pasó a #432. **P-9** Linter y cobertura.
+- **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** Linter y cobertura.
