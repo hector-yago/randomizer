@@ -22,7 +22,7 @@ export function importar(texto: string): ResultadoImportacion {
   } catch {
     return { ok: false, error: 'El fichero no es un JSON válido.' };
   }
-  if (!esObj(bruto) || bruto.app !== APP_EXPORTACION) return { ok: false, error: 'El fichero no es una exportación de A Suertes.' };
+  if (!esObj(bruto) || bruto.app !== APP_EXPORTACION) return { ok: false, error: 'El fichero no es una exportación de La suerte está echada.' };
   const v = bruto.version;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) return { ok: false, error: 'Falta la versión del esquema.' };
   if (v > VERSION_ESTADO) return { ok: false, error: `El fichero es de una versión más nueva (${v}); actualiza la app para importarlo.` };

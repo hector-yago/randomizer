@@ -21,7 +21,7 @@ const pestanas = new Map<string, HTMLAnchorElement>();
 
 const cabecera = document.createElement('header');
 const titulo = document.createElement('h1');
-titulo.textContent = 'A Suertes';
+titulo.textContent = 'La suerte está echada';
 cabecera.append(titulo);
 document.body.prepend(cabecera);
 const salto = document.createElement('a');
