@@ -98,7 +98,6 @@ export const ajustes: Randomizer = {
     ul.className = 'lista secciones';
     for (const [id, texto] of [
       ['ajustes-apariencia', 'Apariencia'],
-      ['ajustes-tiradas', 'Moneda y dado'],
       ['ajustes-datos', 'Datos'],
     ]) {
       const li = document.createElement('li');
@@ -122,28 +121,6 @@ export const ajustesApariencia: Randomizer = {
       grupo<Tema>('Tema', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
       grupo<Suspense>('Suspense de las tiradas', 'suspense', NOMBRE_SUSPENSE, a.suspense, (suspense) =>
         almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, suspense } })),
-      ),
-    );
-  },
-};
-
-export const ajustesTiradas: Randomizer = {
-  id: 'ajustes-tiradas',
-  nombre: 'Moneda y dado',
-  montar(el) {
-    el.classList.add('ajustes');
-    const a = almacen.leer().ajustes;
-    el.append(
-      seccion(
-        'Moneda',
-        numero(`Monedas (1–${MAX_MONEDAS})`, a.monedas, 1, MAX_MONEDAS, (monedas) => cambiar({ monedas })),
-        sonido(a.sonidoMoneda, (sonidoMoneda) => cambiar({ sonidoMoneda })),
-      ),
-      seccion(
-        'Dado',
-        numero(`Dados (${LIM_DADO.dados.min}–${LIM_DADO.dados.max})`, a.dados, LIM_DADO.dados.min, LIM_DADO.dados.max, (dados) => cambiar({ dados })),
-        numero(`Caras (${LIM_DADO.caras.min}–${LIM_DADO.caras.max})`, a.caras, LIM_DADO.caras.min, LIM_DADO.caras.max, (caras) => cambiar({ caras })),
-        sonido(a.sonidoDado, (sonidoDado) => cambiar({ sonidoDado })),
       ),
     );
   },
@@ -212,4 +189,4 @@ export const ajustesDatos: Randomizer = {
 };
 
 /** Subpantallas de Ajustes. */
-export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesTiradas, ajustesDatos];
+export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesDatos];
