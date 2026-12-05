@@ -20,7 +20,25 @@ const servidor = createServer(async (req, res) => {
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${servidor.address().port}/`;
 
-const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio'];
+const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico'];
+
+// Datos típicos: decisiones, 14 tiradas e historial de progreso.
+const ahora = Date.now();
+const estado = {
+  version: 1,
+  ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
+  decisiones: [
+    { id: 'd1', titulo: '¿Dónde cenamos?', opciones: ['Pizza', 'Sushi', 'Tacos'], metodo: 'dado', historial: [] },
+    { id: 'd2', titulo: '¿Quién friega?', opciones: ['Yo', 'Tú'], metodo: 'moneda', historial: [] },
+  ],
+  historial: Array.from({ length: 14 }, (_, i) => ({
+    fecha: new Date(ahora - i * 3600e3).toISOString(),
+    origen: i % 3 === 0 ? '¿Dónde cenamos?' : null,
+    metodo: i % 2 ? 'moneda' : 'dado',
+    resultado: i % 2 ? 'Cara' : String((i % 6) + 1),
+  })),
+  progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], funciones: ['dado'], disenos: ['clasico', 'diseno-2'], disenoActivo: 'clasico' },
+};
 const tamanos = [[320, 568], [375, 667], [430, 932]];
 const salida = join(process.cwd(), 'capturas');
 await mkdir(salida, { recursive: true });
@@ -29,6 +47,7 @@ const navegador = await chromium.launch({ channel: process.env.PW_CANAL ?? 'msed
 let fallos = 0;
 for (const [ancho, alto] of tamanos) {
   const ctx = await navegador.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: 2 });
+  await ctx.addInitScript((e) => localStorage.setItem('randomizer.estado', JSON.stringify(e)), estado);
   const pagina = await ctx.newPage();
   for (const id of pantallas) {
     await pagina.goto(`${base}#${id}`);
@@ -36,7 +55,7 @@ for (const [ancho, alto] of tamanos) {
     const desborda = await pagina.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1);
     await pagina.screenshot({ path: join(salida, `${id}-${ancho}x${alto}.png`) });
     console.log(`${id} ${ancho}x${alto}: ${desborda ? 'CON scroll' : 'sin scroll'}`);
-    if (desborda && ancho === 375) fallos++;
+    if (desborda && ancho === 375 && !id.includes('resto')) fallos++;
   }
   await ctx.close();
 }

@@ -1,7 +1,7 @@
 ﻿import './estilos.css';
 import type { Randomizer } from './core/tipos';
 import { inicio } from './pantallas/inicio';
-import { historico } from './pantallas/historico';
+import { historico, historicoResto } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
 import { simulador } from './pantallas/simulador';
 import { logros } from './pantallas/logros';
@@ -12,7 +12,7 @@ import { aplicarTema } from './core/tema';
 
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
-const anexas: Array<[Randomizer, string]> = [[simulador, 'ajustes'], [logros, 'inicio'], [decisiones, 'inicio']];
+const anexas: Array<[Randomizer, string]> = [[simulador, 'ajustes'], [logros, 'inicio'], [decisiones, 'inicio'], [historicoResto, 'historico']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
