@@ -6,6 +6,7 @@ import { vaciarHistorial, type Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
 import type { Randomizer } from '../core/tipos';
+import { exportar, importar } from '../core/intercambio';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
@@ -239,7 +240,44 @@ export const ajustesDatos: Randomizer = {
     };
     alCambiarPersistencia(pintarPersistencia);
     pintarPersistencia();
-    el.append(persistencia, vaciar);
+    const exportarBtn = document.createElement('button');
+    exportarBtn.type = 'button';
+    exportarBtn.className = 'boton secundario';
+    exportarBtn.textContent = 'Exportar datos (JSON)';
+    exportarBtn.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([exportar(tienda.leer())], { type: 'application/json' }));
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = `a-suertes-${new Date().toISOString().slice(0, 10)}.json`;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      mensaje.textContent = 'Datos exportados.';
+    });
+    const fichero = document.createElement('input');
+    fichero.type = 'file';
+    fichero.accept = 'application/json,.json';
+    fichero.hidden = true;
+    const importarBtn = document.createElement('button');
+    importarBtn.type = 'button';
+    importarBtn.className = 'boton secundario';
+    importarBtn.textContent = 'Importar datos (JSON)';
+    importarBtn.addEventListener('click', () => fichero.click());
+    const mensaje = document.createElement('p');
+    mensaje.className = 'contador';
+    mensaje.setAttribute('role', 'status');
+    fichero.addEventListener('change', async () => {
+      const f = fichero.files?.[0];
+      fichero.value = '';
+      if (!f) return;
+      const r = importar(await f.text());
+      if (!r.ok) {
+        mensaje.textContent = `No se importó nada: ${r.error}`;
+        return;
+      }
+      if (!confirm('Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). ¿Continuar?')) return;
+      mensaje.textContent = tienda.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
+    });
+    el.append(exportarBtn, importarBtn, fichero, mensaje, persistencia, vaciar);
   },
 };
 
