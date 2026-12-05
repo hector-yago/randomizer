@@ -10,10 +10,12 @@ import type { Randomizer } from '../core/tipos';
 type Modo = 'moneda' | 'dado';
 const CHIPS: Array<[Modo, string]> = [['moneda', 'Moneda'], ['dado', 'Dado']];
 
+const ICONO_MODO: Record<Modo, string> = { moneda: '🪙', dado: '🎲' };
+
 export const inicio: Randomizer = {
   id: 'inicio',
   nombre: 'Inicio',
-  icono: '🏠',
+  icono: ICONO_MODO.moneda,
   descripcion: 'Decisiones y tiradas rápidas',
   montar(el) {
     el.classList.add('inicio-compacto');
@@ -62,6 +64,9 @@ export const inicio: Randomizer = {
 
     function pintar(): void {
       const e = almacen.leer();
+      // El icono de la pestaña refleja la opción seleccionada.
+      const icoPestana = document.querySelector('#pestana-inicio .pestana-icono');
+      if (icoPestana) icoPestana.textContent = ICONO_MODO[modo];
       for (const [m, b] of botonesChip) b.setAttribute('aria-pressed', String(m === modo));
       const libre = desbloqueada(e.progreso, FUNCION_DADO);
       pieza.disabled = ocupado || (modo === 'dado' && !libre);
