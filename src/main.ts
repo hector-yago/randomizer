@@ -5,15 +5,16 @@ import { historico, historicoResto } from './pantallas/historico';
 import { ajustes, pantallasAjustes } from './pantallas/ajustes';
 import { simulador } from './pantallas/simulador';
 import { logros } from './pantallas/logros';
+import { tienda } from './pantallas/tienda';
 import { decisiones } from './randomizers/decisiones';
 
-import { tienda } from './core/tienda';
+import { almacen } from './core/almacen';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
 
 const randomizers: Randomizer[] = [inicio, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
-const anexas: Array<[Randomizer, string]> = [...pantallasAjustes.map((p): [Randomizer, string] => [p, 'ajustes']), [simulador, 'ajustes'], [logros, 'inicio'], [decisiones, 'inicio'], [historicoResto, 'historico']];
+const anexas: Array<[Randomizer, string]> = [...pantallasAjustes.map((p): [Randomizer, string] => [p, 'ajustes']), [simulador, 'ajustes'], [logros, 'ajustes'], [tienda, 'ajustes'], [decisiones, 'inicio'], [historicoResto, 'historico']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
@@ -113,11 +114,11 @@ seleccionar();
 
 let temaAplicado = '';
 const aplicar = (): void => {
-  const t = tienda.leer().ajustes.tema;
+  const t = almacen.leer().ajustes.tema;
   if (t !== temaAplicado) aplicarTema(t);
   temaAplicado = t;
 };
-tienda.suscribir(aplicar);
+almacen.suscribir(aplicar);
 aplicar();
 
 void iniciarPersistencia();

@@ -1,0 +1,50 @@
+import type { Estado, Progreso } from '../core/estado';
+import { LOGROS, type DefLogro } from './catalogo-logros';
+import { ganar, type Motivo } from './economia';
+
+export interface Evaluacion {
+  estado: Estado;
+  /** Logros concedidos ahora, en orden de catálogo. */
+  nuevos: DefLogro[];
+  motivos: Motivo[];
+}
+
+/** Valor actual y objetivo de un logro, con el valor recortado al objetivo. */
+export function avance(p: Progreso, l: DefLogro): { actual: number; objetivo: number } {
+  return { actual: Math.min(p[l.condicion.contador], l.condicion.objetivo), objetivo: l.condicion.objetivo };
+}
+
+export const cumple = (p: Progreso, l: DefLogro): boolean => p[l.condicion.contador] >= l.condicion.objetivo;
+
+/** Concede los logros cumplidos que aún no se tienen (con su bonus o desbloqueo). Idempotente. */
+export function evaluar(e: Estado, catalogo: readonly DefLogro[] = LOGROS): Evaluacion {
+  let estado: Estado = { ...e, progreso: { ...e.progreso, logros: [...e.progreso.logros], compras: [...e.progreso.compras] } };
+  const nuevos: DefLogro[] = [];
+  const motivos: Motivo[] = [];
+  for (const l of catalogo) {
+    if (estado.progreso.logros.includes(l.id) || !cumple(estado.progreso, l)) continue;
+    estado.progreso.logros.push(l.id);
+    const d = l.recompensa?.desbloquea;
+    if (d?.tipo === 'articulo' && !estado.progreso.compras.includes(d.id)) estado.progreso.compras.push(d.id);
+    if (l.recompensa?.puntos) {
+      const c = ganar(estado, { tipo: 'logro', id: l.id, puntos: l.recompensa.puntos });
+      estado = c.estado;
+      motivos.push(c.motivo);
+    }
+    nuevos.push(l);
+  }
+  return { estado, nuevos, motivos };
+}
+
+/** Una función está desbloqueada si algún logro conseguido la concede. */
+export function desbloqueada(p: Progreso, funcion: string, catalogo: readonly DefLogro[] = LOGROS): boolean {
+  return catalogo.some((l) => p.logros.includes(l.id) && l.recompensa?.desbloquea?.tipo === 'funcion' && l.recompensa.desbloquea.id === funcion);
+}
+
+/** Texto de la recompensa de un logro, para avisos y pantallas. */
+export function textoRecompensa(l: DefLogro): string {
+  const partes: string[] = [];
+  if (l.recompensa?.desbloquea) partes.push(`desbloquea ${l.recompensa.desbloquea.nombre}`);
+  if (l.recompensa?.puntos) partes.push(`+${l.recompensa.puntos} puntos`);
+  return partes.join(' · ');
+}

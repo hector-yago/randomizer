@@ -1,5 +1,5 @@
 import { vaciarHistorial, type Registro } from '../core/estado';
-import { tienda } from '../core/tienda';
+import { almacen } from '../core/almacen';
 import type { Randomizer } from '../core/tipos';
 
 const VISIBLES = 6;
@@ -12,7 +12,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString('es-ES', { d
 let filtro: Filtro = 'todo';
 const oyentesFiltro: Array<() => void> = [];
 
-const filtrados = (): Registro[] => tienda.leer().historial.filter((r) => filtro === 'todo' || r.metodo === filtro);
+const filtrados = (): Registro[] => almacen.leer().historial.filter((r) => filtro === 'todo' || r.metodo === filtro);
 
 function fila(r: Registro): HTMLLIElement {
   const li = document.createElement('li');
@@ -80,7 +80,7 @@ export const historico: Randomizer = {
     vaciar.textContent = 'Vaciar histórico';
     vaciar.addEventListener('click', () => {
       if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
-      tienda.cambiar(vaciarHistorial);
+      almacen.cambiar(vaciarHistorial);
     });
     opciones.append(etiqueta, vaciar);
     mas.addEventListener('click', () => {
@@ -93,7 +93,7 @@ export const historico: Randomizer = {
     barra.append(verMas, mas);
 
     const pintar = (): void => {
-      const todos = tienda.leer().historial;
+      const todos = almacen.leer().historial;
       const f = filtrados();
       selector.value = filtro;
       vaciar.hidden = !todos.length;
@@ -101,7 +101,7 @@ export const historico: Randomizer = {
       verMas.hidden = f.length <= VISIBLES;
       verMas.textContent = `Ver más (${f.length - VISIBLES})`;
     };
-    tienda.suscribir(pintar);
+    almacen.suscribir(pintar);
     oyentesFiltro.push(pintar);
     pintar();
     el.append(ul, barra, opciones);
@@ -117,7 +117,7 @@ export const historicoResto: Randomizer = {
       const resto = filtrados().slice(VISIBLES);
       ul.replaceChildren(...(resto.length ? resto.map(fila) : [vacio('No hay más tiradas.')]));
     };
-    tienda.suscribir(pintar);
+    almacen.suscribir(pintar);
     oyentesFiltro.push(pintar);
     pintar();
     el.append(ul);

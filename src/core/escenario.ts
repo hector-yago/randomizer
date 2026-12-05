@@ -1,9 +1,9 @@
 import type { Suspense } from './estado';
 import { fases } from './suspense';
 import { reducirMovimiento } from './efectos';
-import { diseno } from './disenos';
+import { articulo } from '../juego/catalogo-tienda';
 import { alvo } from './giro';
-import { tienda } from './tienda';
+import { almacen } from './almacen';
 import type { Resultado } from '../randomizers/moneda/logica';
 
 /** Vueltas completas según el nivel de suspense. */
@@ -37,13 +37,13 @@ export function crearEscenario(): Escenario {
   pieza.innerHTML = '<div class="cara-moneda">●</div><div class="cara-moneda cruz">✚</div>';
   escenaMoneda.append(pieza);
   const aplicarDiseno = (): void => {
-    const d = diseno(tienda.leer().progreso.disenoActivo);
+    const d = articulo(almacen.leer().progreso.disenoActivo);
     escenaMoneda.dataset.diseno = d.id;
     const [a, b] = pieza.children;
     a.textContent = d.cara;
     b.textContent = d.cruz;
   };
-  tienda.suscribir(aplicarDiseno);
+  almacen.suscribir(aplicarDiseno);
   aplicarDiseno();
 
   const escenaDado = document.createElement('div');
@@ -71,7 +71,7 @@ export function crearEscenario(): Escenario {
     cerca: string,
     destino: string,
   ): Promise<void> {
-    const f = fases(tienda.leer().ajustes.suspense, reducirMovimiento());
+    const f = fases(almacen.leer().ajustes.suspense, reducirMovimiento());
     if (!f.giro && !f.pausa && !f.revelado) {
       pieza.style.transform = destino;
       return;
@@ -93,7 +93,7 @@ export function crearEscenario(): Escenario {
       escenaDado.hidden = true;
       const base = lado === 'cruz' ? 180 : lado === 'canto' ? 90 : 0;
       const antes = gMoneda;
-      gMoneda = alvo(antes, base, VUELTAS[tienda.leer().ajustes.suspense]);
+      gMoneda = alvo(antes, base, VUELTAS[almacen.leer().ajustes.suspense]);
       await animar(pieza, `rotateY(${antes}deg)`, `rotateY(${gMoneda - TENSION}deg)`, `rotateY(${gMoneda}deg)`);
     },
     async dado(valor) {
@@ -102,7 +102,7 @@ export function crearEscenario(): Escenario {
       const cara = valor >= 1 && valor <= 6 ? valor : 1;
       caras[0].textContent = valor > 6 ? String(valor) : '1';
       const [bx, by] = ORIENTACION[cara];
-      const v = VUELTAS[tienda.leer().ajustes.suspense];
+      const v = VUELTAS[almacen.leer().ajustes.suspense];
       const [ax, ay] = [rx, ry];
       rx = alvo(ax, bx, v);
       ry = alvo(ay, by, v);

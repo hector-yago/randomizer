@@ -1,8 +1,9 @@
 import type { Randomizer } from '../../core/tipos';
 import { pitar } from '../../core/efectos';
 import { escenario } from '../../core/escenario';
-import { tienda } from '../../core/tienda';
-import { desbloqueada, FUNCION_DADO } from '../../core/progreso';
+import { almacen } from '../../core/almacen';
+import { FUNCION_DADO } from '../../juego/catalogo-logros';
+import { desbloqueada } from '../../juego/logros';
 import { registrarTirada } from '../../core/tirada';
 import {
   borrar, crear, editar, jugar, limpiarOpciones, LIMITES, registrar, validar,
@@ -33,7 +34,7 @@ export const decisiones: Randomizer = {
   icono: '🎯',
   descripcion: 'Decide al azar entre tus opciones',
   montar(el) {
-    let lista: Decision[] = tienda.leer().decisiones;
+    let lista: Decision[] = almacen.leer().decisiones;
     let editando: string | null = null;
     el.classList.add('dado');
 
@@ -48,11 +49,11 @@ export const decisiones: Randomizer = {
     for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
     const opcionDado = metodo.options[1];
     const bloquearDado = (): void => {
-      const libre = desbloqueada(tienda.leer().progreso, FUNCION_DADO);
+      const libre = desbloqueada(almacen.leer().progreso, FUNCION_DADO);
       opcionDado.disabled = !libre;
       opcionDado.textContent = libre ? ETIQUETA.dado : `${ETIQUETA.dado} (bloqueado)`;
     };
-    tienda.suscribir(bloquearDado);
+    almacen.suscribir(bloquearDado);
     bloquearDado();
 
     const error = document.createElement('p');
@@ -75,7 +76,7 @@ export const decisiones: Randomizer = {
       error.textContent = m;
     };
     const persistir = () => {
-      if (!tienda.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+      if (!almacen.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
     };
 
     function limpiar(): void {
@@ -137,7 +138,7 @@ export const decisiones: Randomizer = {
             pintar();
             ultimo.textContent = `${d.titulo}: ${r}`;
             navigator.vibrate?.(40);
-            const aj = tienda.leer().ajustes;
+            const aj = almacen.leer().ajustes;
             if (d.metodo === 'moneda' ? aj.sonidoMoneda : aj.sonidoDado) pitar();
           }),
           boton('Editar', 'secundario', () => {
@@ -163,7 +164,7 @@ export const decisiones: Randomizer = {
       }
     }
 
-    tienda.suscribir((e) => {
+    almacen.suscribir((e) => {
       if (e.decisiones === lista) return;
       lista = e.decisiones;
       pintar();

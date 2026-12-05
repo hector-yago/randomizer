@@ -4,16 +4,17 @@ Origen: tarea 349 del hub (plantilla `templates/datos-y-migraciones.md`; regla `
 
 Los datos no se pierden al actualizar la app. Mecanismo:
 
-1. **Documento versionado**: `version` (actual: `VERSION_ESTADO = 1` en `src/core/estado.ts`). Un único documento JSON en `localStorage`, clave `randomizer.estado`, escrito entero en cada cambio.
-2. **Lectura**: `cargarEstado` parsea y `sanear` completa y corrige cada campo; si el JSON está dañado se parte del estado inicial. Hoy **no hay migraciones por pasos**: solo existe la versión 1. Tampoco hay copia previa ni rechazo de versión más nueva al arrancar (pendiente de decidir cuando aparezca la versión 2).
+1. **Documento versionado**: `version` (actual: `VERSION_ESTADO = 2` en `src/core/estado.ts`). Un único documento JSON en `localStorage`, clave `randomizer.estado`, escrito entero en cada cambio.
+2. **Lectura**: `cargarEstado` parsea y `sanear` completa y corrige cada campo; si el JSON está dañado se parte del estado inicial. `migrar` aplica los pasos de versión en versión (hoy v1→v2). No hay copia previa ni rechazo de versión más nueva al arrancar (pendiente de decidir).
 3. **Copias manuales**: Ajustes → Datos → Exportar / Importar (JSON con `app`, `version`, `exportado` y `datos`). Importar valida y **reemplaza** (no fusiona), tras confirmación; si falla no cambia nada. No hay aviso por tiempo sin exportar.
 4. **Almacenamiento**: Safari en pestaña puede purgar los datos; la PWA instalada no. Al arrancar se pide `navigator.storage.persist()` y Ajustes → Datos muestra el resultado.
 
 ## Cómo cambiar el esquema
-1. Subir `VERSION_ESTADO` y añadir el paso de migración en `src/core/estado.ts` (hoy `sanear`).
-2. Guardar el fixture de la versión anterior en `src/core/fixtures/v<N>.json` (la carpeta no existe aún).
+1. Subir `VERSION_ESTADO` y añadir el paso en `migrar` (`src/core/estado.ts`).
+2. Guardar el fixture de la versión anterior en `src/juego/fixtures/` (o junto al test que lo use).
 3. Añadir un test que lo migre a la actual comprobando que no se pierde nada.
 4. Anotarlo aquí y subir la versión de la app.
 
 ## Historial de esquema
-- **v1**: versión inicial (app 0.4.0): `ajustes`, `decisiones`, `historial` y `progreso` (puntos, contadores, logros, funciones, diseños).
+- **v1**: versión inicial (app 0.4.0): `ajustes`, `decisiones`, `historial` y `progreso` (puntos, contadores, logros, `funciones`, `disenos`, `disenoActivo`).
+- **v2** (tarea 351, estándar de gamificación): `progreso.disenos` pasa a `progreso.compras` (ids en propiedad) y desaparece `funciones` (se deriva de los logros). `migrar` en `src/core/estado.ts` lo aplica al leer y al importar; los ids que ya no existen en el catálogo se ignoran. Fixture: `src/juego/fixtures/estado-v1.json`; test: `src/juego/contrato.test.ts`.

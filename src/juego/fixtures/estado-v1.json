@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "ajustes": { "tema": "oscuro", "suspense": "epico", "monedas": 2, "sonidoMoneda": true, "dados": 3, "caras": 20, "sonidoDado": false },
+  "decisiones": [],
+  "historial": [{ "fecha": "2026-01-01T00:00:00.000Z", "origen": null, "metodo": "moneda", "resultado": "Cara" }],
+  "progreso": {
+    "puntos": 230, "tiradas": 12, "caras": 5, "seises": 1, "cantos": 0,
+    "logros": ["tres-tiradas", "tres-caras", "diez-tiradas", "id-retirado"],
+    "funciones": ["dado"],
+    "disenos": ["clasico", "diseno-2", "cobre", "articulo-retirado"],
+    "disenoActivo": "cobre"
+  }
+}

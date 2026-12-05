@@ -1,9 +1,10 @@
-import { desbloqueada, FUNCION_DADO, LOGROS } from '../core/progreso';
+import { FUNCION_DADO, LOGROS } from '../juego/catalogo-logros';
+import { desbloqueada } from '../juego/logros';
 import { registrarTirada } from '../core/tirada';
 import { pitar } from '../core/efectos';
 import { escenario } from '../core/escenario';
 import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido } from '../core/rapida';
-import { tienda } from '../core/tienda';
+import { almacen } from '../core/almacen';
 import type { Randomizer } from '../core/tipos';
 import { jugar, registrar } from '../randomizers/decisiones/logica';
 
@@ -66,7 +67,7 @@ export const inicio: Randomizer = {
     puntos.className = 'linea-puntos';
 
     function pintar(): void {
-      const e = tienda.leer();
+      const e = almacen.leer();
       for (const [m, b] of botonesChip) b.setAttribute('aria-pressed', String(m === modo));
       bloque.hidden = modo !== 'decisiones';
       const ds = e.decisiones;
@@ -86,9 +87,9 @@ export const inicio: Randomizer = {
       ocupado = true;
       resultado.textContent = '…';
       pintar();
-      const aj = tienda.leer().ajustes;
+      const aj = almacen.leer().ajustes;
       if (modo === 'decisiones') {
-        const d = tienda.leer().decisiones.find((x) => x.id === selector.value);
+        const d = almacen.leer().decisiones.find((x) => x.id === selector.value);
         if (d) {
           const r = jugar(d);
           const lado = r === d.opciones[0] ? 'cara' : 'cruz';
@@ -113,7 +114,7 @@ export const inicio: Randomizer = {
     }
     principal.addEventListener('click', () => void tirar());
 
-    tienda.suscribir(() => {
+    almacen.suscribir(() => {
       if (!ocupado) pintar();
     });
     el.append(chips, bloque, escenario.el, resultado, puntos, principal);

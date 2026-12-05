@@ -1,7 +1,9 @@
 import { cargar as cargarDecisiones, type Decision } from '../randomizers/decisiones/logica';
+import { ARTICULO_DE_SERIE, ARTICULOS } from '../juego/catalogo-tienda';
+import { LOGROS } from '../juego/catalogo-logros';
 
 export const CLAVE_ESTADO = 'randomizer.estado';
-export const VERSION_ESTADO = 1;
+export const VERSION_ESTADO = 2;
 export const MAX_REGISTROS = 500;
 
 export type Tema = 'sistema' | 'claro' | 'oscuro';
@@ -34,10 +36,11 @@ export interface Progreso {
   caras: number;
   seises: number;
   cantos: number;
+  /** Ids de logros conseguidos. */
   logros: string[];
-  /** Funciones desbloqueadas (p. ej. «dado»). */
-  funciones: string[];
-  disenos: string[];
+  /** Ids de artículos en propiedad (comprados, de serie o desbloqueados por un logro). */
+  compras: string[];
+  /** Id del diseño de moneda equipado. */
   disenoActivo: string;
 }
 
@@ -57,7 +60,7 @@ export function estadoInicial(): Estado {
     ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
     decisiones: [],
     historial: [],
-    progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], funciones: [], disenos: ['clasico'], disenoActivo: 'clasico' },
+    progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], compras: [ARTICULO_DE_SERIE], disenoActivo: ARTICULO_DE_SERIE },
   };
 }
 
@@ -80,15 +83,39 @@ function esDecision(x: unknown): x is Decision {
   );
 }
 
-/** Completa y sanea un objeto guardado: lo inválido vuelve a su valor por defecto. */
-export function sanear(bruto: unknown): Estado {
+/**
+ * Lleva un estado guardado de cualquier versión anterior a la actual, paso a paso.
+ * v1 → v2: las compras pasan de `disenos` a `compras`; `funciones` desaparece (se deriva de los logros).
+ */
+export function migrar(bruto: unknown): unknown {
+  if (!esObj(bruto)) return bruto;
+  const e: Record<string, unknown> = { ...bruto };
+  const version = typeof e.version === 'number' ? e.version : 1;
+  if (version < 2) {
+    const p: Record<string, unknown> = esObj(e.progreso) ? { ...e.progreso } : {};
+    const logros = texto(p.logros);
+    // En v1 el dado se guardaba como función; ahora lo concede el logro «tres-tiradas».
+    if (texto(p.funciones).includes('dado') && !logros.includes('tres-tiradas')) logros.push('tres-tiradas');
+    p.logros = logros;
+    p.compras = texto(p.compras).length ? p.compras : texto(p.disenos);
+    delete p.disenos;
+    delete p.funciones;
+    e.progreso = p;
+    e.version = 2;
+  }
+  return e;
+}
+
+/** Completa y sanea un objeto guardado: lo inválido vuelve a su valor por defecto y los ids desconocidos se ignoran. */
+export function sanear(guardado: unknown): Estado {
   const base = estadoInicial();
+  const bruto = migrar(guardado);
   if (!esObj(bruto)) return base;
   const a = esObj(bruto.ajustes) ? bruto.ajustes : {};
   const p = esObj(bruto.progreso) ? bruto.progreso : {};
-  const disenos = texto(p.disenos);
-  if (!disenos.includes('clasico')) disenos.unshift('clasico');
-  const activo = typeof p.disenoActivo === 'string' && disenos.includes(p.disenoActivo) ? p.disenoActivo : 'clasico';
+  const compras = texto(p.compras).filter((id) => ARTICULOS.some((a) => a.id === id));
+  if (!compras.includes(ARTICULO_DE_SERIE)) compras.unshift(ARTICULO_DE_SERIE);
+  const activo = typeof p.disenoActivo === 'string' && compras.includes(p.disenoActivo) ? p.disenoActivo : ARTICULO_DE_SERIE;
   return {
     version: VERSION_ESTADO,
     ajustes: {
@@ -108,9 +135,8 @@ export function sanear(bruto: unknown): Estado {
       caras: entero(p.caras, 0, Number.MAX_SAFE_INTEGER, 0),
       seises: entero(p.seises, 0, Number.MAX_SAFE_INTEGER, 0),
       cantos: entero(p.cantos, 0, Number.MAX_SAFE_INTEGER, 0),
-      logros: texto(p.logros),
-      funciones: texto(p.funciones),
-      disenos,
+      logros: texto(p.logros).filter((id) => LOGROS.some((l) => l.id === id)),
+      compras,
       disenoActivo: activo,
     },
   };

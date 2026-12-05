@@ -8,12 +8,12 @@ import { servirDist } from './servidor.mjs';
 
 const { base, cerrar } = await servirDist();
 
-const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'ajustes-apariencia', 'ajustes-tiradas', 'ajustes-tienda', 'ajustes-datos', 'simulador'];
+const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inicio', 'historico', 'ajustes', 'ajustes-apariencia', 'ajustes-tiradas', 'logros', 'tienda', 'ajustes-datos', 'simulador'];
 
 // Datos típicos: decisiones, 14 tiradas e historial de progreso.
 const ahora = Date.now();
 const estado = {
-  version: 1,
+  version: 2,
   ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
   decisiones: [
     { id: 'd1', titulo: '¿Dónde cenamos?', opciones: ['Pizza', 'Sushi', 'Tacos'], metodo: 'dado', historial: [] },
@@ -25,7 +25,7 @@ const estado = {
     metodo: i % 2 ? 'moneda' : 'dado',
     resultado: i % 2 ? 'Cara' : String((i % 6) + 1),
   })),
-  progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], funciones: ['dado'], disenos: ['clasico', 'diseno-2'], disenoActivo: 'clasico' },
+  progreso: { puntos: 140, tiradas: 14, caras: 4, seises: 1, cantos: 0, logros: ['tres-tiradas', 'tres-caras', 'diez-tiradas'], compras: ['clasico', 'diseno-2'], disenoActivo: 'clasico' },
 };
 const tamanos = [[320, 568], [375, 667], [430, 932]];
 const salida = join(process.cwd(), 'capturas');

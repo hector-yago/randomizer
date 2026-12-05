@@ -1,6 +1,6 @@
 import type { Randomizer } from '../core/tipos';
 import { media } from '../core/estadistica';
-import { tienda } from '../core/tienda';
+import { almacen } from '../core/almacen';
 import { avanzar, crearSimulacion, LIMITES, TIRADAS_POR_BLOQUE, validar, type Simulacion } from '../randomizers/dado/logica';
 
 const MAX_BARRAS = 100;
@@ -69,10 +69,10 @@ export const simulador: Randomizer = {
     const config = document.createElement('p');
     config.className = 'contador';
     const pintarConfig = (): void => {
-      const { dados, caras } = tienda.leer().ajustes;
+      const { dados, caras } = almacen.leer().ajustes;
       config.textContent = `${dados} ${dados === 1 ? 'dado' : 'dados'} de ${caras} caras (se cambia en Ajustes)`;
     };
-    tienda.suscribir(pintarConfig);
+    almacen.suscribir(pintarConfig);
     pintarConfig();
     nTiradas.input.className = 'ancho';
     form.append(nTiradas.fila);
@@ -87,7 +87,7 @@ export const simulador: Randomizer = {
       b.className = 'atajo';
       b.textContent = `d${c}`;
       b.addEventListener('click', () => {
-        void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, caras: c } }));
+        void almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, caras: c } }));
       });
       atajos.append(b);
     }
@@ -167,7 +167,7 @@ export const simulador: Randomizer = {
     }
 
     boton.addEventListener('click', () => {
-      const { dados, caras } = tienda.leer().ajustes;
+      const { dados, caras } = almacen.leer().ajustes;
       const tiradas = nTiradas.input.valueAsNumber;
       const msg = validar({ dados, caras, tiradas });
       error.textContent = msg ?? '';

@@ -1,7 +1,6 @@
-import { tienda } from '../core/tienda';
+import { almacen } from '../core/almacen';
 import { MAX_MONEDAS } from '../randomizers/moneda/logica';
 import { LIMITES as LIM_DADO } from '../randomizers/dado/logica';
-import { comprar, DISENOS, elegir, type ErrorTienda } from '../core/disenos';
 import { vaciarHistorial, type Ajustes } from '../core/estado';
 import type { Suspense, Tema } from '../core/estado';
 import { NOMBRE_SUSPENSE } from '../core/suspense';
@@ -77,68 +76,7 @@ function seccion(titulo: string, ...hijos: HTMLElement[]): HTMLFieldSetElement {
   return f;
 }
 
-const MENSAJE: Record<ErrorTienda, string> = {
-  desconocido: 'Ese diseño no existe',
-  'ya-comprado': 'Ya tienes ese diseño',
-  'sin-puntos': 'No tienes puntos suficientes',
-  'no-comprado': 'Aún no tienes ese diseño',
-};
-
-function tiendaDisenos(): HTMLElement {
-  const f = seccion('Diseño de la moneda y tienda');
-  const aviso = document.createElement('p');
-  aviso.className = 'error';
-  aviso.setAttribute('role', 'alert');
-  const puntos = document.createElement('p');
-  puntos.className = 'contador';
-  const ul = document.createElement('ul');
-  ul.className = 'logros rejilla';
-  const aplicar = (r: { error?: ErrorTienda }): void => {
-    aviso.textContent = r.error ? MENSAJE[r.error] : '';
-  };
-  const pintar = (): void => {
-    const p = tienda.leer().progreso;
-    puntos.textContent = `Puntos disponibles: ${p.puntos}`;
-    ul.replaceChildren(
-      ...DISENOS.map((d) => {
-        const li = document.createElement('li');
-        const tengo = p.disenos.includes(d.id);
-        const activo = p.disenoActivo === d.id;
-        if (activo) li.className = 'hecho';
-        const t = document.createElement('strong');
-        t.textContent = `${d.cara} ${d.cruz}  ${d.nombre}`;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'boton secundario';
-        if (tengo) {
-          b.textContent = activo ? 'En uso' : 'Usar';
-          b.disabled = activo;
-          b.addEventListener('click', () => {
-            let err: ErrorTienda | undefined;
-            tienda.cambiar((e) => { const r = elegir(e, d.id); err = r.error; return r.estado; });
-            aplicar({ error: err });
-          });
-        } else {
-          b.textContent = `Comprar (${d.precio} puntos)`;
-          b.disabled = p.puntos < d.precio;
-          b.addEventListener('click', () => {
-            let err: ErrorTienda | undefined;
-            tienda.cambiar((e) => { const r = comprar(e, d.id); err = r.error; return r.estado; });
-            aplicar({ error: err });
-          });
-        }
-        li.append(t, b);
-        return li;
-      }),
-    );
-  };
-  tienda.suscribir(pintar);
-  pintar();
-  f.append(puntos, ul, aviso);
-  return f;
-}
-
-const cambiar = (parcial: Partial<Ajustes>): void => void tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
+const cambiar = (parcial: Partial<Ajustes>): void => void almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, ...parcial } }));
 
 function enlace(href: string, texto: string, clase = 'boton secundario'): HTMLAnchorElement {
   const a = document.createElement('a');
@@ -161,7 +99,8 @@ export const ajustes: Randomizer = {
     for (const [id, texto] of [
       ['ajustes-apariencia', 'Apariencia'],
       ['ajustes-tiradas', 'Moneda y dado'],
-      ['ajustes-tienda', 'Tienda y logros'],
+      ['logros', 'Logros'],
+      ['tienda', 'Tienda'],
       ['ajustes-datos', 'Datos'],
       ['simulador', 'Simulador'],
     ]) {
@@ -178,11 +117,11 @@ export const ajustesApariencia: Randomizer = {
   nombre: 'Apariencia',
   montar(el) {
     el.classList.add('ajustes');
-    const a = tienda.leer().ajustes;
+    const a = almacen.leer().ajustes;
     el.append(
-      grupo<Tema>('Tema', 'tema', NOMBRE_TEMA, a.tema, (tema) => tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
+      grupo<Tema>('Tema', 'tema', NOMBRE_TEMA, a.tema, (tema) => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, tema } }))),
       grupo<Suspense>('Suspense de las tiradas', 'suspense', NOMBRE_SUSPENSE, a.suspense, (suspense) =>
-        tienda.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, suspense } })),
+        almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, suspense } })),
       ),
     );
   },
@@ -193,7 +132,7 @@ export const ajustesTiradas: Randomizer = {
   nombre: 'Moneda y dado',
   montar(el) {
     el.classList.add('ajustes');
-    const a = tienda.leer().ajustes;
+    const a = almacen.leer().ajustes;
     el.append(
       seccion(
         'Moneda',
@@ -210,15 +149,6 @@ export const ajustesTiradas: Randomizer = {
   },
 };
 
-export const ajustesTienda: Randomizer = {
-  id: 'ajustes-tienda',
-  nombre: 'Tienda y logros',
-  montar(el) {
-    el.classList.add('ajustes');
-    el.append(tiendaDisenos(), enlace('#logros', 'Ver puntos y logros'));
-  },
-};
-
 export const ajustesDatos: Randomizer = {
   id: 'ajustes-datos',
   nombre: 'Datos',
@@ -230,7 +160,7 @@ export const ajustesDatos: Randomizer = {
     vaciar.textContent = 'Vaciar histórico';
     vaciar.addEventListener('click', () => {
       if (!confirm('¿Vaciar todo el histórico? Esta acción no se puede deshacer.')) return;
-      tienda.cambiar(vaciarHistorial);
+      almacen.cambiar(vaciarHistorial);
     });
     const persistencia = document.createElement('p');
     persistencia.className = 'contador';
@@ -245,7 +175,7 @@ export const ajustesDatos: Randomizer = {
     exportarBtn.className = 'boton secundario';
     exportarBtn.textContent = 'Exportar datos (JSON)';
     exportarBtn.addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([exportar(tienda.leer())], { type: 'application/json' }));
+      const url = URL.createObjectURL(new Blob([exportar(almacen.leer())], { type: 'application/json' }));
       const enlace = document.createElement('a');
       enlace.href = url;
       enlace.download = `a-suertes-${new Date().toISOString().slice(0, 10)}.json`;
@@ -275,11 +205,11 @@ export const ajustesDatos: Randomizer = {
         return;
       }
       if (!confirm('Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). ¿Continuar?')) return;
-      mensaje.textContent = tienda.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
+      mensaje.textContent = almacen.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
     });
     el.append(exportarBtn, importarBtn, fichero, mensaje, persistencia, vaciar);
   },
 };
 
 /** Subpantallas de Ajustes. */
-export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesTiradas, ajustesTienda, ajustesDatos];
+export const pantallasAjustes: Randomizer[] = [ajustesApariencia, ajustesTiradas, ajustesDatos];

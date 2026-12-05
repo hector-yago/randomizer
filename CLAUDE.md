@@ -6,6 +6,7 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 
 ## Estructura
 - `src/core/`: tipos y utilidades comunes.
+- `src/juego/`: logros y tienda (contrato `standards/producto/gamificacion`): `catalogo-*` (datos), `economia`, `logros`, `tienda`; tests de contrato en `contrato.test.ts`.
 - `src/randomizers/<id>/index.ts`: un módulo por aleatorizador (exporta un `Randomizer`); se registra en `src/main.ts`.
 - `public/`: manifest e iconos (`npm run icons` los regenera).
 - `vite.config.ts`: plugin que emite `sw.js` con precache de todo el build.
