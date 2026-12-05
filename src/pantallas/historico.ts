@@ -6,8 +6,6 @@ import type { Randomizer } from '../core/tipos';
 
 const VISIBLES = 6;
 
-const fecha = (iso: string): string => new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
-
 /** El histórico solo muestra resultados de decisiones (origen no nulo), no las tiradas rápidas. */
 const deDecisiones = (): Grupo[] => agrupar(almacen.leer().historial.filter((r) => r.origen !== null));
 
@@ -22,14 +20,13 @@ function fila(g: Grupo): HTMLLIElement {
   const r = g.registros[0];
   const li = document.createElement('li');
   li.className = 'fila-historico';
-  const res = document.createElement('strong');
+  const titulo = document.createElement('strong');
+  titulo.textContent = r.origen;
+  const res = document.createElement('span');
   res.textContent = resumen(g.registros);
-  const info = document.createElement('span');
-  info.className = 'contador';
-  info.textContent = `${r.origen} · ${r.metodo === 'moneda' ? 'Moneda' : 'Dado'} · ${fecha(r.fecha)}`;
   const texto = document.createElement('div');
   texto.className = 'texto-historico';
-  texto.append(res, info);
+  texto.append(titulo, res);
   const borrar = document.createElement('button');
   borrar.type = 'button';
   borrar.className = 'icono-boton peligro';
