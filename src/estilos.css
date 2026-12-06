@@ -260,7 +260,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .tabla-resultados th:first-child, .tabla-resultados td:first-child { width: 4.5rem; }
 
 /* Hoja inferior (ux/dialogos/movil): 92 % de alto máximo, radio superior 20 px, zona segura; centrada desde 700 px. */
-.dialogo { box-sizing: border-box; width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; overflow-y: auto; padding: 24px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 40px rgb(0 0 0 / .35); }
+.dialogo { box-sizing: border-box; width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: auto 0 0; overflow-y: auto; padding: 24px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: 0 4px 14px rgb(0 0 0 / .06); }
 @media (min-width: 700px) { .dialogo { width: 380px; margin: auto; border-radius: 20px; padding-bottom: 20px; } }
 .dialogo::backdrop { background: rgb(0 0 0 / .55); }
 .dialogo h2 { margin: 0 0 8px; font-size: 1.15rem; }
