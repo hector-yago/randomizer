@@ -33,6 +33,7 @@ npm run dev        # servidor local (npm start es equivalente)
 ## Estructura
 ```
 src/core/         tipos y utilidades comunes
+src/i18n/         textos de la interfaz (`es.json`) y `t()`
 src/juego/        logros y tienda por niveles
 src/pantallas/    inicio, histórico, logros, tienda y ajustes
 src/randomizers/  un módulo por aleatorizador (moneda, dado, decisiones)

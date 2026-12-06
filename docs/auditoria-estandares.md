@@ -214,7 +214,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | UI en es-ES; `lang="es"` | Cumple | `index.html`; todos los textos en castellano. |
-| Ningún texto visible en el código; claves en `src/i18n/<idioma>.json` | No cumple | Textos en los `.ts`; no existe `src/i18n`. #458 |
+| Ningún texto visible en el código; claves en `src/i18n/<idioma>.json` | Cumple | Textos en `src/i18n/es.json`, leídos con `t(clave, params)` (`src/i18n/t.ts`); `src/i18n/sin-literales.test.ts` falla si aparece un texto visible literal o una clave sin uso. Quedan fuera el `<title>` estático de `index.html` y glifos sin letras. Antes: #458 |
 | Código (identificadores, rutas, logs) en inglés | Cumple | Excepción EX-7: carpetas, ficheros y funciones en castellano porque el dominio y la especificación están en castellano. #459, #539 |
 | Errores de datos ya en castellano | Cumple | Mensajes de `intercambio.ts` y `logica.ts` salen en castellano. |
 | Fecha `dd/MM/yyyy`, hora 24 h, `Europe/Madrid` al mostrar | No aplica | La app no muestra fechas ni horas. |
