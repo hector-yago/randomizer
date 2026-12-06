@@ -241,7 +241,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 405 del hub). La app usa ni
 | Ganar y gastar puras, con motivo | Cumple | `ganar`, `contarTirada`, `subirNivel` devuelven `Cambio` con `Motivo`. |
 | Primer artículo alcanzable en la primera sesión | Cumple | 50 puntos y 10 por tirada. |
 | Módulos `logros`, `tienda`, `economia`, `catalogo-*`; catálogo solo datos; interfaz sin lógica | Cumple | `src/juego/`; los catálogos no importan módulos del juego. |
-| `tienda` único módulo que resta saldo | Parcial | Resta con `economia.ganar` negativo. #469 |
+| `tienda` único módulo que resta saldo | Cumple | `subirNivel` resta el saldo; `economia.ganar` solo suma y rechaza importes negativos. #469, #549 |
 | Catálogo declarativo, ids estables, serie a precio 0 | Cumple | `catalogo.test.ts` (ids únicos, minúsculas y guiones; serie gratuita). |
 | Estado mínimo (ids y contadores), sin derivables | Cumple | `progreso.nivel`, `nivelEquipado`, `logros`, contadores. |
 | Saldo nunca negativo; id desconocido se ignora | Cumple | Tests «sin saldo…» y migración. |
@@ -270,7 +270,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 | datos de usuario sin escapar en HTML | Cumple | `innerHTML` solo con cadenas fijas (`escenario.ts`, `iconos.ts`); el resto con `textContent`. |
 | js-plano: sin bundler ni `dependencies`, estructura `css/ js/ tests/ tools/` | No cumple | Vite, TypeScript y Vitest como `devDependencies`; `src/` y `scripts/`. EX-1 |
 | js-plano: pruebas con `node --test` y e2e por CDP | No cumple | Vitest y Playwright. EX-1 y EX-6 |
-| js-plano: scripts `start`, `test`, `icons`, `version:sync` | Parcial | Faltan `start` y `version:sync`. #474 |
+| js-plano: scripts `start`, `test`, `icons`, `version:sync` | Cumple | `start` (Vite), `test`, `icons` y `version:sync` (`scripts/version-sync.mjs`). #474 |
 | js-plano: Node fijado en `engines` | Cumple | `package.json` fija `engines.node` en `>=22 <23`, igual que el workflow. #555 |
 | js-plano: servidor local con lista blanca, `nosniff`, `no-cache` y solo `127.0.0.1` | No cumple | `scripts/servidor.mjs` en `localhost` sin cabeceras. #476 (conflicto con `web-spa/general.md`) |
 | js-plano: lógica en módulos puros y DOM aparte | Cumple | `src/core`, `src/juego` y `logica.ts` sin DOM; pantallas aparte. |
@@ -323,7 +323,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 | operación: despliegue solo con autorización | Cumple | La publicación en Pages la cubre la regla de release web. |
 | versionado: SemVer 0.x y versión en un solo fichero | Cumple | `package.json` 0.18.1; ningún otro fichero repite el número salvo el historial de esquema. |
 | versionado: `estándares: vX.Y.Z` subido con la app | No cumple | `estándares: v1`. #416 |
-| versionado web: derivados con `npm run version:sync` | No cumple | No existe el script; la versión y la caché del SW se derivan en el build. #474 |
+| versionado web: derivados con `npm run version:sync` | Cumple | `version:sync` sincroniza `package-lock.json`; la versión visible y `VERSION` del SW salen de `package.json` en el build. #474 |
 | versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Plan en `docs/plan-pruebas.md`; registro sin ejecuciones. |
 | docs/adr: ADR por decisión, ruta, secciones, estados y origen | Cumple | 0001-0003 con Estado, Fecha, Origen, Contexto, Opciones, Decisión y Consecuencias. |
 | docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |

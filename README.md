@@ -10,11 +10,12 @@ PWA de aleatorizadores (moneda y dados, con tiradas masivas e histograma). Funci
 ## Desarrollo
 ```
 npm install
-npm run dev        # servidor local
+npm run dev        # servidor local (npm start es equivalente)
 npm test           # Vitest
 npm run build      # typecheck + dist/ (incluye sw.js con precache)
 npm run preview    # sirve dist/
 npm run icons      # regenera los iconos de public/icons
+npm run version:sync  # sincroniza los derivados de la versión con package.json
 ```
 
 ## Publicación
@@ -28,6 +29,7 @@ Crea `src/randomizers/<id>/index.ts` exportando un `Randomizer` (`src/core/tipos
 - [Auditoría de estándares](docs/auditoria-estandares.md)
 - [Datos entre versiones](docs/datos-y-migraciones.md)
 - [Glosario](docs/glosario.md)
+- [Plan de pruebas (manual en iPhone)](docs/plan-pruebas.md)
 - Decisiones (ADR): [0001 stack y publicación](docs/adr/0001-pwa-sin-framework.md), [0002 service worker](docs/adr/0002-politica-del-service-worker.md), [0003 datos y persistencia](docs/adr/0003-datos-locales-y-persistencia.md)
 
 ## Pruebas
