@@ -18,8 +18,9 @@ export interface Cambio {
   motivo: Motivo;
 }
 
-/** Suma (o resta) saldo y devuelve el motivo para comunicarlo. Operación pura. */
+/** Suma saldo (solo importes positivos; restar es cosa de la tienda) y devuelve el motivo para comunicarlo. Operación pura. */
 export function ganar(e: Estado, motivo: Motivo): Cambio {
+  if (motivo.puntos < 0) throw new Error('economia.ganar no resta saldo: lo hace la tienda');
   return { estado: { ...e, progreso: { ...e.progreso, puntos: e.progreso.puntos + motivo.puntos } }, motivo };
 }
 

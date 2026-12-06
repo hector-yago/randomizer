@@ -1,6 +1,6 @@
 import type { Estado } from '../core/estado';
 import { ESCALERAS, nivelMaximo, type Aparato, type Nivel } from './catalogo-tienda';
-import { ganar, type Motivo } from './economia';
+import type { Motivo } from './economia';
 
 type Escaleras = Record<Aparato, readonly Nivel[]>;
 
@@ -26,11 +26,13 @@ export function subirNivel(e: Estado, aparato: Aparato, escaleras: Escaleras = E
   if (actual >= nivelMaximo(aparato, escaleras)) return { estado: e, error: 'nivel-maximo' };
   const siguiente = escaleras[aparato][actual + 1];
   if (e.progreso.puntos < siguiente.precio) return { estado: e, error: 'sin-puntos' };
-  const c = ganar(
-    { ...e, progreso: { ...e.progreso, nivel: { ...e.progreso.nivel, [aparato]: actual + 1 }, nivelEquipado: { ...e.progreso.nivelEquipado, [aparato]: actual + 1 } } },
-    { tipo: 'compra', id: siguiente.id, puntos: -siguiente.precio },
-  );
-  return { estado: c.estado, motivo: c.motivo };
+  const nivel = { ...e.progreso.nivel, [aparato]: actual + 1 };
+  const nivelEquipado = { ...e.progreso.nivelEquipado, [aparato]: actual + 1 };
+  const puntos = e.progreso.puntos - siguiente.precio;
+  return {
+    estado: { ...e, progreso: { ...e.progreso, puntos, nivel, nivelEquipado } },
+    motivo: { tipo: 'compra', id: siguiente.id, puntos: -siguiente.precio },
+  };
 }
 
 /** Equipa cualquier nivel ya alcanzado de un aparato (también uno inferior al actual). */
