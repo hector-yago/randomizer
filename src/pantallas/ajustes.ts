@@ -9,7 +9,7 @@ import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
-const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
+const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Auto', claro: 'Claro', oscuro: 'Oscuro' };
 const ICONO_TEMA: Record<Tema, NombreIcono> = { sistema: 'monitor', claro: 'sun', oscuro: 'moon' };
 
 function grupo<T extends string>(

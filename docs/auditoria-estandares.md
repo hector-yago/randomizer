@@ -174,7 +174,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | Filas de lista en contenedor; título en 600 y dato debajo; acción a la derecha; `overflow-wrap: anywhere` | Cumple | `.fila-historico`, `.texto-historico`. |
-| Fila de 60 px mínimo | No cumple | ≈ 48 px. #445 (EX-4 revisada) |
+| Fila de 60 px mínimo | Cumple | `.fila-historico` `min-height: 60px`. #525 |
 | Paginación solo con más de 10 filas, página de 10 y selector | No cumple | «Ver más» tras 6 filas. #446 |
 | Ordenación, cebra, cabecera y relleno de `tablas/web.md` | No cumple | `.tabla-resultados`. #447 |
 | Acciones por fila con icono, ayuda y confirmación al destruir | Cumple | `borrar` con `aria-label`, `title` y `confirmar`. |
@@ -336,7 +336,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 - **EX-1** Stack: TypeScript + Vite sin framework no coincide con `js-plano` ni `angular-typescript`; decidir si se declara «js-plano con TypeScript» en `CLAUDE.md`.
 - **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
 - **EX-3** (obsoleta en 0.18.1) Inicio ya no tiene barra de 56 px: se tira tocando la pieza. Ver #435.
-- **EX-4** (revisada en 0.18.1) Histórico compacto de ≈ 48 px por fila y sin filtro; ver #445 y #457.
+- **EX-4** (cerrada, #525) Filas del histórico de 60 px mínimo, según la regla; ya no hay excepción.
 - **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`tinypool`/`vite`/`esbuild`; 2 críticas y 1 alta el 2026-12-06); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05. Cuestionada por la regla innegociable: #477.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
 - **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** pasó a #478 y #479.
