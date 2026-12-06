@@ -59,7 +59,7 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Global: ≤ 30 líneas | Cumple | 29 líneas. |
 | Global: excepciones a los estándares con motivo | Cumple | `CLAUDE.md` lista EX-1, EX-5 y EX-6 con motivo; detalle en esta auditoría. #418, #498 |
 | Global: stack declarado | Cumple | `CLAUDE.md` declara `stack: TypeScript + Vite sin framework (EX-1)`. #498 |
-| Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | Cumple | `moneda/`, `dado/` (`Tirable`) y `decisiones/` exportan su módulo y se registran en `main.ts`; `inicio` recibe los tirables con `crearInicio`. #497 |
+| Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | No cumple | Solo `decisiones/` lo tiene; moneda y dado van por `src/pantallas/inicio.ts`. #417 |
 | Proyecto: `src/core/`, `src/juego/`, `public/`, `vite.config.ts` (plugin de `sw.js`) | Cumple | Coincide con el árbol. |
 | Proyecto: comandos `dev`, `build`, `preview`, `capturas`, `e2e` | Cumple | `package.json`; `capturas` falla con scroll a 375×667 y usa `PW_CANAL`; `e2e` comprueba la tirada rápida fuera del histórico. |
 | Proyecto: sin framework, TypeScript estricto, `base: './'`, textos en español | Cumple | `vite.config.ts`, `tsconfig.json`. |
