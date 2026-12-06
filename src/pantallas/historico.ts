@@ -2,6 +2,7 @@ import { agruparPorDecision, borrarGrupo, filtrarGrupos, UMBRAL_BUSQUEDA, restau
 import { avisar } from '../core/aviso';
 import { icono } from '../core/iconos';
 import { almacen } from '../core/almacen';
+import { t } from '../i18n/t';
 import type { Randomizer } from '../core/tipos';
 
 const TAMANOS = [10, 20, 50];
@@ -14,7 +15,7 @@ const deDecisiones = (): Grupo[] => agruparPorDecision(almacen.leer().historial.
 function resumen(registros: Registro[]): string {
   const cuenta = new Map<string, number>();
   for (const r of [...registros].reverse()) cuenta.set(r.resultado, (cuenta.get(r.resultado) ?? 0) + 1);
-  return [...cuenta].map(([res, n]) => (registros.length > 1 ? `${res} ×${n}` : res)).join(' · ');
+  return [...cuenta].map(([res, n]) => (registros.length > 1 ? t('historico.resumen.veces', { resultado: res, n }) : res)).join(' · ');
 }
 
 function fila(g: Grupo): HTMLLIElement {
@@ -31,12 +32,12 @@ function fila(g: Grupo): HTMLLIElement {
   const borrar = document.createElement('button');
   borrar.type = 'button';
   borrar.className = 'icono-boton peligro';
-  borrar.title = 'Eliminar esta decisión';
-  borrar.setAttribute('aria-label', `Eliminar la decisión «${r.origen}» con resultado ${res.textContent}`);
+  borrar.title = t('historico.fila.eliminar');
+  borrar.setAttribute('aria-label', t('historico.fila.eliminar-detalle', { decision: r.origen ?? '', resultado: res.textContent ?? '' }));
   borrar.append(icono('trash', 16));
   borrar.addEventListener('click', () => {
     almacen.cambiar((e) => borrarGrupo(e, g));
-    avisar(`«${r.origen}» eliminada del histórico`, { etiqueta: 'Deshacer', alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, g.registros)) });
+    avisar(t('historico.fila.eliminada', { decision: r.origen ?? '' }), { etiqueta: t('comun.deshacer'), alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, g.registros)) });
   });
   li.append(texto, borrar);
   return li;
@@ -61,7 +62,7 @@ function vacio(texto: string, crear = false): HTMLLIElement {
     const a = document.createElement('a');
     a.href = '#decisiones';
     a.className = 'boton';
-    a.textContent = 'Crear la primera';
+    a.textContent = t('historico.vacio.crear');
     li.append(a);
   }
   return li;
@@ -69,19 +70,19 @@ function vacio(texto: string, crear = false): HTMLLIElement {
 
 export const historico: Randomizer = {
   id: 'historico',
-  nombre: 'Histórico',
+  nombre: t('historico.nombre'),
   icono: 'clock',
-  descripcion: 'Tiradas y decisiones pasadas',
+  descripcion: t('historico.descripcion'),
   montar(el) {
     el.classList.add('historico');
 
-    const ul = lista('Últimas tiradas, de la más reciente a la más antigua');
+    const ul = lista(t('historico.lista'));
     let tamano = POR_DEFECTO;
     let pagina = 1;
     let consulta = '';
     const campo = document.createElement('label');
     campo.className = 'campo ancho-texto';
-    campo.textContent = 'Buscar';
+    campo.textContent = t('historico.buscar');
     const caja = document.createElement('input');
     caja.type = 'search';
     caja.autocomplete = 'off';
@@ -94,7 +95,7 @@ export const historico: Randomizer = {
     const limpiar = document.createElement('button');
     limpiar.type = 'button';
     limpiar.className = 'boton secundario';
-    limpiar.textContent = 'Limpiar';
+    limpiar.textContent = t('historico.limpiar');
     limpiar.addEventListener('click', () => {
       caja.value = '';
       consulta = '';
@@ -117,8 +118,8 @@ export const historico: Randomizer = {
       });
       return b;
     };
-    const anterior = boton('Anterior', -1);
-    const siguiente = boton('Siguiente', 1);
+    const anterior = boton(t('historico.anterior'), -1);
+    const siguiente = boton(t('historico.siguiente'), 1);
     const estado = document.createElement('span');
     estado.setAttribute('aria-live', 'polite');
     const selector = document.createElement('select');
@@ -135,7 +136,7 @@ export const historico: Randomizer = {
     });
     const etiquetaSel = document.createElement('label');
     etiquetaSel.className = 'campo';
-    etiquetaSel.append('Por página', selector);
+    etiquetaSel.append(t('historico.por-pagina'), selector);
     const barra = document.createElement('div');
     barra.className = 'barra-historico';
     barra.append(anterior, estado, siguiente, etiquetaSel);
@@ -154,11 +155,11 @@ export const historico: Randomizer = {
       const paginas = Math.max(1, Math.ceil(f.length / tamano));
       pagina = Math.min(Math.max(pagina, 1), paginas);
       const visibles = f.slice((pagina - 1) * tamano, pagina * tamano);
-      ul.replaceChildren(...(f.length ? visibles.map(fila) : [vacio(buscando ? 'Nada coincide. Limpia la búsqueda' : 'Aún no hay decisiones', !buscando)]));
+      ul.replaceChildren(...(f.length ? visibles.map(fila) : [vacio(buscando ? t('historico.vacio.sin-coincidencias') : t('historico.vacio.sin-decisiones'), !buscando)]));
       barra.hidden = f.length <= POR_DEFECTO;
       anterior.disabled = pagina <= 1;
       siguiente.disabled = pagina >= paginas;
-      estado.textContent = `Página ${pagina} de ${paginas}`;
+      estado.textContent = t('historico.pagina', { pagina, paginas });
     }
     almacen.suscribir(pintar);
     pintar();

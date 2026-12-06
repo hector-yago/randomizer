@@ -2,6 +2,7 @@ import { numero } from '../core/numero';
 import { almacen } from '../core/almacen';
 import { LOGROS, type DefLogro } from '../juego/catalogo-logros';
 import { avance, textoRecompensa } from '../juego/logros';
+import { t } from '../i18n/t';
 import type { Randomizer } from '../core/tipos';
 
 const porCategoria = (): Array<[string, DefLogro[]]> => {
@@ -12,9 +13,9 @@ const porCategoria = (): Array<[string, DefLogro[]]> => {
 
 export const logros: Randomizer = {
   id: 'logros',
-  nombre: 'Logros',
+  nombre: t('logros.nombre'),
   icono: 'star',
-  descripcion: 'Logros y puntos',
+  descripcion: t('logros.descripcion'),
   montar(el) {
     const saldo = document.createElement('p');
     saldo.className = 'saldo';
@@ -22,7 +23,7 @@ export const logros: Randomizer = {
     contenido.className = 'catalogo';
     const pintar = (): void => {
       const p = almacen.leer().progreso;
-      saldo.textContent = `Puntos: ${numero(p.puntos)}`;
+      saldo.textContent = t('logros.saldo', { puntos: numero(p.puntos) });
       contenido.replaceChildren(
         ...porCategoria().map(([categoria, lista]) => {
           const s = document.createElement('section');
@@ -35,20 +36,20 @@ export const logros: Randomizer = {
               const hecho = p.logros.includes(l.id);
               const li = document.createElement('li');
               li.className = hecho ? 'hecho' : '';
-              const t = document.createElement('strong');
-              t.textContent = l.nombre;
+              const nombre = document.createElement('strong');
+              nombre.textContent = l.nombre;
               const d = document.createElement('span');
               d.textContent = [l.descripcion, textoRecompensa(l)].filter(Boolean).join(' · ');
-              li.append(t, d);
+              li.append(nombre, d);
               const e = document.createElement('span');
               e.className = 'estado';
-              if (hecho) e.textContent = 'Conseguido';
+              if (hecho) e.textContent = t('logros.conseguido');
               else {
                 const a = avance(p, l);
                 const barra = document.createElement('progress');
                 barra.max = a.objetivo;
                 barra.value = a.actual;
-                barra.setAttribute('aria-label', `Progreso de ${l.nombre}`);
+                barra.setAttribute('aria-label', t('logros.progreso', { nombre: l.nombre }));
                 e.append(barra, ` ${a.actual} / ${a.objetivo}`);
               }
               li.append(e);

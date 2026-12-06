@@ -4,21 +4,22 @@ import { avisar } from '../core/aviso';
 import { icono } from '../core/iconos';
 import { APARATOS, ESCALERAS, NOMBRE_APARATO, nivelDe, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
 import { equipar, subirNivel, type ErrorTienda } from '../juego/tienda';
+import { t } from '../i18n/t';
 import type { Estado } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 
-const MENSAJE: Record<ErrorTienda, string> = {
-  'nivel-maximo': 'Ya está al nivel máximo',
-  'sin-puntos': 'No tienes puntos suficientes',
-  inexistente: 'Ese nivel no existe',
-  'no-alcanzado': 'Aún no has llegado a ese nivel',
+const CLAVE_ERROR: Record<ErrorTienda, string> = {
+  'nivel-maximo': 'tienda.error.nivel-maximo',
+  'sin-puntos': 'tienda.error.sin-puntos',
+  inexistente: 'tienda.error.inexistente',
+  'no-alcanzado': 'tienda.error.no-alcanzado',
 };
 
 export const tienda: Randomizer = {
   id: 'tienda',
-  nombre: 'Tienda',
+  nombre: t('tienda.nombre'),
   icono: 'tag',
-  descripcion: 'Tienda de recompensas',
+  descripcion: t('tienda.descripcion'),
   montar(el) {
     const saldo = document.createElement('p');
     saldo.className = 'saldo';
@@ -36,7 +37,7 @@ export const tienda: Randomizer = {
         error = r.error;
         return r.estado;
       });
-      aviso.textContent = error ? MENSAJE[error] : '';
+      aviso.textContent = error ? t(CLAVE_ERROR[error]) : '';
       for (const c of contenido.querySelectorAll('button, select')) {
         if (error) c.setAttribute('aria-describedby', aviso.id);
         else c.removeAttribute('aria-describedby');
@@ -66,14 +67,14 @@ export const tienda: Randomizer = {
       subir.className = 'boton';
       subir.addEventListener('click', () => {
         const nuevo = almacen.leer().progreso.nivel[aparato] + 1;
-        ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${nuevo + 1}: ${nivelDe(aparato, nuevo).nombre} (−${nivelDe(aparato, nuevo).precio} puntos)`);
+        ejecutar((x) => subirNivel(x, aparato), t('tienda.subida', { aparato: NOMBRE_APARATO[aparato], nivel: nuevo + 1, nombre: nivelDe(aparato, nuevo).nombre, precio: nivelDe(aparato, nuevo).precio }));
       });
       const maximo = document.createElement('p');
       maximo.className = 'maximo';
-      maximo.textContent = 'Nivel máximo';
+      maximo.textContent = t('tienda.maximo');
 
       const sel = document.createElement('select');
-      sel.setAttribute('aria-label', `Aspecto de ${NOMBRE_APARATO[aparato].toLowerCase()} en uso`);
+      sel.setAttribute('aria-label', t('tienda.aspecto', { aparato: NOMBRE_APARATO[aparato].toLowerCase() }));
       sel.addEventListener('change', () => ejecutar((x) => equipar(x, aparato, Number(sel.value))));
 
       art.append(cab, subir, maximo, sel);
@@ -93,11 +94,11 @@ export const tienda: Randomizer = {
           maximo.hidden = !alTope;
           if (!alTope) {
             const sig = nivelDe(aparato, n + 1);
-            subir.textContent = `Subir a nivel ${n + 2} (${numero(sig.precio)} puntos)`;
+            subir.textContent = t('tienda.subir', { nivel: n + 2, precio: numero(sig.precio) });
             subir.disabled = e.progreso.puntos < sig.precio;
             const faltan = sig.precio - e.progreso.puntos;
-            estado.textContent = `Nivel ${n + 1} de ${max + 1}${faltan > 0 ? ` · faltan ${numero(faltan)}` : ''}`;
-          } else estado.textContent = `Nivel ${n + 1} de ${max + 1}`;
+            estado.textContent = faltan > 0 ? t('tienda.nivel-faltan', { nivel: n + 1, total: max + 1, faltan: numero(faltan) }) : t('tienda.nivel', { nivel: n + 1, total: max + 1 });
+          } else estado.textContent = t('tienda.nivel', { nivel: n + 1, total: max + 1 });
           sel.replaceChildren(
             ...ESCALERAS[aparato].slice(0, n + 1).map((nv, i) => {
               const o = document.createElement('option');
@@ -112,11 +113,11 @@ export const tienda: Randomizer = {
     };
 
     const tarjetas = APARATOS.map(tarjeta);
-    contenido.append(...tarjetas.map((t) => t.el));
+    contenido.append(...tarjetas.map((tj) => tj.el));
     const pintar = (): void => {
       const e = almacen.leer();
-      saldo.textContent = `Puntos: ${numero(e.progreso.puntos)}`;
-      for (const t of tarjetas) t.pintar(e);
+      saldo.textContent = t('tienda.saldo', { puntos: numero(e.progreso.puntos) });
+      for (const tj of tarjetas) tj.pintar(e);
     };
     almacen.suscribir(pintar);
     pintar();

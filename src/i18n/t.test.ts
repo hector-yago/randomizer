@@ -16,6 +16,6 @@ describe('t', () => {
     expect(() => rellenar('hola {nombre}', {})).toThrow(/nombre/);
   });
   it('las claves siguen el formato área.pantalla.elemento en minúsculas', () => {
-    for (const clave of Object.keys(es)) expect(clave).toMatch(/^[a-z0-9]+\.[a-z0-9.]+$/);
+    for (const clave of Object.keys(es)) expect(clave).toMatch(/^[a-z0-9]+\.[a-z0-9.-]+$/);
   });
 });
