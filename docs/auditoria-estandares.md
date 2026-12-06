@@ -286,7 +286,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | análisis estático: dependencias comprobadas | Cumple | `npm audit` ejecutado el 2026-12-06 (resultado abajo). |
 | análisis estático: sin exclusiones; herramientas no ejecutadas declaradas | Cumple | Sin supresiones; este documento declara lo no ejecutado. |
 | umbrales: críticas y altas de dependencias, 0 | Cumple | `npm audit` (2026-12-06) da 0 tras actualizar a `vitest@5.1.2` y `vite@8.4.1`. #556 (cierra EX-5) |
-| umbrales: cobertura de líneas ≥ 70 % | No verificable | Sin herramienta de cobertura; no se estima. #479 (antes P-9) |
+| umbrales: cobertura de líneas ≥ 70 % | Cumple | `npm run cobertura` (v8, umbral 70 en `vite.config.ts`, también en CI): 96,82 % de líneas el 2026-12-06 con 241 tests; excluidos solo `main.ts`, `.d.ts` y tests. #479, #558, #577 (antes P-9) |
 | definición de hecho: criterio verificado, tests del módulo y suite una vez | Cumple | 126 tests en 14 ficheros en verde (2026-12-06); cada tarea cierra con build y tests. |
 | definición de hecho: README y `docs/` coherentes | Parcial | Ver la sección `entrega y docs` (tarea 408). |
 | pruebas: unitarios de lógica pura; tiempo y almacén por parámetro | Cumple | `ahora`, `Almacen` y `generador` inyectados; tests junto al código. |

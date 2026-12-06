@@ -21,6 +21,7 @@ npm run dev        # servidor local (npm start es equivalente)
 | Acción | Comando |
 |---|---|
 | Tests | `npm test` (Vitest) |
+| Cobertura | `npm run cobertura` (v8; falla si las líneas bajan de 70 %; hoy 96,8 %) |
 | Calidad | `npm run lint` (ESLint: typescript-eslint + eslint-plugin-security, sin avisos) |
 | Construir | `npm run build` (typecheck + `dist/` con `sw.js` y precache) |
 | Previsualizar | `npm run preview` (sirve `dist/`) |
