@@ -6,6 +6,7 @@ import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
+import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Sistema', claro: 'Claro', oscuro: 'Oscuro' };
 const ICONO_TEMA: Record<Tema, NombreIcono> = { sistema: 'monitor', claro: 'sun', oscuro: 'moon' };
@@ -131,7 +132,17 @@ function datos(): HTMLElement[] {
       copias.append(sel, ' ', rest);
     };
     pintarCopias();
-    return [exportarBtn, importarBtn, fichero, mensaje, copias, vaciar];
+    const persistencia = document.createElement('p');
+    persistencia.className = 'contador';
+    persistencia.setAttribute('role', 'status');
+    const pintarPersistencia = (): void => {
+      persistencia.textContent = `Almacenamiento persistente: ${TEXTO_PERSISTENCIA[estadoPersistencia()]}`;
+    };
+    pintarPersistencia();
+    alCambiarPersistencia(() => {
+      if (persistencia.isConnected) pintarPersistencia();
+    });
+    return [exportarBtn, importarBtn, fichero, mensaje, copias, persistencia, vaciar];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
