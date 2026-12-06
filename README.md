@@ -46,7 +46,7 @@ El workflow `.github/workflows/deploy.yml` construye y publica `dist/` en GitHub
 Activa antes **Settings → Pages → Source: GitHub Actions** en el repositorio.
 
 ## Añadir un aleatorizador
-Crea `src/randomizers/<id>/index.ts` exportando un `Randomizer` (`src/core/tipos.ts`) y regístralo en `src/main.ts`. Aparece como pestaña inferior (campos opcionales `icono` y `descripcion`); la selección se guarda en `location.hash` (`#dado`).
+Crea `src/randomizers/<id>/index.ts` exportando un `Randomizer` (`src/core/tipos.ts`). Moneda y dado son un `Tirable` y se añaden a la lista de `crearInicio([moneda, dado])` en `src/main.ts`: salen dentro de la pestaña Inicio, sin pestaña propia. Un aleatorizador con pantalla propia (como `decisiones`) se añade al array `randomizers` de `src/main.ts` y aparece como pestaña inferior (campos opcionales `icono` y `descripcion`). Las pestañas actuales son Inicio, Decisiones, Histórico y Ajustes; la selección se guarda en `location.hash` (`#decisiones`).
 
 ## Documentación
 - [Auditoría de estándares](docs/auditoria-estandares.md)

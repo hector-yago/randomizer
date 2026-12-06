@@ -329,7 +329,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 | docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |
 | docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Existe `plan-pruebas.md` (solo iPhone manual); faltan `requisitos.md` (#487) e informe de seguridad (#488). |
 | docs/readme: secciones de la plantilla y «qué no hace» | Cumple | `README.md`: Requisitos, Instalación y uso, Comandos, Estructura, Documentación y Qué no hace. #485 |
-| docs/readme: comandos y estructura reales | Parcial | Describe un aleatorizador por pestaña y `#dado`. #486; ver #417 para `CLAUDE.md` |
+| docs/readme: comandos y estructura reales | Cumple | README describe Inicio con moneda y dado, la pestaña Decisiones y el hash real (`#decisiones`). #486, #565 |
 
 ## Excepciones y propuestas
 
