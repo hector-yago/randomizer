@@ -1,7 +1,7 @@
 import './estilos.css';
 import type { Randomizer } from './core/tipos';
 import { crearInicio } from './pantallas/inicio';
-import { historico, historicoResto } from './pantallas/historico';
+import { historico } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
 import { logros } from './pantallas/logros';
 import { tienda } from './pantallas/tienda';
@@ -20,7 +20,7 @@ import { avisar } from './core/aviso';
 const inicio = crearInicio([moneda, dado]);
 const randomizers: Randomizer[] = [inicio, decisiones, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
-const anexas: Array<[Randomizer, string]> = [[tienda, 'inicio'], [logros, 'inicio'], [historicoResto, 'historico']];
+const anexas: Array<[Randomizer, string]> = [[tienda, 'inicio'], [logros, 'inicio']];
 
 const app = document.getElementById('app')!;
 const paneles = new Map<string, HTMLElement>();
