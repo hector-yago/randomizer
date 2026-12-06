@@ -8,6 +8,7 @@ import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
+import { avisoExportacion, marcarExportacion } from '../core/recordatorio';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Auto', claro: 'Claro', oscuro: 'Oscuro' };
@@ -75,8 +76,16 @@ function datos(): HTMLElement[] {
       enlace.download = `la-suerte-esta-echada-${diaMadrid()}.json`;
       enlace.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      marcarExportacion();
+      recordar.hidden = true;
       mensaje.textContent = 'Datos exportados.';
     });
+    const recordar = document.createElement('p');
+    recordar.className = 'contador';
+    recordar.setAttribute('role', 'status');
+    const textoRecordar = avisoExportacion();
+    recordar.hidden = !textoRecordar;
+    recordar.textContent = textoRecordar ?? '';
     const fichero = document.createElement('input');
     fichero.type = 'file';
     fichero.accept = 'application/json,.json';
@@ -145,7 +154,7 @@ function datos(): HTMLElement[] {
     alCambiarPersistencia(() => {
       if (persistencia.isConnected) pintarPersistencia();
     });
-    return [exportarBtn, importarBtn, fichero, mensaje, copias, persistencia, vaciar];
+    return [recordar, exportarBtn, importarBtn, fichero, mensaje, copias, persistencia, vaciar];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {

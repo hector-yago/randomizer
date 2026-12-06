@@ -13,6 +13,8 @@ import { almacen } from './core/almacen';
 import { icono } from './core/iconos';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
+import { avisoExportacion } from './core/recordatorio';
+import { avisar } from './core/aviso';
 
 const inicio = crearInicio([moneda, dado]);
 const randomizers: Randomizer[] = [inicio, decisiones, historico, ajustes];
@@ -125,6 +127,8 @@ almacen.suscribir(aplicar);
 aplicar();
 
 void iniciarPersistencia();
+const recordatorio = avisoExportacion();
+if (recordatorio) avisar(recordatorio);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {

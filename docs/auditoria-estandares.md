@@ -298,7 +298,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | revisión independiente en cambios no triviales | No verificable | No consta. |
 | privacidad: datos solo en el dispositivo, sin envío | Cumple | Sin red salvo la carga de la propia app. |
 | privacidad: exportar e importar JSON versionado | Cumple | `src/core/intercambio.ts`. Antes: #345 |
-| privacidad: aviso tras 14 días sin exportar | No cumple | #481 |
+| privacidad: aviso tras 14 días sin exportar | Cumple | `src/core/recordatorio.ts`: fecha de la última exportación (o del primer uso) en localStorage; aviso al abrir y en Ajustes → Datos. Antes: #481 |
 | privacidad: información en la primera apertura, desactivar y borrar; retención declarada | No cumple | #482 |
 | privacidad: sin afirmar conformidad RGPD, ENS ni ISO 27001 | Cumple | No se afirma. |
 | secretos: ningún secreto ni `.env` en el repositorio | Cumple | `git ls-files` sin `.env`, claves ni `data.db`. |
