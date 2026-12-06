@@ -1,4 +1,4 @@
-﻿import './estilos.css';
+import './estilos.css';
 import type { Randomizer } from './core/tipos';
 import { inicio } from './pantallas/inicio';
 import { historico, historicoResto } from './pantallas/historico';
@@ -8,6 +8,7 @@ import { tienda } from './pantallas/tienda';
 import { decisiones } from './randomizers/decisiones';
 
 import { almacen } from './core/almacen';
+import { icono } from './core/iconos';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
 
@@ -59,7 +60,7 @@ for (const r of randomizers) {
   const ico = document.createElement('span');
   ico.className = 'pestana-icono';
   ico.setAttribute('aria-hidden', 'true');
-  ico.textContent = r.icono ?? '●';
+  ico.append(icono(r.icono ?? 'grid', 20));
   a.append(ico, r.nombre);
   nav.append(a);
   pestanas.set(r.id, a);
@@ -78,7 +79,7 @@ for (const [r, padre] of anexas) {
   const volver = document.createElement('a');
   volver.href = `#${padre}`;
   volver.className = 'volver';
-  volver.textContent = `← Volver a ${randomizers.find((x) => x.id === padre)!.nombre}`;
+  volver.textContent = `Volver a ${randomizers.find((x) => x.id === padre)!.nombre}`;
   sec.append(volver, h);
   r.montar(sec);
   app.append(sec);

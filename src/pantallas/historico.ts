@@ -32,7 +32,7 @@ function fila(g: Grupo): HTMLLIElement {
   borrar.className = 'icono-boton peligro';
   borrar.title = 'Borrar esta decisión';
   borrar.setAttribute('aria-label', `Borrar la decisión «${r.origen}» con resultado ${res.textContent}`);
-  borrar.append(icono('trash', 18));
+  borrar.append(icono('trash', 16));
   borrar.addEventListener('click', async () => {
     if (await confirmar({ titulo: 'Borrar decisión del histórico', texto: `Se quitará «${r.origen}» (${res.textContent}) del histórico.`, aceptar: 'Borrar', peligro: true })) almacen.cambiar((e) => borrarGrupo(e, g));
   });
@@ -57,7 +57,7 @@ function vacio(texto: string): HTMLLIElement {
 export const historico: Randomizer = {
   id: 'historico',
   nombre: 'Resultados',
-  icono: '📜',
+  icono: 'clock',
   descripcion: 'Tiradas y decisiones pasadas',
   montar(el) {
     el.classList.add('historico');

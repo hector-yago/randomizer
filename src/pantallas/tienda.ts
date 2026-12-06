@@ -1,5 +1,6 @@
 import { almacen } from '../core/almacen';
 import { avisar } from '../core/aviso';
+import { icono } from '../core/iconos';
 import { APARATOS, ESCALERAS, NOMBRE_APARATO, nivelDe, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
 import { equipar, subirNivel, type ErrorTienda } from '../juego/tienda';
 import type { Estado } from '../core/estado';
@@ -15,7 +16,7 @@ const MENSAJE: Record<ErrorTienda, string> = {
 export const tienda: Randomizer = {
   id: 'tienda',
   nombre: 'Tienda',
-  icono: '🛒',
+  icono: 'tag',
   descripcion: 'Tienda de recompensas',
   montar(el) {
     const saldo = document.createElement('p');
@@ -79,7 +80,8 @@ export const tienda: Randomizer = {
           const max = nivelMaximo(aparato);
           const actual = nivelDe(aparato, eq);
           muestra.dataset.diseno = actual.id;
-          muestra.textContent = actual.cara ?? '6';
+          if (actual.cara) muestra.replaceChildren(icono(actual.cara, 20));
+          else muestra.textContent = '6';
           const alTope = n >= max;
           subir.hidden = alTope;
           maximo.hidden = !alTope;

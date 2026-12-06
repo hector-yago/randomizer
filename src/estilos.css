@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: light dark;
   --bg: #f4f5f7; --fg: #111827; --muted: #4b5563; --surface: #ffffff; --border: #848b97; --accent: #b45309; --on-accent: #ffffff;
   --peligro: #b91c1c; --on-peligro: #fff; --sombra: 0 1px 3px rgb(0 0 0 / .12);
@@ -82,7 +82,7 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
   flex: 1; max-width: 200px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: .72rem; font-weight: 600; color: var(--muted); text-decoration: none; border-radius: var(--radio);
 }
-.pestana-icono { font-size: 24px; line-height: 1; }
+.pestana-icono { display: inline-flex; line-height: 1; }
 .pestana[aria-current='page'] { color: var(--fg); background: var(--bg); box-shadow: inset 0 -3px 0 var(--accent); }
 .pestana:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
 [hidden] { display: none !important; }
@@ -147,6 +147,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .inicio-compacto .escena { transform: scale(.88); }
 .inicio-compacto .escena:has(.cara-dado) { transform: scale(.74); }
 .barra-puntos { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.enlace-logros, .moneda-puntos { gap: 6px; }
 .enlace-logros { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
 .moneda-puntos { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 700; color: var(--fg); text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
 .pieza-tirable { display: block; width: 100%; padding: 0; margin: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--radio-ctl); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -222,7 +223,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
   #app { max-width: 920px; }
   body { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: calc(var(--alto-pestanas) + 12px + env(safe-area-inset-bottom)); }
   .pestana { flex-direction: row; gap: 8px; font-size: .85rem; }
-  .pestana-icono { font-size: 20px; }
+  .pestana-icono svg { width: 20px; height: 20px; }
   .aviso { max-width: 600px; }
   .inicio-compacto { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 8px; align-items: center; }
   .inicio-compacto > .pieza-tirable { grid-column: 1; grid-row: 1 / span 3; justify-self: center; }
@@ -280,3 +281,4 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .submenus .boton[aria-selected="true"] { background: var(--fg); color: var(--bg); }
 
 .vista-lista { width: 100%; }
+.cara-moneda svg { width: 56px; height: 56px; } /* ilustración de la pieza, no icono de interfaz */

@@ -46,7 +46,7 @@ function boton(texto: string, clase: string, onclick: () => void): HTMLButtonEle
 export const decisiones: Randomizer = {
   id: 'decisiones',
   nombre: 'Decisiones',
-  icono: '🎯',
+  icono: 'list',
   descripcion: 'Decide al azar entre tus opciones',
   montar(el) {
     let lista: Decision[] = almacen.leer().decisiones;

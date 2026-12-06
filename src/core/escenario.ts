@@ -5,6 +5,7 @@ import { nivelDe } from '../juego/catalogo-tienda';
 import { alvo } from './giro';
 import { almacen } from './almacen';
 import type { Resultado } from '../randomizers/moneda/logica';
+import { icono } from './iconos';
 
 /** Vueltas completas según el nivel de suspense. */
 const VUELTAS: Record<Suspense, number> = { rapido: 3, normal: 5, epico: 8 };
@@ -36,7 +37,7 @@ export function crearEscenario(): Escenario {
   escenaMoneda.className = 'escena';
   const pieza = document.createElement('div');
   pieza.className = 'pieza';
-  pieza.innerHTML = '<div class="cara-moneda">●</div><div class="cara-moneda cruz">✚</div>';
+  pieza.innerHTML = '<div class="cara-moneda"></div><div class="cara-moneda cruz"></div>';
   escenaMoneda.append(pieza);
   const aplicarDiseno = (): void => {
     const p = almacen.leer().progreso;
@@ -44,8 +45,8 @@ export function crearEscenario(): Escenario {
     escenaMoneda.dataset.diseno = d.id;
     escenaDado.dataset.diseno = nivelDe('dado', p.nivelEquipado.dado).id;
     const [a, b] = pieza.children;
-    a.textContent = d.cara ?? '';
-    b.textContent = d.cruz ?? '';
+    a.replaceChildren(icono(d.cara ?? 'user'));
+    b.replaceChildren(icono(d.cruz ?? 'plus'));
   };
 
   const escenaDado = document.createElement('div');

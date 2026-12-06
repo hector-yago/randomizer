@@ -93,9 +93,9 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 ### iconos
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Solo iconos del catálogo `templates/icons.json` | Parcial | Los 8 SVG de `src/core/iconos.ts` están en el catálogo pero copiados a mano; el resto de la UI usa emoji. #419, #420 |
+| Solo iconos del catálogo `templates/icons.json` | Parcial | Los 8 SVG de `src/core/iconos.ts` están en el catálogo pero copiados a mano (con los iconos añadidos de pestañas, enlaces y caras de moneda, todos del catálogo). #420 |
 | Tamaños 16 y 20 px | No cumple | 18 px en el borrado del histórico y 24 px en la pestaña. #420 |
-| Sin emoji en la interfaz | No cumple | Pestañas, saldo, enlace de logros y selector de modo. #419 |
+| Sin emoji en la interfaz | Cumple | Pestañas, saldo, enlace de logros, flechas y caras de moneda usan iconos del catálogo (src/core/iconos.ts, catalogo-tienda.ts). |
 | Color heredado (`currentColor`) | Cumple | `src/core/iconos.ts`. |
 | Icono solo con texto de ayuda y `aria-label` | Cumple | Exportar, importar y borrar llevan `title` y `aria-label`. |
 | Botones principales con icono + texto | Cumple | La acción principal es la propia pieza; «Vaciar histórico» lleva icono y texto; Exportar e importar son secundarios y llevan solo icono. |
@@ -165,7 +165,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 ### menu y tabs
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Pestañas fijas abajo, 2-5 destinos, icono + texto, `aria-current`, alto 58, icono 24, texto 0,72 rem | Cumple | 4 pestañas (`src/main.ts`, `--alto-pestanas: 58px`); los iconos son emoji, ver #419. |
+| Pestañas fijas abajo, 2-5 destinos, icono + texto, `aria-current`, alto 58, icono 24, texto 0,72 rem | Cumple | 4 pestañas (`src/main.ts`, `--alto-pestanas: 58px`); iconos del catálogo. |
 | Sin submenús, menú contextual ni barra lateral; pantallas anexas con acceso | Cumple | Solo el selector segmentado de Decisiones; Tienda, Logros y Resto cuelgan de enlaces de su pantalla. |
 | Pestañas con flechas, primera pestaña al abrir | No cumple | Sin flechas, inactivas con `tabindex=-1` y abre en Lista. #434 |
 | Flechas, Inicio y Fin en la barra principal | Cumple | `nav` en `src/main.ts`. |

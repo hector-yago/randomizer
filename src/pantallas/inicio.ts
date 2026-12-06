@@ -5,17 +5,16 @@ import { pitar } from '../core/efectos';
 import { escenario } from '../core/escenario';
 import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido } from '../core/rapida';
 import { almacen } from '../core/almacen';
+import { icono } from '../core/iconos';
 import type { Randomizer } from '../core/tipos';
 
 type Modo = 'moneda' | 'dado';
 const CHIPS: Array<[Modo, string]> = [['moneda', 'Moneda'], ['dado', 'Dado']];
 
-const ICONO_MODO: Record<Modo, string> = { moneda: '🪙', dado: '🎲' };
-
 export const inicio: Randomizer = {
   id: 'inicio',
   nombre: 'Inicio',
-  icono: ICONO_MODO.moneda,
+  icono: 'home',
   descripcion: 'Decisiones y tiradas rápidas',
   montar(el) {
     el.classList.add('inicio-compacto');
@@ -64,9 +63,6 @@ export const inicio: Randomizer = {
 
     function pintar(): void {
       const e = almacen.leer();
-      // El icono de la pestaña refleja la opción seleccionada.
-      const icoPestana = document.querySelector('#pestana-inicio .pestana-icono');
-      if (icoPestana) icoPestana.textContent = ICONO_MODO[modo];
       if (!ocupado) escenario.mostrar(modo);
       for (const [m, b] of botonesChip) b.setAttribute('aria-pressed', String(m === modo));
       const libre = desbloqueada(e.progreso, FUNCION_DADO);
@@ -74,8 +70,8 @@ export const inicio: Randomizer = {
       pieza.setAttribute('aria-label', NOMBRE_TIPO_ACCESO[modo]);
       if (modo === 'dado' && !libre && !ocupado) resultado.textContent = 'Dado bloqueado (haz 3 tiradas)';
       const hechos = e.progreso.logros.length;
-      logrosEnlace.textContent = `🏆 ${hechos}/${LOGROS.length} logros ›`;
-      moneda.textContent = `🪙 ${e.progreso.puntos}`;
+      logrosEnlace.replaceChildren(icono('star', 16), `  ${hechos}/${LOGROS.length} logros`, icono('right', 16));
+      moneda.replaceChildren(icono('tag', 16), `  ${e.progreso.puntos}`);
       moneda.setAttribute('aria-label', `Tienda: ${e.progreso.puntos} puntos`);
     }
 

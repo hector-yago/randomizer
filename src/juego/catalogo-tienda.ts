@@ -1,4 +1,5 @@
 /** Catálogo de la tienda: solo datos (sin dependencias del resto del juego). Cada aparato tiene una escalera de niveles que se sube de uno en uno. */
+import type { NombreIcono } from '../core/iconos';
 
 export type Aparato = 'moneda' | 'dado';
 export const APARATOS: readonly Aparato[] = ['moneda', 'dado'];
@@ -9,9 +10,9 @@ export interface Nivel {
   nombre: string;
   /** Puntos para subir a este nivel; 0 = de serie. */
   precio: number;
-  /** Cara y cruz con que se pinta la moneda (solo niveles de moneda). */
-  cara?: string;
-  cruz?: string;
+  /** Iconos del catálogo con que se pintan la cara y la cruz de la moneda (solo niveles de moneda). */
+  cara?: NombreIcono;
+  cruz?: NombreIcono;
 }
 
 export const NOMBRE_APARATO: Record<Aparato, string> = { moneda: 'Moneda', dado: 'Dado' };
@@ -19,12 +20,12 @@ export const NOMBRE_APARATO: Record<Aparato, string> = { moneda: 'Moneda', dado:
 /** Escaleras: el índice es el nivel (0 = de serie). */
 export const ESCALERAS: Record<Aparato, readonly Nivel[]> = {
   moneda: [
-    { id: 'clasico', nombre: 'Clásica (de serie)', precio: 0, cara: '●', cruz: '✚' },
-    { id: 'diseno-2', nombre: 'Diseño 2: plata', precio: 50, cara: '★', cruz: '☾' },
-    { id: 'cobre', nombre: 'Cobre', precio: 100, cara: '♞', cruz: '♜' },
-    { id: 'esmeralda', nombre: 'Esmeralda', precio: 250, cara: '◆', cruz: '❖' },
-    { id: 'oro', nombre: 'Oro', precio: 500, cara: '♛', cruz: '♚' },
-    { id: 'diamante', nombre: 'Diamante', precio: 1000, cara: '✦', cruz: '✧' },
+    { id: 'clasico', nombre: 'Clásica (de serie)', precio: 0, cara: 'user', cruz: 'plus' },
+    { id: 'diseno-2', nombre: 'Diseño 2: plata', precio: 50, cara: 'star', cruz: 'moon' },
+    { id: 'cobre', nombre: 'Cobre', precio: 100, cara: 'grid', cruz: 'layers' },
+    { id: 'esmeralda', nombre: 'Esmeralda', precio: 250, cara: 'tag', cruz: 'check' },
+    { id: 'oro', nombre: 'Oro', precio: 500, cara: 'chart', cruz: 'book' },
+    { id: 'diamante', nombre: 'Diamante', precio: 1000, cara: 'sun', cruz: 'refresh' },
   ],
   dado: [
     { id: 'dado-clasico', nombre: 'Clásico (de serie)', precio: 0 },
