@@ -25,3 +25,7 @@ Los datos no se pierden al actualizar la app. Mecanismo:
 - `progreso.nivel[aparato]` es el nivel alcanzado y `progreso.nivelEquipado[aparato]` el que se pinta (siempre ≤ alcanzado). `sanear` descarta valores fuera de rango.
 - `subirNivel` (`src/juego/tienda.ts`) solo sube al siguiente nivel y descuenta su precio; en el máximo no deja subir. `equipar` admite cualquier nivel ya alcanzado.
 - Los ids de nivel no se reutilizan ni se renombran; un logro de tipo `articulo` concede el nivel con ese id (y los anteriores).
+
+## Privacidad y retención
+- `ajustes.guardarHistorico` (por defecto `true`): con `false`, `anotar` no añade al histórico ni se actualiza el historial de cada decisión. `ajustes.avisoPrivacidad` marca que el aviso de la primera apertura ya se aceptó. Ambos se completan con su valor por defecto al leer, sin cambiar de versión de esquema.
+- Retención declarada (`RETENCION` en `src/core/privacidad.ts`, mostrada en Ajustes): decisiones hasta que se borren; histórico, últimas 500 tiradas; historial de cada decisión, últimos 20 resultados.

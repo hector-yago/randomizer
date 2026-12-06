@@ -298,3 +298,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 
 .vista-lista { width: 100%; }
 .cara-moneda svg { width: 3.5rem; height: 3.5rem; } /* ilustración de la pieza, no icono de interfaz */
+
+.aviso-privacidad { margin: 8px 16px 0; padding: 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: .875rem; }
+.aviso-privacidad p { margin: 0 0 8px; }
+.aviso-privacidad a { margin-right: 8px; color: inherit; }

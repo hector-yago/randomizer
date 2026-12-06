@@ -14,7 +14,7 @@ const pantallas = process.argv.slice(2).length ? process.argv.slice(2) : ['inici
 const ahora = Date.now();
 const estado = {
   version: 3,
-  ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
+  ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false, guardarHistorico: true, avisoPrivacidad: true },
   decisiones: [
     { id: 'd1', titulo: '¿Dónde cenamos?', opciones: ['Pizza', 'Sushi', 'Tacos'], metodo: 'dado', historial: [] },
     { id: 'd2', titulo: '¿Quién friega?', opciones: ['Yo', 'Tú'], metodo: 'moneda', historial: [] },

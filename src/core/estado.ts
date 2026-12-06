@@ -20,6 +20,10 @@ export interface Ajustes {
   dados: number;
   caras: number;
   sonidoDado: boolean;
+  /** Guardar el histórico de tiradas (global y por decisión); si es false no se anota nada nuevo. */
+  guardarHistorico: boolean;
+  /** El aviso de la primera apertura sobre el contenido guardado ya se mostró y se aceptó. */
+  avisoPrivacidad: boolean;
 }
 
 /** Una tirada anotada en el histórico (con o sin decisión). */
@@ -60,7 +64,7 @@ type Almacen = Pick<Storage, 'getItem' | 'setItem'>;
 export function estadoInicial(): Estado {
   return {
     version: VERSION_ESTADO,
-    ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false },
+    ajustes: { tema: 'sistema', suspense: 'normal', monedas: 1, sonidoMoneda: false, dados: 1, caras: 6, sonidoDado: false, guardarHistorico: true, avisoPrivacidad: false },
     decisiones: [],
     historial: [],
     progreso: { puntos: 0, tiradas: 0, caras: 0, seises: 0, cantos: 0, logros: [], nivel: { moneda: 0, dado: 0 }, nivelEquipado: { moneda: 0, dado: 0 } },
@@ -150,6 +154,8 @@ export function sanear(guardado: unknown): Estado {
       dados: entero(a.dados, 1, 20, base.ajustes.dados),
       caras: entero(a.caras, 2, 1000, base.ajustes.caras),
       sonidoDado: a.sonidoDado === true,
+      guardarHistorico: a.guardarHistorico !== false,
+      avisoPrivacidad: a.avisoPrivacidad === true,
     },
     decisiones: Array.isArray(bruto.decisiones) ? bruto.decisiones.filter(esDecision) : [],
     historial: Array.isArray(bruto.historial) ? bruto.historial.filter(esRegistro).slice(0, MAX_REGISTROS) : [],
@@ -195,8 +201,9 @@ export function guardarEstado(almacen: Almacen | null, e: Estado): boolean {
   }
 }
 
-/** Añade una tirada al principio del histórico (máximo MAX_REGISTROS). */
+/** Añade una tirada al principio del histórico (máximo MAX_REGISTROS); con `guardarHistorico` desactivado no anota nada. */
 export function anotar(e: Estado, r: Omit<Registro, 'fecha'>, ahora: Date = new Date()): Estado {
+  if (!e.ajustes.guardarHistorico) return e;
   return { ...e, historial: [{ fecha: ahora.toISOString(), ...r }, ...e.historial].slice(0, MAX_REGISTROS) };
 }
 

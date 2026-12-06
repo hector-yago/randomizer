@@ -47,6 +47,14 @@ describe('estado común', () => {
     expect(sanear(42)).toEqual(estadoInicial());
   });
 
+  it('con guardarHistorico desactivado no anota tiradas y por defecto está activo', () => {
+    const e = estadoInicial();
+    expect(e.ajustes).toMatchObject({ guardarHistorico: true, avisoPrivacidad: false });
+    const off = { ...e, ajustes: { ...e.ajustes, guardarHistorico: false } };
+    expect(anotar(off, { origen: null, metodo: 'dado', resultado: '3' }).historial).toEqual([]);
+    expect(sanear({ ajustes: { guardarHistorico: false, avisoPrivacidad: true } }).ajustes).toMatchObject({ guardarHistorico: false, avisoPrivacidad: true });
+  });
+
   it('anota tiradas, las recientes primero y con tope', () => {
     let e = estadoInicial();
     for (let i = 0; i < MAX_REGISTROS + 5; i++) e = anotar(e, { origen: null, metodo: 'dado', resultado: String(i) });

@@ -9,6 +9,7 @@ import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
 import { exportar, importar } from '../core/intercambio';
 import { avisoExportacion, marcarExportacion } from '../core/recordatorio';
+import { RETENCION, TEXTO_PRIVACIDAD } from '../core/privacidad';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
 
 const NOMBRE_TEMA: Record<Tema, string> = { sistema: 'Auto', claro: 'Claro', oscuro: 'Oscuro' };
@@ -154,7 +155,21 @@ function datos(): HTMLElement[] {
     alCambiarPersistencia(() => {
       if (persistencia.isConnected) pintarPersistencia();
     });
-    return [recordar, exportarBtn, importarBtn, fichero, mensaje, copias, persistencia, vaciar];
+    const guardar = document.createElement('label');
+    guardar.className = 'opcion';
+    const casilla = document.createElement('input');
+    casilla.type = 'checkbox';
+    casilla.checked = almacen.leer().ajustes.guardarHistorico;
+    casilla.addEventListener('change', () => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, guardarHistorico: casilla.checked } })));
+    guardar.append(casilla, ' Guardar histórico de tiradas');
+    const retencion = document.createElement('ul');
+    retencion.className = 'contador';
+    retencion.setAttribute('aria-label', 'Qué se guarda y cuánto tiempo');
+    for (const t of RETENCION) retencion.append(Object.assign(document.createElement('li'), { textContent: t }));
+    const local = document.createElement('p');
+    local.className = 'contador';
+    local.textContent = TEXTO_PRIVACIDAD;
+    return [recordar, local, retencion, guardar, exportarBtn, importarBtn, fichero, mensaje, copias, persistencia, vaciar];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {

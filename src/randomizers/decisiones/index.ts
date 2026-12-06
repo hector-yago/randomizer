@@ -294,7 +294,7 @@ export const decisiones: Randomizer = {
       const anotar = (r: string): void => {
         const lado = r === d.opciones[0] ? 'cara' : 'cruz';
         const valor = d.opciones.indexOf(r) + 1;
-        lista = registrar(lista, d.id, r);
+        if (almacen.leer().ajustes.guardarHistorico) lista = registrar(lista, d.id, r);
         const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
         if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r, lote }, hecho, (e) => ({ ...e, decisiones: lista })))
           aviso('No se pudo guardar: los datos se perderán al cerrar la app');

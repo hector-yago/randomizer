@@ -13,6 +13,7 @@ import { almacen } from './core/almacen';
 import { icono } from './core/iconos';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
+import { mostrarAvisoPrivacidad } from './core/privacidad';
 import { avisoExportacion } from './core/recordatorio';
 import { avisar } from './core/aviso';
 
@@ -127,6 +128,7 @@ almacen.suscribir(aplicar);
 aplicar();
 
 void iniciarPersistencia();
+mostrarAvisoPrivacidad();
 const recordatorio = avisoExportacion();
 if (recordatorio) avisar(recordatorio);
 
