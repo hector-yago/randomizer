@@ -168,8 +168,8 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
   .resultado { font-size: 1.5rem; }
 }
 .historico { display: flex; flex-direction: column; gap: 12px; }
-.lista-historico { gap: 0; }
-.fila-historico { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--border); min-height: 44px; }
+.lista-historico { gap: 8px; }
+.fila-historico { display: flex; flex-direction: column; padding: 6px 0; min-height: 44px; }
 .fila-historico strong { font-size: 1.05rem; font-weight: 600; }
 .fila-historico .contador { font-size: .85rem; }
 .barra-historico { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
@@ -183,7 +183,7 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .ajustes-seccion > legend { flex-basis: 100%; }
 .ajustes-seccion > .boton.secundario { flex: 1 1 40%; }
 .ajustes-seccion .contador { font-size: .85rem; margin: 0; }
-.fila-seccion { display: flex; align-items: center; min-height: 56px; padding: 8px 4px; font-weight: 600; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--border); }
+.fila-seccion { display: flex; align-items: center; min-height: 56px; padding: 8px 4px; font-weight: 600; color: var(--fg); text-decoration: none; }
 .fila-seccion:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
 .ajustes .grupo { display: flex; flex-wrap: wrap; column-gap: 8px; }
 .ajustes .grupo legend { flex-basis: 100%; }
