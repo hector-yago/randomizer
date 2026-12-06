@@ -265,8 +265,8 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 | datos: documento de esquema más nuevo, error claro sin modificar nada | No cumple | `cargarEstado` lo sanea y reescribe; solo `importar` lo rechaza. #471 |
 | datos: copia automática antes de migrar, importar o restaurar y diaria (7) | Cumple | `src/core/copias.ts` (últimas 7 en `randomizer.copias`): `cargarEstado` copia antes de migrar, `Tienda.reemplazar` antes de importar o restaurar, `crearTienda` hace la diaria; Ajustes → Datos restaura. Tests en `copias.test.ts`. #472 |
 | datos: sanear descartando solo lo irrecuperable; lo derivable se calcula | Cumple | `sanear`; nivel y puntos son contadores, no indicadores reiniciables. |
-| errores: mensaje breve en castellano, sin trazas; sin `console.log` | Cumple | Sin `console.*` en `src/`. |
-| errores: no tragar excepciones | Parcial | `.catch(() => {})` en el registro del SW; el resto de `catch` vacíos llevan motivo. #473 |
+| errores: mensaje breve en castellano, sin trazas; sin `console.log` | Cumple | Sin `console.log` en `src/`; solo `console.warn` en el fallo de registro del SW. |
+| errores: no tragar excepciones | Cumple | El registro del SW avisa con `console.warn` si falla; el resto de `catch` vacíos llevan motivo. #473, #553 |
 | datos de usuario sin escapar en HTML | Cumple | `innerHTML` solo con cadenas fijas (`escenario.ts`, `iconos.ts`); el resto con `textContent`. |
 | js-plano: sin bundler ni `dependencies`, estructura `css/ js/ tests/ tools/` | No cumple | Vite, TypeScript y Vitest como `devDependencies`; `src/` y `scripts/`. EX-1 |
 | js-plano: pruebas con `node --test` y e2e por CDP | No cumple | Vitest y Playwright. EX-1 y EX-6 |
