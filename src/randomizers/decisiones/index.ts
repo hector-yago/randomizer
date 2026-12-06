@@ -38,6 +38,13 @@ function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; 
   return l;
 }
 
+function opcion(texto: string, valor: string): HTMLOptionElement {
+  const o = document.createElement('option');
+  o.textContent = texto;
+  o.value = valor;
+  return o;
+}
+
 function botonIcono(nombre: NombreIcono, etiqueta: string, clase: string, onclick: () => void): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
@@ -75,7 +82,7 @@ export const decisiones: Randomizer = {
     const opciones = document.createElement('textarea');
     opciones.rows = 4;
     const metodo = document.createElement('select');
-    for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
+    for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(opcion(ETIQUETA[m], m));
     const opcionDado = metodo.options[1];
     const tiradas = document.createElement('input');
     tiradas.type = 'number';
@@ -86,7 +93,7 @@ export const decisiones: Randomizer = {
     tiradas.step = '1';
     tiradas.value = '1';
     const modo = document.createElement('select');
-    modo.append(new Option('Secuencial (una detrás de otra)', 'secuencial'), new Option('Simultáneo (todas a la vez)', 'simultaneo'));
+    modo.append(opcion('Secuencial (una detrás de otra)', 'secuencial'), opcion('Simultáneo (todas a la vez)', 'simultaneo'));
     const campoModo = campo('Tiradas', modo);
     const verModo = (): void => {
       campoModo.hidden = !(Number(tiradas.value) >= 2);
