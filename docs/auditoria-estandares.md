@@ -79,7 +79,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | Contraste de texto normal ≥ 4,5:1 y grande ≥ 3:1 | Parcial | Medido: texto y `--muted` ≥ 5,8 en claro y oscuro; `--accent` 4,60–5,02. Falla `.boton.peligro-lleno` en oscuro (1,90). #422 |
 | Contraste de componentes (borde de campo y botón) ≥ 3:1 | No cumple | `--border` claro: 2,54 sobre superficie y 2,33 sobre fondo (oscuro 3,04 y 3,67 cumple). #421 (antes P-4) |
 | Tokens validados por `design-tokens.test.js` | No cumple | Sin test de contraste. #423 |
-| Anillo de foco visible, nunca `outline: none` | Cumple | `outline: 3px solid var(--fg)` en todos los controles; el grosor frente a la regla de iPhone se revisa en `buttons` (tarea 403, antes P-5). |
+| Anillo de foco visible, nunca `outline: none` | Cumple | `outline: 3px solid var(--foco)` en todos los controles (primario al 55 %, 3 px). |
 | Objetivo táctil 44×44 | Cumple | `src/estilos.css` (`.boton`, `.chip`, `.atajo`, `.icono-boton`, pestañas). |
 | Usable al 200 % de zoom, sin scroll horizontal; no se bloquea el zoom | No verificable | El viewport no bloquea el zoom y `npm run capturas` falla con scroll horizontal; el zoom al 200 % no se ha probado. Resto de px: #429 |
 | `prefers-reduced-motion` | Cumple | Regla CSS y `reducirMovimiento()`. |
@@ -117,7 +117,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 ### tema-claro-oscuro
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Sigue `prefers-color-scheme`; valores Auto / Claro / Oscuro; inicial Auto | Parcial | Funciona; la opción se llama «Sistema». #433 |
+| Sigue `prefers-color-scheme`; valores Auto / Claro / Oscuro; inicial Auto | Cumple | Ajustes → Apariencia ofrece Auto / Claro / Oscuro (`NOMBRE_TEMA` en `src/pantallas/ajustes.ts`); el valor interno sigue siendo `sistema`. |
 | Guardado por app | Cumple | En el documento `randomizer.estado`, `ajustes.tema`. |
 | `data-theme` con `light` / `dark` y `:root:not(...)` bajo `@media` | No cumple | Usa `data-tema` con `claro` / `oscuro`. #431 |
 | Tema manual aplicado antes de pintar | Cumple | Script en línea en `index.html` lee `ajustes.tema` de `localStorage` y fija `data-tema` antes del primer pintado; `main.ts` lo mantiene después. |
@@ -133,10 +133,10 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 |---|---|---|
 | Variantes principal, secundario y peligro; texto con verbo | Cumple | `.boton`, `.secundario`, `.peligro`; textos «Guardar cambios», «Vaciar histórico», «Borrar». |
 | Objetivos 44×44 con 8 px de separación; radio 12; peso 600 | Cumple | `.boton.secundario`, `.icono-boton`, `.acciones`. |
-| Botón principal de 44 px | No cumple | `.boton` principal con 56 px de alto y 220 px de ancho mínimo. #436 |
+| Botón principal de 44 px | Cumple | `.boton` principal con `min-height: 44px` y sin ancho mínimo (tarea 516). |
 | Botón flotante de 58 px, uno por pantalla | No cumple | No existe; Inicio se tira tocando la pieza. #435 (EX-3 obsoleta) |
 | Nada depende de `:hover`; ningún gesto es la única vía | Cumple | Sin `:hover` ni gestos. |
-| Foco: anillo de 3 px del primario al 55 % | No cumple | 3 px en `var(--fg)`. #437 (antes P-5) |
+| Foco: anillo de 3 px del primario al 55 % | Cumple | `outline: 3px solid var(--foco)` (`--foco` = `--accent` al 55 %), offset 2 px. #517 (antes P-5) |
 | Deshabilitado atenuado sin `title` del motivo | Cumple | `opacity: .6` y sin `title`. |
 | Acción en curso con indicador | No aplica | Las tiradas son síncronas y animadas; no hay operaciones largas. |
 
@@ -156,7 +156,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | Diálogo modal con fondo atenuado, Esc cierra, foco inicial en «Cancelar», acción principal a la derecha, verbo concreto, borrar en rojo | Cumple | `src/core/dialogo.ts` (`<dialog>` nativo). |
-| Hoja inferior de 92 %, radio superior 20 px | No cumple | Diálogo centrado de 380 px. #438 (antes P-6) |
+| Hoja inferior de 92 %, radio superior 20 px | Cumple | .dialogo (src/estilos.css): hoja inferior de 92 % de alto máximo, radio superior 20 px y zona segura; centrada desde 700 px. #438, #518 |
 | Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | Cumple | Borrar decisión, borrar del histórico y vaciar histórico se ejecutan y ofrecen «Deshacer» (`avisar` con acción, `restaurarRegistros`); importar y restaurar siguen confirmando. #439 |
 | Aviso centrado sobre las pestañas, `100vw − 32 px`, uno a la vez, `role="status"` | Cumple | `.aviso`, `src/core/aviso.ts`. |
 | Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | No cumple | 6 s y sin acción. #440, #439 (antes P-6) |
