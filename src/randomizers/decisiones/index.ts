@@ -97,7 +97,7 @@ export const decisiones: Randomizer = {
     tiradas.value = '1';
     const modo = document.createElement('select');
     modo.append(opcion(t('decisiones.modo.secuencial'), 'secuencial'), opcion(t('decisiones.modo.simultaneo'), 'simultaneo'));
-    const campoModo = campo(t('decisiones.campo.modo'), modo);
+    const campoModo = campo(t('decisiones.campo.modo'), modo, { clase: 'ancho-texto' });
     const verModo = (): void => {
       campoModo.hidden = !(Number(tiradas.value) >= 2);
     };
