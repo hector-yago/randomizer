@@ -321,14 +321,28 @@ export const decisiones: Randomizer = {
         botones[k].tabIndex = k === v ? 0 : -1;
       }
     }
+    const orden = Object.keys(SUBMENUS) as Vista[];
     for (const [k, t] of Object.entries(SUBMENUS) as Array<[Vista, string]>) {
       const b = boton(t, 'secundario', () => ir(k));
       b.setAttribute('role', 'tab');
+      b.id = `decisiones-tab-${k}`;
+      b.setAttribute('aria-controls', `decisiones-panel-${k}`);
+      b.addEventListener('keydown', (ev) => {
+        const paso = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+        if (!paso) return;
+        ev.preventDefault();
+        const destino = orden[(orden.indexOf(k) + paso + orden.length) % orden.length];
+        ir(destino);
+        botones[destino].focus();
+      });
+      vistas[k].id = `decisiones-panel-${k}`;
+      vistas[k].setAttribute('role', 'tabpanel');
+      vistas[k].setAttribute('aria-labelledby', b.id);
       botones[k] = b;
       barra.append(b);
     }
     el.append(barra, vistaCrear, vistaLista, vistaResultados);
     pintar();
-    ir('lista');
+    ir('crear');
   },
 };
