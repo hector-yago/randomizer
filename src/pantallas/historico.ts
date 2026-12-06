@@ -122,7 +122,12 @@ export const historico: Randomizer = {
     const estado = document.createElement('span');
     estado.setAttribute('aria-live', 'polite');
     const selector = document.createElement('select');
-    for (const n of TAMANOS) selector.append(new Option(String(n), String(n)));
+    for (const n of TAMANOS) {
+      const o = document.createElement('option');
+      o.value = String(n);
+      o.textContent = String(n);
+      selector.append(o);
+    }
     selector.addEventListener('change', () => {
       tamano = Number(selector.value);
       pagina = 1;
