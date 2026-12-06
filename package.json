@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "capturas": "node scripts/capturas.mjs",
-    "e2e": "node scripts/e2e-offline.mjs"
+    "e2e": "node scripts/e2e-offline.mjs",
+    "secretos": "node scripts/secretos.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

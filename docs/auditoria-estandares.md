@@ -120,7 +120,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | Sigue `prefers-color-scheme`; valores Auto / Claro / Oscuro; inicial Auto | Parcial | Funciona; la opción se llama «Sistema». #433 |
 | Guardado por app | Cumple | En el documento `randomizer.estado`, `ajustes.tema`. |
 | `data-theme` con `light` / `dark` y `:root:not(...)` bajo `@media` | No cumple | Usa `data-tema` con `claro` / `oscuro`. #431 |
-| Tema manual aplicado antes de pintar | No cumple | Se aplica desde `main.ts` tras montar el DOM. #432 (antes P-8) |
+| Tema manual aplicado antes de pintar | Cumple | Script en línea en `index.html` lee `ajustes.tema` de `localStorage` y fija `data-tema` antes del primer pintado; `main.ts` lo mantiene después. |
 | `theme-color` doble con `media` y `color-scheme` declarado | Cumple | `index.html`; `:root { color-scheme: light dark }`. |
 | Sin tema fijo | Cumple | — |
 
