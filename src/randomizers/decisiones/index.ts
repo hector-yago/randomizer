@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import type { Randomizer } from '../../core/tipos';
 import { avisar } from '../../core/aviso';
 import { icono, type NombreIcono } from '../../core/iconos';
@@ -13,8 +14,8 @@ import {
 } from './logica';
 
 type Vista = 'crear' | 'lista' | 'resultados';
-const SUBMENUS: Record<Vista, string> = { crear: 'Crear', lista: 'Lista', resultados: 'Resultados' };
-const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
+const SUBMENUS: Record<Vista, string> = { crear: t('decisiones.submenu.crear'), lista: t('decisiones.submenu.lista'), resultados: t('decisiones.submenu.resultados') };
+const ETIQUETA: Record<Metodo, string> = { moneda: t('decisiones.metodo.moneda'), dado: t('decisiones.metodo.dado') };
 
 /** Campo con etiqueta encima; `obligatorio` añade el asterisco (ux/label) y `ayuda` va como texto pequeño bajo el control. */
 function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; ayuda?: string; clase?: string } = {}): HTMLLabelElement {
@@ -24,7 +25,7 @@ function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; 
   if (o.obligatorio) {
     const a = document.createElement('span');
     a.setAttribute('aria-hidden', 'true');
-    a.textContent = ' *';
+    a.textContent = ` ${t('decisiones.obligatorio')}`;
     l.append(a);
     control.setAttribute('aria-required', 'true');
   }
@@ -67,9 +68,9 @@ function boton(texto: string, clase: string, onclick: () => void): HTMLButtonEle
 
 export const decisiones: Randomizer = {
   id: 'decisiones',
-  nombre: 'Decisiones',
+  nombre: t('decisiones.nombre'),
   icono: 'list',
-  descripcion: 'Decide al azar entre tus opciones',
+  descripcion: t('decisiones.descripcion'),
   montar(el) {
     let lista: Decision[] = almacen.leer().decisiones;
     let editando: string | null = null;
@@ -93,8 +94,8 @@ export const decisiones: Randomizer = {
     tiradas.step = '1';
     tiradas.value = '1';
     const modo = document.createElement('select');
-    modo.append(opcion('Secuencial (una detrás de otra)', 'secuencial'), opcion('Simultáneo (todas a la vez)', 'simultaneo'));
-    const campoModo = campo('Tiradas', modo);
+    modo.append(opcion(t('decisiones.modo.secuencial'), 'secuencial'), opcion(t('decisiones.modo.simultaneo'), 'simultaneo'));
+    const campoModo = campo(t('decisiones.campo.modo'), modo);
     const verModo = (): void => {
       campoModo.hidden = !(Number(tiradas.value) >= 2);
     };
@@ -103,7 +104,7 @@ export const decisiones: Randomizer = {
     const bloquearDado = (): void => {
       const libre = desbloqueada(almacen.leer().progreso, FUNCION_DADO);
       opcionDado.disabled = !libre;
-      opcionDado.textContent = libre ? ETIQUETA.dado : `${ETIQUETA.dado} (bloqueado)`;
+      opcionDado.textContent = libre ? ETIQUETA.dado : t('decisiones.metodo.dado-bloqueado', { metodo: ETIQUETA.dado });
     };
     almacen.suscribir(bloquearDado);
     bloquearDado();
@@ -113,8 +114,8 @@ export const decisiones: Randomizer = {
     error.setAttribute('role', 'alert');
     error.id = 'error-decisiones';
 
-    const guardarBtn = boton('Crear decisión', '', () => {});
-    const cancelar = boton('Cancelar edición', 'secundario', () => limpiar());
+    const guardarBtn = boton(t('decisiones.crear'), '', () => {});
+    const cancelar = boton(t('decisiones.cancelar'), 'secundario', () => limpiar());
     cancelar.hidden = true;
 
     const ultimo = document.createElement('p');
@@ -139,7 +140,7 @@ export const decisiones: Randomizer = {
     let filas: HTMLTableRowElement[] = [];
     const ths: HTMLTableCellElement[] = [];
     const botonesCab: HTMLButtonElement[] = [];
-    const TEXTOS_CAB = ['opción', 'veces'];
+    const TEXTOS_CAB = [t('decisiones.tabla.opcion'), t('decisiones.tabla.veces')];
     const pintarOrden = (): void => {
       const valor = (f: HTMLTableRowElement, col: number): string | number =>
         col === 1 ? Number(f.cells[1].textContent) : (f.cells[0].textContent ?? '');
@@ -218,7 +219,7 @@ export const decisiones: Randomizer = {
     const ul = document.createElement('ul');
     ul.className = 'lista';
 
-    const repetir = boton('Volver a reproducir', '', () => {
+    const repetir = boton(t('decisiones.repetir'), '', () => {
       const d = actual && lista.find((x) => x.id === actual!.id);
       if (d) void reproducir(d);
     });
@@ -251,7 +252,7 @@ export const decisiones: Randomizer = {
     };
     for (const c of ['titulo', 'opciones', 'metodo', 'tiradas', 'modo'] as CampoForm[]) controles()[c].addEventListener('blur', alSalir(c));
     const persistir = () => {
-      if (!almacen.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+      if (!almacen.cambiar((e) => ({ ...e, decisiones: lista }))) aviso(t('decisiones.error.guardar'));
     };
 
     function limpiar(): void {
@@ -261,7 +262,7 @@ export const decisiones: Randomizer = {
       tiradas.value = '1';
       modo.value = 'secuencial';
       verModo();
-      guardarBtn.textContent = 'Crear decisión';
+      guardarBtn.textContent = t('decisiones.crear');
       cancelar.hidden = true;
       aviso('');
     }
@@ -284,7 +285,7 @@ export const decisiones: Randomizer = {
     let actual: Decision | null = null;
     async function reproducir(d: Decision): Promise<void> {
       actual = d;
-      ultimo.textContent = '…';
+      ultimo.textContent = t('decisiones.tirando');
       ir('resultados');
       ul.querySelectorAll('button').forEach((b) => (b.disabled = true));
       repetir.disabled = true;
@@ -304,7 +305,7 @@ export const decisiones: Randomizer = {
         if (almacen.leer().ajustes.guardarHistorico) lista = registrar(lista, d.id, r);
         const hecho = d.metodo === 'moneda' ? { metodo: 'moneda' as const, valor: lado as 'cara' | 'cruz' } : { metodo: 'dado' as const, valor, caras: d.opciones.length };
         if (!registrarTirada({ origen: d.titulo, metodo: d.metodo, resultado: r, lote }, hecho, (e) => ({ ...e, decisiones: lista })))
-          aviso('No se pudo guardar: los datos se perderán al cerrar la app');
+          aviso(t('decisiones.error.guardar'));
         resultados.push(r);
       };
       if (simultaneo) {
@@ -320,7 +321,7 @@ export const decisiones: Randomizer = {
       }
       pintar();
       const v = n > 1 ? veredicto(d.opciones, resultados) : '';
-      ultimo.textContent = `${d.titulo}: ${resultados.join(' · ')}${v ? ` — ${v}` : ''}`;
+      ultimo.textContent = t('decisiones.resultado', { titulo: d.titulo, resultados: resultados.join(' · '), veredicto: v ? ` — ${v}` : '' });
       veredictoEl.textContent = v;
       veredictoEl.hidden = !v;
       navigator.vibrate?.(40);
@@ -338,8 +339,8 @@ export const decisiones: Randomizer = {
         const ic = icono('list');
         ic.setAttribute('aria-hidden', 'true');
         const frase = document.createElement('span');
-        frase.textContent = 'Aún no hay decisiones';
-        li.append(ic, frase, boton('Crear la primera', '', () => ir('crear')));
+        frase.textContent = t('decisiones.vacio');
+        li.append(ic, frase, boton(t('decisiones.crear-primera'), '', () => ir('crear')));
         ul.append(li);
         return;
       }
@@ -351,10 +352,10 @@ export const decisiones: Randomizer = {
         const acciones = document.createElement('div');
         acciones.className = 'acciones';
         acciones.append(
-          botonIcono('play', `Decidir: ${d.titulo}`, 'principal', async () => {
+          botonIcono('play', t('decisiones.accion.decidir', { titulo: d.titulo }), 'principal', async () => {
             await reproducir(d);
           }),
-          botonIcono('edit', `Editar: ${d.titulo}`, '', () => {
+          botonIcono('edit', t('decisiones.accion.editar', { titulo: d.titulo }), '', () => {
             editando = d.id;
             titulo.value = d.titulo;
             opciones.value = d.opciones.join('\n');
@@ -362,20 +363,20 @@ export const decisiones: Randomizer = {
             tiradas.value = String(numTiradas(d));
             modo.value = modoDe(d);
             verModo();
-            guardarBtn.textContent = 'Guardar cambios';
+            guardarBtn.textContent = t('decisiones.guardar-cambios');
             cancelar.hidden = false;
             aviso('');
             ir('crear');
             titulo.focus();
           }),
-          botonIcono('trash', `Eliminar: ${d.titulo}`, 'peligro', () => {
+          botonIcono('trash', t('decisiones.accion.eliminar', { titulo: d.titulo }), 'peligro', () => {
             const anterior = lista;
             lista = borrar(lista, d.id);
             if (editando === d.id) limpiar();
             persistir();
             pintar();
-            avisar(`«${d.titulo}» eliminada`, {
-              etiqueta: 'Deshacer',
+            avisar(t('decisiones.eliminada', { titulo: d.titulo }), {
+              etiqueta: t('comun.deshacer'),
               alHacer: () => {
                 lista = anterior;
                 persistir();
@@ -404,7 +405,7 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo('Título', titulo, { obligatorio: true, clase: 'ancho-texto' }), campo('Opciones', opciones, { obligatorio: true, ayuda: 'Una opción por línea', clase: 'ancho-texto' }), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
+    form.append(campo(t('decisiones.campo.titulo'), titulo, { obligatorio: true, clase: 'ancho-texto' }), campo(t('decisiones.campo.opciones'), opciones, { obligatorio: true, ayuda: t('decisiones.campo.opciones-ayuda'), clase: 'ancho-texto' }), campo(t('decisiones.campo.metodo'), metodo), campo(t('decisiones.campo.tiradas'), tiradas), campoModo, error, guardarBtn, cancelar);
 
     const vistaCrear = document.createElement('section');
     vistaCrear.append(form);
@@ -417,7 +418,7 @@ export const decisiones: Randomizer = {
     const barra = document.createElement('div');
     barra.className = 'submenus';
     barra.setAttribute('role', 'tablist');
-    barra.setAttribute('aria-label', 'Decisiones');
+    barra.setAttribute('aria-label', t('decisiones.nombre'));
     const botones = {} as Record<Vista, HTMLButtonElement>;
     function ir(v: Vista): void {
       for (const k of Object.keys(vistas) as Vista[]) {
@@ -427,8 +428,8 @@ export const decisiones: Randomizer = {
       }
     }
     const orden = Object.keys(SUBMENUS) as Vista[];
-    for (const [k, t] of Object.entries(SUBMENUS) as Array<[Vista, string]>) {
-      const b = boton(t, 'secundario', () => ir(k));
+    for (const [k, texto] of Object.entries(SUBMENUS) as Array<[Vista, string]>) {
+      const b = boton(texto, 'secundario', () => ir(k));
       b.setAttribute('role', 'tab');
       b.id = `decisiones-tab-${k}`;
       b.setAttribute('aria-controls', `decisiones-panel-${k}`);

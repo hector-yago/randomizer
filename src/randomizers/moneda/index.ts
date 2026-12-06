@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import type { Tirable } from '../../core/tipos';
 import { escenario } from '../../core/escenario';
 import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido } from '../../core/rapida';
@@ -6,8 +7,8 @@ import type { Lado } from './logica';
 
 export const moneda: Tirable = {
   id: 'moneda',
-  nombre: 'Moneda',
-  descripcion: 'Tirada rápida de moneda',
+  nombre: t('moneda.nombre'),
+  descripcion: t('moneda.descripcion'),
   acceso: NOMBRE_TIPO_ACCESO.moneda,
   montar(el) {
     escenario.mostrar('moneda');
@@ -16,10 +17,10 @@ export const moneda: Tirable = {
   bloqueo: () => null,
   sonido: (aj) => aj.sonidoMoneda,
   async tirar() {
-    const t = tirarRapido('moneda');
-    const v = aVisual('moneda', t.resultado) as Lado | 'canto';
+    const tirada = tirarRapido('moneda');
+    const v = aVisual('moneda', tirada.resultado) as Lado | 'canto';
     await escenario.moneda(v);
-    registrarTirada(t, { metodo: 'moneda', valor: v });
-    return `Moneda: ${t.resultado}`;
+    registrarTirada(tirada, { metodo: 'moneda', valor: v });
+    return t('moneda.resultado', { resultado: tirada.resultado });
   },
 };

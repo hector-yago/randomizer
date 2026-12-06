@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import type { Tirable } from '../../core/tipos';
 import { escenario } from '../../core/escenario';
 import { aVisual, NOMBRE_TIPO_ACCESO, tirarRapido } from '../../core/rapida';
@@ -7,20 +8,20 @@ import { desbloqueada } from '../../juego/logros';
 
 export const dado: Tirable = {
   id: 'dado',
-  nombre: 'Dado',
-  descripcion: 'Tirada rápida de dado (d6)',
+  nombre: t('dado.nombre'),
+  descripcion: t('dado.descripcion'),
   acceso: NOMBRE_TIPO_ACCESO.dado,
   montar(el) {
     escenario.mostrar('dado');
     el.append(escenario.el);
   },
-  bloqueo: (p) => (desbloqueada(p, FUNCION_DADO) ? null : 'Dado bloqueado (haz 3 tiradas)'),
+  bloqueo: (p) => (desbloqueada(p, FUNCION_DADO) ? null : t('dado.bloqueado')),
   sonido: (aj) => aj.sonidoDado,
   async tirar() {
-    const t = tirarRapido('dado');
-    const v = aVisual('dado', t.resultado) as number;
+    const tirada = tirarRapido('dado');
+    const v = aVisual('dado', tirada.resultado) as number;
     await escenario.dado(v);
-    registrarTirada(t, { metodo: 'dado', valor: v, caras: 6 });
-    return `Dado: ${t.resultado}`;
+    registrarTirada(tirada, { metodo: 'dado', valor: v, caras: 6 });
+    return t('dado.resultado', { resultado: tirada.resultado });
   },
 };

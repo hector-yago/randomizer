@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import { numero } from '../../core/numero';
 import { enteroEntre, generadorCripto, lote, type Generador } from '../../core/azar';
 import { añadir, crearAcumulador, type Acumulador } from '../../core/estadistica';
@@ -23,9 +24,9 @@ function entre(valor: number, { min, max }: { min: number; max: number }): boole
 /** Devuelve el mensaje de error (en español) o null si la configuración es válida. */
 export function validar(c: Partial<Config>): string | null {
   const { dados = DEFECTO.dados, caras = DEFECTO.caras, tiradas = DEFECTO.tiradas } = c;
-  if (!entre(dados, LIMITES.dados)) return `Los dados deben ser un entero de ${LIMITES.dados.min} a ${LIMITES.dados.max}`;
-  if (!entre(caras, LIMITES.caras)) return `Las caras deben ser un entero de ${LIMITES.caras.min} a ${LIMITES.caras.max}`;
-  if (!entre(tiradas, LIMITES.tiradas)) return `Las tiradas deben ser un entero de ${LIMITES.tiradas.min} a ${numero(LIMITES.tiradas.max)}`;
+  if (!entre(dados, LIMITES.dados)) return t('dado.error.dados', { min: LIMITES.dados.min, max: LIMITES.dados.max });
+  if (!entre(caras, LIMITES.caras)) return t('dado.error.caras', { min: LIMITES.caras.min, max: LIMITES.caras.max });
+  if (!entre(tiradas, LIMITES.tiradas)) return t('dado.error.tiradas', { min: LIMITES.tiradas.min, max: numero(LIMITES.tiradas.max) });
   return null;
 }
 

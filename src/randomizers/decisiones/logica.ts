@@ -1,3 +1,4 @@
+import { t } from '../../i18n/t';
 import { enteroEntre, generadorCripto, type Generador } from '../../core/azar';
 import { lanzar } from '../moneda/logica';
 
@@ -41,15 +42,15 @@ export type CampoForm = 'titulo' | 'opciones' | 'metodo' | 'tiradas' | 'modo';
 /** Primer error de validación (en español) y el campo al que pertenece, o null si los datos son válidos. */
 export function errorDe(d: Datos): { campo: CampoForm; mensaje: string } | null {
   const e = (campo: CampoForm, mensaje: string) => ({ campo, mensaje });
-  if (!d.titulo.trim()) return e('titulo', 'Escribe el título de la decisión');
-  if (d.titulo.trim().length > LIMITES.titulo) return e('titulo', `El título admite hasta ${LIMITES.titulo} caracteres`);
-  if (d.opciones.length < 2) return e('opciones', 'Escribe al menos dos opciones, una por línea');
-  if (d.opciones.length > LIMITES.opciones) return e('opciones', `Máximo ${LIMITES.opciones} opciones`);
-  if (d.opciones.some((o) => o.length > LIMITES.opcion)) return e('opciones', `Cada opción admite hasta ${LIMITES.opcion} caracteres`);
-  if (new Set(d.opciones.map((o) => o.toLowerCase())).size !== d.opciones.length) return e('opciones', 'Hay opciones repetidas');
-  if (d.metodo === 'moneda' && d.opciones.length !== 2) return e('metodo', 'La moneda necesita exactamente dos opciones; usa el dado para más');
-  if (!Number.isInteger(numTiradas(d)) || numTiradas(d) < 1 || numTiradas(d) > LIMITES.tiradas) return e('tiradas', `El número de tiradas va de 1 a ${LIMITES.tiradas}`);
-  if (modoDe(d) !== 'secuencial' && modoDe(d) !== 'simultaneo') return e('modo', 'Modo de tiradas no válido');
+  if (!d.titulo.trim()) return e('titulo', t('decisiones.error.titulo-vacio'));
+  if (d.titulo.trim().length > LIMITES.titulo) return e('titulo', t('decisiones.error.titulo-largo', { max: LIMITES.titulo }));
+  if (d.opciones.length < 2) return e('opciones', t('decisiones.error.pocas-opciones'));
+  if (d.opciones.length > LIMITES.opciones) return e('opciones', t('decisiones.error.muchas-opciones', { max: LIMITES.opciones }));
+  if (d.opciones.some((o) => o.length > LIMITES.opcion)) return e('opciones', t('decisiones.error.opcion-larga', { max: LIMITES.opcion }));
+  if (new Set(d.opciones.map((o) => o.toLowerCase())).size !== d.opciones.length) return e('opciones', t('decisiones.error.repetidas'));
+  if (d.metodo === 'moneda' && d.opciones.length !== 2) return e('metodo', t('decisiones.error.moneda-dos'));
+  if (!Number.isInteger(numTiradas(d)) || numTiradas(d) < 1 || numTiradas(d) > LIMITES.tiradas) return e('tiradas', t('decisiones.error.tiradas', { max: LIMITES.tiradas }));
+  if (modoDe(d) !== 'secuencial' && modoDe(d) !== 'simultaneo') return e('modo', t('decisiones.error.modo'));
   return null;
 }
 
@@ -98,7 +99,7 @@ export function lideres(opciones: string[], resultados: string[]): string[] {
 export function veredicto(opciones: string[], resultados: string[]): string {
   const l = lideres(opciones, resultados);
   if (l.length === 0) return '';
-  return l.length === 1 ? `Gana: ${l[0]}` : `Empate: ${l.join(' y ')}`;
+  return l.length === 1 ? t('decisiones.veredicto.gana', { opcion: l[0] }) : t('decisiones.veredicto.empate', { opciones: l.join(t('decisiones.veredicto.y')) });
 }
 
 /** Anota el resultado al principio del historial (máximo LIMITES.historial). */
