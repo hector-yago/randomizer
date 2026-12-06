@@ -1,6 +1,7 @@
 {
   "name": "La suerte está echada",
   "short_name": "Suerte echada",
+  "id": "./",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

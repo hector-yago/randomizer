@@ -33,7 +33,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | README explica la instalación en iPhone | Cumple | `README.md`, «Instalar en iPhone». |
 | Prueba manual en iPhone real al tocar manifest, SW o almacenamiento | No verificable | Sin registro de prueba en iPhone. |
 | Manifest: `name`, `short_name`, `start_url`, `scope` relativos, `display: standalone`, `theme_color`, `background_color` | Cumple | `public/manifest.webmanifest`. |
-| Manifest: `id` | No cumple | Falta. #411 (antes P-3) |
+| Manifest: `id` | Cumple | `public/manifest.webmanifest`: `"id": "./"` (relativo, resuelto contra `start_url`). #491 |
 | Iconos 192 y 512 `any`, 512 `maskable` y SVG | Cumple | `public/manifest.webmanifest`: `cara-192`, `cara-512`, `cara-512-maskable` y `cara.svg` (`npm run icons`). |
 | `index.html`: `viewport-fit=cover`, `apple-touch-icon` | Cumple | `index.html`. |
 | `index.html`: `theme-color` por esquema claro y oscuro | Cumple | Dos metas con `media`. Antes: #343 |
