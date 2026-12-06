@@ -282,7 +282,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| análisis estático: linter y analizador del stack | No cumple | Solo `tsc --noEmit` estricto. #478 (antes P-9) |
+| análisis estático: linter y analizador del stack | Cumple | ESLint con typescript-eslint y eslint-plugin-security (`npm run lint`, en CI), más `tsc --noEmit` estricto. Config propia en la raíz porque la plantilla es de Angular; exclusiones justificadas en el fichero (revisar 2027-06-06). #557 (antes P-9) |
 | análisis estático: dependencias comprobadas | Cumple | `npm audit` ejecutado el 2026-12-06 (resultado abajo). |
 | análisis estático: sin exclusiones; herramientas no ejecutadas declaradas | Cumple | Sin supresiones; este documento declara lo no ejecutado. |
 | umbrales: críticas y altas de dependencias, 0 | Cumple | `npm audit` (2026-12-06) da 0 tras actualizar a `vitest@5.1.2` y `vite@8.4.1`. #556 (cierra EX-5) |

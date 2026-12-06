@@ -13,6 +13,7 @@ npm install
 npm run dev        # servidor local (npm start es equivalente)
 npm test           # Vitest
 npm run build      # typecheck + dist/ (incluye sw.js con precache)
+npm run lint       # ESLint (typescript-eslint + eslint-plugin-security), sin avisos
 npm run preview    # sirve dist/
 npm run icons      # regenera los iconos de public/icons
 npm run version:sync  # sincroniza los derivados de la versión con package.json

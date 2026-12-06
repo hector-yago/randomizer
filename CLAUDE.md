@@ -15,6 +15,7 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 
 ## Comandos
 - `npm run dev` / `npm run build` (typecheck + dist) / `npm run preview`.
+- `npm run lint`: ESLint (`eslint.config.mjs`, typescript-eslint + eslint-plugin-security); exclusiones justificadas dentro del fichero, revisar 2027-06-06.
 - `npm run capturas [-- pantalla…]`: Playwright (Edge del sistema, `PW_CANAL` para cambiarlo) sobre `dist`; guarda capturas a 320/375/430 en `capturas/` y falla si hay scroll a 375x667. Ejecutar tras `build`.
 - `npm run e2e`: Playwright sirve `dist` (escucha en 127.0.0.1, se visita como localhost), deja que el service worker se instale, corta la red y comprueba que la app carga, tira y comprueba que la tirada rápida no entra en el histórico. Ejecutar tras `build`.
 

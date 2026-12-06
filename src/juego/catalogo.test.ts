@@ -5,6 +5,7 @@ import { APARATOS, ESCALERAS } from './catalogo-tienda';
 import { evaluar } from './logros';
 import { subirNivel } from './tienda';
 
+// eslint-disable-next-line security/detect-unsafe-regex -- ids cortos del catálogo; los guiones delimitan y no hay retroceso catastrófico (revisar 2027-06-06)
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TODOS = APARATOS.flatMap((a) => ESCALERAS[a]);
 

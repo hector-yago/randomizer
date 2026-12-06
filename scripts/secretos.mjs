@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const PATRONES = [
-  ['Clave privada', /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/],
+  ['Clave privada', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['AWS access key', /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
   ['Token de GitHub', /\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{50,}\b/],
   ['Token de Slack', /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/],
