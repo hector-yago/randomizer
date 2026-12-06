@@ -17,9 +17,9 @@ const SUBMENUS: Record<Vista, string> = { crear: 'Crear', lista: 'Lista', result
 const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
 
 /** Campo con etiqueta encima; `obligatorio` añade el asterisco (ux/label) y `ayuda` va como texto pequeño bajo el control. */
-function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; ayuda?: string } = {}): HTMLLabelElement {
+function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; ayuda?: string; clase?: string } = {}): HTMLLabelElement {
   const l = document.createElement('label');
-  l.className = 'campo ancho-total';
+  l.className = `campo ${o.clase ?? ''}`.trim();
   l.append(texto);
   if (o.obligatorio) {
     const a = document.createElement('span');
@@ -79,6 +79,7 @@ export const decisiones: Randomizer = {
     const opcionDado = metodo.options[1];
     const tiradas = document.createElement('input');
     tiradas.type = 'number';
+    tiradas.classList.add('ancho');
     tiradas.inputMode = 'numeric';
     tiradas.min = '1';
     tiradas.max = String(LIMITES.tiradas);
@@ -349,7 +350,7 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo('Título', titulo, { obligatorio: true }), campo('Opciones', opciones, { obligatorio: true, ayuda: 'Una opción por línea' }), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
+    form.append(campo('Título', titulo, { obligatorio: true, clase: 'ancho-texto' }), campo('Opciones', opciones, { obligatorio: true, ayuda: 'Una opción por línea', clase: 'ancho-texto' }), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
     const vistaCrear = document.createElement('section');
     vistaCrear.append(form);
