@@ -1,4 +1,4 @@
-﻿# Auditoría de estándares
+# Auditoría de estándares
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Primera auditoría: 2026-12-05 sobre la app 0.4.0 (entonces «A Suertes»; tarea 336). Perfil: PWA (`perfiles/web-spa`).
@@ -31,7 +31,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | README explica la instalación en iPhone | Cumple | `README.md`, «Instalar en iPhone». |
-| Prueba manual en iPhone real al tocar manifest, SW o almacenamiento | No verificable | Sin registro de prueba en iPhone. |
+| Prueba manual en iPhone real al tocar manifest, SW o almacenamiento | No verificable | Plan en `docs/plan-pruebas.md`; el registro de ejecución sigue sin ninguna prueba en iPhone real. |
 | Manifest: `name`, `short_name`, `start_url`, `scope` relativos, `display: standalone`, `theme_color`, `background_color` | Cumple | `public/manifest.webmanifest`. |
 | Manifest: `id` | Cumple | `public/manifest.webmanifest`: `"id": "./"` (relativo, resuelto contra `start_url`). #491 |
 | Iconos 192 y 512 `any`, 512 `maskable` y SVG | Cumple | `public/manifest.webmanifest`: `cara-192`, `cara-512`, `cara-512-maskable` y `cara.svg` (`npm run icons`). |
@@ -199,7 +199,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | Diseñar para 375 y comprobar 320 y 430, sin scroll horizontal | Cumple | `npm run capturas` mide 320/375/430 y apaisado y falla con scroll horizontal. |
-| Probar en iPhone real | No verificable | Sin registro. |
+| Probar en iPhone real | No verificable | Plan en `docs/plan-pruebas.md`; registro sin ejecuciones. |
 | Vista apaisada reorganizada, nada oculto | Cumple | `@media (orientation: landscape)`. |
 | Cuatro estados por vista | Parcial | Vacío con icono, frase y acción; error con texto; sin carga ni operaciones largas. |
 | Error con qué pasó y qué hacer, en castellano, sin trazas | Cumple | «No se pudo guardar: los datos se perderán al cerrar la app». |
@@ -271,7 +271,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 | js-plano: sin bundler ni `dependencies`, estructura `css/ js/ tests/ tools/` | No cumple | Vite, TypeScript y Vitest como `devDependencies`; `src/` y `scripts/`. EX-1 |
 | js-plano: pruebas con `node --test` y e2e por CDP | No cumple | Vitest y Playwright. EX-1 y EX-6 |
 | js-plano: scripts `start`, `test`, `icons`, `version:sync` | Parcial | Faltan `start` y `version:sync`. #474 |
-| js-plano: Node fijado en `engines` | No cumple | No hay `engines`; solo el workflow fija Node 22. #475 |
+| js-plano: Node fijado en `engines` | Cumple | `package.json` fija `engines.node` en `>=22 <23`, igual que el workflow. #555 |
 | js-plano: servidor local con lista blanca, `nosniff`, `no-cache` y solo `127.0.0.1` | No cumple | `scripts/servidor.mjs` en `localhost` sin cabeceras. #476 (conflicto con `web-spa/general.md`) |
 | js-plano: lógica en módulos puros y DOM aparte | Cumple | `src/core`, `src/juego` y `logica.ts` sin DOM; pantallas aparte. |
 | js-plano: fichero nuevo fuera del shell del SW | Cumple | Lista generada del bundle y de `public/`, con test. |
@@ -293,7 +293,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | pruebas: negativos y límites en la entrada | Cumple | `intercambio.test.ts`, `logica.test.ts` (validación, límites, fichero enorme). |
 | pruebas: e2e sin dependencias por CDP | No cumple | Playwright. EX-6 |
 | pruebas: test del shell del SW | Cumple | `src/sw/generar.test.ts`. Antes: #346 |
-| pruebas: plan de pruebas manual del iPhone | No cumple | No existe. #480 |
+| pruebas: plan de pruebas manual del iPhone | Cumple | `docs/plan-pruebas.md`: casos IP-01 a IP-08 con pasos y registro de ejecución. |
 | revisión de código: cambios pequeños, un propósito | Cumple | Un commit por tarea. |
 | revisión independiente en cambios no triviales | No verificable | No consta. |
 | privacidad: datos solo en el dispositivo, sin envío | Cumple | Sin red salvo la carga de la propia app. |
@@ -324,10 +324,10 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 | versionado: SemVer 0.x y versión en un solo fichero | Cumple | `package.json` 0.18.1; ningún otro fichero repite el número salvo el historial de esquema. |
 | versionado: `estándares: vX.Y.Z` subido con la app | No cumple | `estándares: v1`. #416 |
 | versionado web: derivados con `npm run version:sync` | No cumple | No existe el script; la versión y la caché del SW se derivan en el build. #474 |
-| versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Sin registro. #480 |
+| versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Plan en `docs/plan-pruebas.md`; registro sin ejecuciones. |
 | docs/adr: ADR por decisión, ruta, secciones, estados y origen | Cumple | 0001-0003 con Estado, Fecha, Origen, Contexto, Opciones, Decisión y Consecuencias. |
 | docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |
-| docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Ninguno existe. #487 (requisitos), #488 (informe) y #480 (plan de pruebas) |
+| docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Existe `plan-pruebas.md` (solo iPhone manual); faltan `requisitos.md` (#487) e informe de seguridad (#488). |
 | docs/readme: secciones de la plantilla y «qué no hace» | No cumple | #485 |
 | docs/readme: comandos y estructura reales | Parcial | Describe un aleatorizador por pestaña y `#dado`. #486; ver #417 para `CLAUDE.md` |
 

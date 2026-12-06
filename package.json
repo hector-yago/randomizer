@@ -3,8 +3,12 @@
   "private": true,
   "version": "0.18.1",
   "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "scripts": {
     "dev": "vite",
+    "start": "vite",
     "icons": "node scripts/gen-icons.mjs",
     "iconos": "node scripts/gen-iconos.mjs",
     "build": "tsc --noEmit && vite build",
@@ -13,7 +17,8 @@
     "test": "vitest run",
     "capturas": "node scripts/capturas.mjs",
     "e2e": "node scripts/e2e-offline.mjs",
-    "secretos": "node scripts/secretos.mjs"
+    "secretos": "node scripts/secretos.mjs",
+    "version:sync": "node scripts/version-sync.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
