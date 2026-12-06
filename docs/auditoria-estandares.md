@@ -176,7 +176,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Filas de lista en contenedor; título en 600 y dato debajo; acción a la derecha; `overflow-wrap: anywhere` | Cumple | `.fila-historico`, `.texto-historico`. |
 | Fila de 60 px mínimo | Cumple | `.fila-historico` `min-height: 60px`. #525 |
 | Paginación solo con más de 10 filas, página de 10 y selector | No cumple | «Ver más» tras 6 filas. #446 |
-| Ordenación, cebra, cabecera y relleno de `tablas/web.md` | No cumple | `.tabla-resultados`. #447 |
+| Ordenación, cebra, cabecera y relleno de `tablas/web.md` | Cumple | `.tabla-resultados`: orden por cabecera con flecha, cebra, cabecera fija en minúsculas, 8 px y 0,875 rem. #447, #527 |
 | Acciones por fila con icono, ayuda y confirmación al destruir | Cumple | `borrar` con `aria-label`, `title` y `confirmar`. |
 | Tabla vacía con frase accionable | Parcial | Frase sin acción. #449 |
 | Búsqueda y filtros con más de 10 filas | No cumple | El histórico admite hasta 500 registros sin búsqueda ni filtro. #457 |

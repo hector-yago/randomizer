@@ -256,7 +256,12 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .rejilla-escenas.multi .escena { transform: scale(.6); }
 .tabla-resultados { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .tabla-resultados caption { font-weight: 600; padding-bottom: 4px; text-align: left; }
-.tabla-resultados th, .tabla-resultados td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.tabla-resultados th, .tabla-resultados td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+.tabla-resultados { font-size: .875rem; }
+.tabla-resultados th { position: sticky; top: 0; z-index: 1; font-weight: 600; background: var(--surface); }
+.tabla-resultados tbody tr:nth-child(even) { background: var(--bg); }
+.tabla__orden { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.tabla__orden:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .tabla-resultados th:first-child, .tabla-resultados td:first-child { width: 4.5rem; }
 
 /* Hoja inferior (ux/dialogos/movil): 92 % de alto máximo, radio superior 20 px, zona segura; centrada desde 700 px. */
