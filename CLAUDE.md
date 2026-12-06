@@ -1,7 +1,8 @@
 # randomizer
-perfil: PWA
+perfil: web-spa
 stack: TypeScript + Vite sin framework (EX-1)
-estándares: v1
+estándares: v0.18.1
+tipo: nuevo · contexto: personal
 
 PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en GitHub Pages.
 
