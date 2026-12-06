@@ -27,3 +27,4 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 ## Excepciones (detalle en `docs/auditoria-estandares.md`)
 - EX-1 Stack propio (no `js-plano` ni `angular-typescript`): TypeScript + Vite + Vitest.
 - EX-6 e2e con Playwright en vez de CDP sin dependencias (#347).
+- EX-7 Identificadores y rutas en castellano (dominio en castellano; #539).
