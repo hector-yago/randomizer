@@ -55,7 +55,8 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
 @media (prefers-reduced-motion: reduce) { .pieza, .boton { transition: none !important; } .boton:active { transform: none; } }
 .dado { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .formulario { display: flex; gap: 16px; }
-.campo { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: var(--muted); }
+.campo .ayuda { font-size: .875rem; font-weight: 400; }
 .campo input {
   width: 110px; min-height: 48px; padding: 8px 12px; font-size: 1.25rem; text-align: center;
   color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radio-ctl);
@@ -67,6 +68,7 @@ h2 { margin: 0 0 16px; font-size: 1.25rem; font-weight: 600; text-align: center;
   color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radio-ctl); cursor: pointer;
 }
 .error { color: var(--peligro); margin: 0; min-height: 1.4em; text-align: center; }
+.campo input[aria-invalid='true'], .campo select[aria-invalid='true'], .campo textarea[aria-invalid='true'] { border-color: var(--peligro); }
 .formulario { flex-wrap: wrap; justify-content: center; }
 .campo input.ancho { width: 150px; }
 .progreso { display: flex; align-items: center; gap: 12px; width: 100%; }

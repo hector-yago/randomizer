@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { borrar, cargar, CLAVE, crear, editar, guardar, jugar, limpiarOpciones, registrar, validar, veredicto, type Decision } from './logica';
+import { borrar, cargar, CLAVE, crear, editar, guardar, jugar, errorDe, limpiarOpciones, registrar, validar, veredicto, type Decision } from './logica';
 
 const base = { titulo: 'Comer fuera', opciones: ['Sí', 'No'], metodo: 'moneda' as const };
 const gen = (...bytes: number[]) => {
@@ -10,6 +10,15 @@ const memoria = () => {
   const m = new Map<string, string>();
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
 };
+
+describe('errorDe', () => {
+  it('indica el campo del error', () => {
+    expect(errorDe(base)).toBeNull();
+    expect(errorDe({ ...base, titulo: ' ' })?.campo).toBe('titulo');
+    expect(errorDe({ ...base, opciones: ['Sí'] })?.campo).toBe('opciones');
+    expect(errorDe({ ...base, tiradas: 99 })?.campo).toBe('tiradas');
+  });
+});
 
 describe('validar', () => {
   it('acepta datos correctos', () => expect(validar(base)).toBeNull());

@@ -8,18 +8,33 @@ import { FUNCION_DADO } from '../../juego/catalogo-logros';
 import { desbloqueada } from '../../juego/logros';
 import { registrarTirada } from '../../core/tirada';
 import {
-  borrar, crear, editar, jugar, limpiarOpciones, LIMITES, modoDe, numTiradas, registrar, validar, veredicto,
-  type Decision, type Metodo, type Modo,
+  borrar, crear, editar, jugar, errorDe, limpiarOpciones, LIMITES, modoDe, numTiradas, registrar, veredicto,
+  type CampoForm, type Decision, type Metodo, type Modo,
 } from './logica';
 
 type Vista = 'crear' | 'lista' | 'resultados';
 const SUBMENUS: Record<Vista, string> = { crear: 'Crear', lista: 'Lista', resultados: 'Resultados' };
 const ETIQUETA: Record<Metodo, string> = { moneda: 'Moneda (2 opciones)', dado: 'Dado (2 o más opciones)' };
 
-function campo(texto: string, control: HTMLElement): HTMLLabelElement {
+/** Campo con etiqueta encima; `obligatorio` añade el asterisco (ux/label) y `ayuda` va como texto pequeño bajo el control. */
+function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; ayuda?: string } = {}): HTMLLabelElement {
   const l = document.createElement('label');
   l.className = 'campo ancho-total';
-  l.append(texto, control);
+  l.append(texto);
+  if (o.obligatorio) {
+    const a = document.createElement('span');
+    a.setAttribute('aria-hidden', 'true');
+    a.textContent = ' *';
+    l.append(a);
+    control.setAttribute('aria-required', 'true');
+  }
+  l.append(control);
+  if (o.ayuda) {
+    const h = document.createElement('small');
+    h.className = 'ayuda';
+    h.textContent = o.ayuda;
+    l.append(h);
+  }
   return l;
 }
 
@@ -59,7 +74,6 @@ export const decisiones: Randomizer = {
     titulo.autocomplete = 'off';
     const opciones = document.createElement('textarea');
     opciones.rows = 4;
-    opciones.placeholder = 'Una opción por línea';
     const metodo = document.createElement('select');
     for (const m of ['moneda', 'dado'] as Metodo[]) metodo.append(new Option(ETIQUETA[m], m));
     const opcionDado = metodo.options[1];
@@ -159,13 +173,32 @@ export const decisiones: Randomizer = {
     });
     repetir.hidden = true;
 
-    const aviso = (m: string): void => {
+    const controles = (): Record<CampoForm, HTMLElement> => ({ titulo, opciones, metodo, tiradas, modo });
+    const etiquetaDe = (c: HTMLElement): HTMLElement => c.parentElement as HTMLElement;
+    // Muestra el mensaje bajo el campo indicado (borde de peligro) o, sin campo, al final del formulario.
+    const aviso = (m: string, campo?: CampoForm): void => {
       error.textContent = m;
-      for (const c of [titulo, opciones, metodo, tiradas, modo]) {
-        if (m) c.setAttribute('aria-describedby', error.id);
-        else c.removeAttribute('aria-describedby');
+      const todos = controles();
+      for (const c of Object.values(todos)) {
+        c.removeAttribute('aria-describedby');
+        c.removeAttribute('aria-invalid');
+      }
+      if (m && campo) {
+        etiquetaDe(todos[campo]).after(error);
+        todos[campo].setAttribute('aria-invalid', 'true');
+        todos[campo].setAttribute('aria-describedby', error.id);
+      } else {
+        guardarBtn.before(error);
       }
     };
+    const datosForm = () => ({ titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo, tiradas: Number(tiradas.value), modo: (Number(tiradas.value) >= 2 ? modo.value : 'secuencial') as Modo });
+    // Al salir de un campo se valida ese campo; el error de otro campo no se toca.
+    const alSalir = (campo: CampoForm) => (): void => {
+      const e = errorDe(datosForm());
+      if (e && e.campo === campo) aviso(e.mensaje, campo);
+      else if (controles()[campo].getAttribute('aria-invalid')) aviso('');
+    };
+    for (const c of ['titulo', 'opciones', 'metodo', 'tiradas', 'modo'] as CampoForm[]) controles()[c].addEventListener('blur', alSalir(c));
     const persistir = () => {
       if (!almacen.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');
     };
@@ -183,9 +216,13 @@ export const decisiones: Randomizer = {
     }
 
     function enviar(): void {
-      const datos = { titulo: titulo.value, opciones: limpiarOpciones(opciones.value), metodo: metodo.value as Metodo, tiradas: Number(tiradas.value), modo: (Number(tiradas.value) >= 2 ? modo.value : 'secuencial') as Modo };
-      const e = validar(datos);
-      if (e) return aviso(e);
+      const datos = datosForm();
+      const e = errorDe(datos);
+      if (e) {
+        aviso(e.mensaje, e.campo);
+        controles()[e.campo].focus();
+        return;
+      }
       lista = editando ? editar(lista, editando, datos) : crear(lista, datos, crypto.randomUUID());
       persistir();
       limpiar();
@@ -312,7 +349,7 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo('Título', titulo), campo('Opciones', opciones), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
+    form.append(campo('Título', titulo, { obligatorio: true }), campo('Opciones', opciones, { obligatorio: true, ayuda: 'Una opción por línea' }), campo('Método', metodo), campo('Número de tiradas (1 a 10)', tiradas), campoModo, error, guardarBtn, cancelar);
 
     const vistaCrear = document.createElement('section');
     vistaCrear.append(form);

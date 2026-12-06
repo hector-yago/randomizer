@@ -136,7 +136,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Botón principal de 44 px | Cumple | `.boton` principal con `min-height: 44px` y sin ancho mínimo (tarea 516). |
 | Botón flotante de 58 px, uno por pantalla | No cumple | No existe; Inicio se tira tocando la pieza. #435 (EX-3 obsoleta) |
 | Nada depende de `:hover`; ningún gesto es la única vía | Cumple | Sin `:hover` ni gestos. |
-| Foco: anillo de 3 px del primario al 55 % | Cumple | `outline: 3px solid var(--foco)` (`--foco` = `--accent` al 55 %), offset 2 px. #517 (antes P-5) |
+| Foco: anillo de 3 px del primario al 55 % | Cumple | `outline: 3px solid var(--foco)` (`--foco` = `--accent` al 55 %), offset 2 px. #517 (antes P-5). Aviso: en tema claro el anillo contrasta ~2,2:1 con el fondo (< 3:1 de WCAG 1.4.11); lo fija la regla. |
 | Deshabilitado atenuado sin `title` del motivo | Cumple | `opacity: .6` y sin `title`. |
 | Acción en curso con indicador | No aplica | Las tiradas son síncronas y animadas; no hay operaciones largas. |
 
@@ -145,11 +145,16 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 |---|---|---|
 | Alto 44 y fuente ≥ 16 px; radio 10; borde 1 px | Cumple | `.panel .campo input` 44 px; select/textarea 48 px. |
 | Selectores nativos; teclado correcto; sin autofoco al abrir | Cumple | `<select>` y `type="number"`; el foco solo se mueve al editar. |
-| Error con borde de peligro y validación al salir del campo | No cumple | Solo texto y valida al enviar. #441 |
+| Error con borde de peligro y validación al salir del campo | Cumple | `aria-invalid` con borde `--peligro`, mensaje bajo el campo y validación en `blur` y al enviar (`decisiones/index.ts`). |
 | Ancho según el contenido, sin 100 % por defecto | No cumple | `.campo.ancho-total`. #442 |
 | Etiqueta encima, `<label>` asociado, sin dos puntos | Cumple | `label.campo`. |
+<<<<<<< Updated upstream
 | Obligatorios con asterisco; ayuda bajo el campo, no en el placeholder | No cumple | #443 |
 | Textarea móvil: 4 filas fijas, sin atajo de envío, fuente ≥ 16 px | Cumple | `rows=4` en `decisiones/index.ts`; `ux/textarea/movil.md`. |
+=======
+| Obligatorios con asterisco; ayuda bajo el campo, no en el placeholder | Cumple | `campo()` añade `*` (aria-hidden + `aria-required`) y `small.ayuda` bajo el control; etiquetas en `--muted`. |
+| Textarea de 3 a 12 filas y Ctrl+Intro | No cumple | `rows=4` fijo. #444 |
+>>>>>>> Stashed changes
 | Fuente de la app en textarea | Cumple | `font: inherit`. |
 
 ### dialogos y notificaciones
