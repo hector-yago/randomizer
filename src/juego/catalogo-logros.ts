@@ -30,6 +30,6 @@ export const LOGROS: readonly DefLogro[] = [
     condicion: { contador: 'caras', objetivo: 3 },
     recompensa: { desbloquea: { tipo: 'articulo', id: 'diseno-2', nombre: 'el diseño 2 de moneda' } },
   },
-  { id: 'canto', nombre: '¡De canto!', descripcion: 'Que una moneda caiga de canto', categoria: 'Moneda', condicion: { contador: 'cantos', objetivo: 1 }, recompensa: { puntos: 500 } },
+  { id: 'canto', nombre: 'De canto', descripcion: 'Que una moneda caiga de canto', categoria: 'Moneda', condicion: { contador: 'cantos', objetivo: 1 }, recompensa: { puntos: 500 } },
   { id: 'tres-seises', nombre: 'Seis de la suerte', descripcion: 'Saca 3 seises con el dado', categoria: 'Dado', condicion: { contador: 'seises', objetivo: 3 }, recompensa: { puntos: 100 } },
 ];

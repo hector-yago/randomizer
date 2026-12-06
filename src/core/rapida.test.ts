@@ -12,7 +12,7 @@ describe('tirada rápida', () => {
   });
   it('la moneda da cara, cruz o canto', () => {
     const r = tirarRapido('moneda');
-    expect(['Cara', 'Cruz', '¡De canto!']).toContain(r.resultado);
+    expect(['Cara', 'Cruz', 'De canto']).toContain(r.resultado);
     expect(r.metodo).toBe('moneda');
   });
   it('es determinista con un generador fijo', () => {

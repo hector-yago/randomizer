@@ -4,7 +4,7 @@ import { lanzarMoneda, type Resultado } from '../randomizers/moneda/logica';
 
 export type Tipo = 'moneda' | 'dado';
 export const CARAS_RAPIDO = 6;
-export const NOMBRE_LADO: Record<Resultado, string> = { cara: 'Cara', cruz: 'Cruz', canto: '¡De canto!' };
+export const NOMBRE_LADO: Record<Resultado, string> = { cara: 'Cara', cruz: 'Cruz', canto: 'De canto' };
 
 /** Tirada rápida sin decisión: una moneda o un dado de 6 caras. */
 export function tirarRapido(tipo: Tipo, gen: Generador = generadorCripto): Pick<Registro, 'origen' | 'metodo' | 'resultado'> {

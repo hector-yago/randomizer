@@ -12,6 +12,6 @@ export function registrarTirada(registro: Omit<Registro, 'fecha'>, hecho: Hecho,
     logros = r.nuevos.map((l) => [l.nombre, textoRecompensa(l)].filter(Boolean).join(': '));
     return r.estado;
   });
-  if (logros.length) avisar(`¡Logro desbloqueado! ${logros.join(' · ')}`);
+  if (logros.length) avisar(`Logro desbloqueado: ${logros.join(' · ')}`);
   return ok;
 }
