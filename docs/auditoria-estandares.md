@@ -149,7 +149,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Ancho según el contenido, sin 100 % por defecto | No cumple | `.campo.ancho-total`. #442 |
 | Etiqueta encima, `<label>` asociado, sin dos puntos | Cumple | `label.campo`. |
 | Obligatorios con asterisco; ayuda bajo el campo, no en el placeholder | No cumple | #443 |
-| Textarea de 3 a 12 filas y Ctrl+Intro | No cumple | `rows=4` fijo. #444 |
+| Textarea móvil: 4 filas fijas, sin atajo de envío, fuente ≥ 16 px | Cumple | `rows=4` en `decisiones/index.ts`; `ux/textarea/movil.md`. |
 | Fuente de la app en textarea | Cumple | `font: inherit`. |
 
 ### dialogos y notificaciones
@@ -159,7 +159,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Hoja inferior de 92 %, radio superior 20 px | Cumple | .dialogo (src/estilos.css): hoja inferior de 92 % de alto máximo, radio superior 20 px y zona segura; centrada desde 700 px. #438, #518 |
 | Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | Cumple | Borrar decisión, borrar del histórico y vaciar histórico se ejecutan y ofrecen «Deshacer» (`avisar` con acción, `restaurarRegistros`); importar y restaurar siguen confirmando. #439 |
 | Aviso centrado sobre las pestañas, `100vw − 32 px`, uno a la vez, `role="status"` | Cumple | `.aviso`, `src/core/aviso.ts`. |
-| Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | No cumple | 6 s y sin acción. #440, #439 (antes P-6) |
+| Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | Cumple | `DURACION_MS` = 8 s en `src/core/aviso.ts`; `.aviso-accion` de 44 px; los errores van en línea con `role="alert"`. #440, #439, #520 (antes P-6) |
 | Sin notificaciones del sistema | Cumple | No se usan. |
 
 ### menu y tabs
