@@ -12,7 +12,9 @@ function montar(): HTMLElement {
   return el;
 }
 
-const progreso = (cambio: object): void => almacen.cambiar((e) => ({ ...e, progreso: { ...e.progreso, ...cambio } }));
+const progreso = (cambio: object): void => {
+  almacen.cambiar((e) => ({ ...e, progreso: { ...e.progreso, ...cambio } }));
+};
 const subir = (el: HTMLElement, i = 0): HTMLButtonElement => el.querySelectorAll<HTMLButtonElement>('.tarjeta-tienda > button.boton')[i];
 
 beforeEach(() => {
