@@ -24,6 +24,7 @@ export const tienda: Randomizer = {
     const aviso = document.createElement('p');
     aviso.className = 'error';
     aviso.setAttribute('role', 'alert');
+    aviso.id = 'aviso-tienda';
     const contenido = document.createElement('div');
     contenido.className = 'catalogo';
 
@@ -35,6 +36,10 @@ export const tienda: Randomizer = {
         return r.estado;
       });
       aviso.textContent = error ? MENSAJE[error] : '';
+      for (const c of contenido.querySelectorAll('button, select')) {
+        if (error) c.setAttribute('aria-describedby', aviso.id);
+        else c.removeAttribute('aria-describedby');
+      }
       if (!error && ok) avisar(ok);
     };
 

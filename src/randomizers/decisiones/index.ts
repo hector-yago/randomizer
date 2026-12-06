@@ -89,6 +89,7 @@ export const decisiones: Randomizer = {
     const error = document.createElement('p');
     error.className = 'error';
     error.setAttribute('role', 'alert');
+    error.id = 'error-decisiones';
 
     const guardarBtn = boton('Crear decisión', '', () => {});
     const cancelar = boton('Cancelar edición', 'secundario', () => limpiar());
@@ -160,6 +161,10 @@ export const decisiones: Randomizer = {
 
     const aviso = (m: string): void => {
       error.textContent = m;
+      for (const c of [titulo, opciones, metodo, tiradas, modo]) {
+        if (m) c.setAttribute('aria-describedby', error.id);
+        else c.removeAttribute('aria-describedby');
+      }
     };
     const persistir = () => {
       if (!almacen.cambiar((e) => ({ ...e, decisiones: lista }))) aviso('No se pudo guardar: los datos se perderán al cerrar la app');

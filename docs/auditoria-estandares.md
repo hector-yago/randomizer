@@ -59,7 +59,7 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Global: ≤ 30 líneas | Cumple | 29 líneas. |
 | Global: excepciones a los estándares con motivo | Cumple | `CLAUDE.md` lista EX-1, EX-5 y EX-6 con motivo; detalle en esta auditoría. #418, #498 |
 | Global: stack declarado | Cumple | `CLAUDE.md` declara `stack: TypeScript + Vite sin framework (EX-1)`. #498 |
-| Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | No cumple | Solo `decisiones/` lo tiene; moneda y dado van por `src/pantallas/inicio.ts`. #417 |
+| Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | Cumple | `moneda/`, `dado/` (`Tirable`) y `decisiones/` exportan su módulo y se registran en `main.ts`; `inicio` recibe los tirables con `crearInicio`. #497 |
 | Proyecto: `src/core/`, `src/juego/`, `public/`, `vite.config.ts` (plugin de `sw.js`) | Cumple | Coincide con el árbol. |
 | Proyecto: comandos `dev`, `build`, `preview`, `capturas`, `e2e` | Cumple | `package.json`; `capturas` falla con scroll a 375×667 y usa `PW_CANAL`; `e2e` comprueba la tirada rápida fuera del histórico. |
 | Proyecto: sin framework, TypeScript estricto, `base: './'`, textos en español | Cumple | `vite.config.ts`, `tsconfig.json`. |
@@ -86,7 +86,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | `lang="es"` | Cumple | `index.html`. |
 | Teclado: orden, sin trampas, foco devuelto | Cumple | Diálogo nativo, flechas/Inicio/Fin en pestañas, enlace «Saltar al contenido». |
 | Nombre accesible en iconos; `aria-live` en avisos; `aria-current` | Cumple | `aria-hidden` en SVG, `aria-label` en botones de icono, `role="status"`/`alert`, `aria-current="page"`. |
-| Campo con `<label>`; error enlazado (`aria-describedby`) y anunciado | Parcial | Etiquetas y `role="alert"` correctos; sin `aria-describedby`. #424 |
+| Campo con `<label>`; error enlazado (`aria-describedby`) y anunciado | Cumple | Etiquetas y `role="alert"`; los controles apuntan al error con `aria-describedby` mientras hay error. |
 | Un `h1` por vista y landmarks | Cumple | `h1` único en `header`, `nav` y `main`. |
 | El color no es el único portador | Cumple | Estados con texto y `aria-pressed`/`aria-current`; no se ha revisado pantalla por pantalla. |
 
@@ -105,7 +105,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 |---|---|---|
 | Fuente del sistema sin descargar | Cumple | `system-ui, -apple-system, sans-serif`; no se empaqueta fuente. |
 | Familia `'Segoe UI', system-ui` (web) y `-apple-system, BlinkMacSystemFont` (iPhone); `1rem/1.5` (1,45 iPhone) | Cumple | `body` con `'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif`, `1rem/1.5` y `1.45` en iPhone (`@supports (-webkit-touch-callout: none)`). |
-| Texto en rem | Parcial | Caras 56 px e icono de pestaña 24 px en px. #429 (antes P-7) |
+| Texto en rem | Cumple | Caras de moneda y dado en 3,5 rem, iconos de pestaña en 1,5 rem (1,25 rem en compacto); `body` en 1 rem. #429, #509 (antes P-7) |
 | Pesos solo 400 y 600 | Cumple | Todos los `font-weight` de `estilos.css` son 400 o 600 (#506). |
 | Controles con `font: inherit` | Cumple | Regla global `button, input, select, textarea { font: inherit }` en `estilos.css` (#507). |
 | `-webkit-text-size-adjust: 100%` y `tap-highlight` transparente | Cumple | `html { -webkit-text-size-adjust: 100% }` y `* { -webkit-tap-highlight-color: transparent }` en `estilos.css`. #428 (antes P-7) |
