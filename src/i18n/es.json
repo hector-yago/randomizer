@@ -84,7 +84,7 @@
   "dado.error.tiradas": "Las tiradas deben ser un entero de {min} a {max}",
   "decisiones.nombre": "Decisiones",
   "decisiones.descripcion": "Decide al azar entre tus opciones",
-  "decisiones.obligatorio": "*",
+  "decisiones.obligatorio": "(*)",
   "decisiones.submenu.crear": "Crear",
   "decisiones.submenu.lista": "Lista",
   "decisiones.submenu.resultados": "Resultados",

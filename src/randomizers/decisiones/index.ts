@@ -21,14 +21,16 @@ const ETIQUETA: Record<Metodo, string> = { moneda: t('decisiones.metodo.moneda')
 function campo(texto: string, control: HTMLElement, o: { obligatorio?: boolean; ayuda?: string; clase?: string } = {}): HTMLLabelElement {
   const l = document.createElement('label');
   l.className = `campo ${o.clase ?? ''}`.trim();
-  l.append(texto);
+  const rotulo = document.createElement('span');
+  rotulo.append(texto);
   if (o.obligatorio) {
     const a = document.createElement('span');
     a.setAttribute('aria-hidden', 'true');
     a.textContent = ` ${t('decisiones.obligatorio')}`;
-    l.append(a);
+    rotulo.append(a);
     control.setAttribute('aria-required', 'true');
   }
+  l.append(rotulo);
   l.append(control);
   if (o.ayuda) {
     const h = document.createElement('small');
