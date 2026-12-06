@@ -1,3 +1,4 @@
+import { numero } from '../core/numero';
 import { LOGROS } from '../juego/catalogo-logros';
 import { pitar } from '../core/efectos';
 import { almacen } from '../core/almacen';
@@ -66,8 +67,8 @@ export function crearInicio(tirables: Tirable[]): Randomizer {
         if (bloqueo && !ocupado) resultado.textContent = bloqueo;
         const hechos = e.progreso.logros.length;
         logrosEnlace.replaceChildren(icono('star', 16), `  ${hechos}/${LOGROS.length} logros`, icono('right', 16));
-        moneda.replaceChildren(icono('tag', 16), `  ${e.progreso.puntos}`);
-        moneda.setAttribute('aria-label', `Tienda: ${e.progreso.puntos} puntos`);
+        moneda.replaceChildren(icono('tag', 16), `  ${numero(e.progreso.puntos)}`);
+        moneda.setAttribute('aria-label', `Tienda: ${numero(e.progreso.puntos)} puntos`);
       }
 
       async function tirar(): Promise<void> {

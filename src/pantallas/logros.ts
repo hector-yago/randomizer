@@ -1,3 +1,4 @@
+import { numero } from '../core/numero';
 import { almacen } from '../core/almacen';
 import { LOGROS, type DefLogro } from '../juego/catalogo-logros';
 import { avance, textoRecompensa } from '../juego/logros';
@@ -21,7 +22,7 @@ export const logros: Randomizer = {
     contenido.className = 'catalogo';
     const pintar = (): void => {
       const p = almacen.leer().progreso;
-      saldo.textContent = `Puntos: ${p.puntos}`;
+      saldo.textContent = `Puntos: ${numero(p.puntos)}`;
       contenido.replaceChildren(
         ...porCategoria().map(([categoria, lista]) => {
           const s = document.createElement('section');

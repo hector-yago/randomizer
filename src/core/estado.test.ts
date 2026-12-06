@@ -115,3 +115,15 @@ describe('agruparPorDecision', () => {
     expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
   });
 });
+
+describe('filtrarGrupos', () => {
+  it('busca por «contiene» en título y resultado, sin mayúsculas ni tildes', async () => {
+    const { agruparPorDecision, filtrarGrupos } = await import('./estado');
+    const r = (origen: string, resultado: string) => ({ fecha: '2026-01-01T00:00:00Z', origen, metodo: 'moneda' as const, resultado, lote: origen });
+    const g = agruparPorDecision([r('¿Pizza o pasta?', 'Cara'), r('Película', 'Cruz')]);
+    expect(filtrarGrupos(g, 'PELICULA')).toHaveLength(1);
+    expect(filtrarGrupos(g, 'cruz')[0].registros[0].origen).toBe('Película');
+    expect(filtrarGrupos(g, 'xyz')).toHaveLength(0);
+    expect(filtrarGrupos(g, '  ')).toHaveLength(2);
+  });
+});

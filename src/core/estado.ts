@@ -286,3 +286,15 @@ export function agruparPorDecision(registros: Registro[]): Grupo[] {
   }
   return [...por.values()];
 }
+
+/** Con más grupos que esto, el histórico ofrece búsqueda (regla ux/tablas, N en una sola constante). */
+export const UMBRAL_BUSQUEDA = 10;
+
+const plano = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Grupos cuyo título o resultados contienen la consulta, sin distinguir mayúsculas ni tildes. */
+export function filtrarGrupos(grupos: Grupo[], consulta: string): Grupo[] {
+  const q = plano(consulta.trim());
+  if (!q) return grupos;
+  return grupos.filter((g) => plano([g.registros[0].origen ?? '', ...g.registros.map((r) => r.resultado)].join(' ')).includes(q));
+}

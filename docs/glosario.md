@@ -10,8 +10,8 @@ Términos de la app y su única traducción en UI, API y documentación (regla `
 | tirar | Verbo de la acción de ejecutar una tirada (botón «Tirar»). | lanzar, echar |
 | tirada rápida | Tirada de moneda o dado desde Inicio, sin entrar en el histórico. | lanzamiento rápido |
 | decisión | Pregunta propia del usuario con opciones entre las que el aleatorizador elige («Decisiones»). | sorteo, elección |
-| resultado | Valor que sale de una tirada (cara/cruz, número, opción elegida). | salida, respuesta |
-| histórico | Lista de tiradas y decisiones pasadas (pantalla «Resultados»). | historial |
+| resultado | Valor que sale de una tirada (cara/cruz, número, opción elegida); «Resultados» solo es la subvista de Decisiones. | salida, respuesta |
+| histórico | Lista de tiradas y decisiones pasadas (pantalla «Histórico»). | historial |
 | logro | Hito desbloqueable por uso, con puntos. | medalla, trofeo |
 | puntos | Moneda de la tienda; se ganan con logros. | monedas (ambiguo con la moneda que se tira) |
 | tienda | Pantalla donde se gastan puntos en subir de nivel o equipar. | comercio |
@@ -21,6 +21,4 @@ Términos de la app y su única traducción en UI, API y documentación (regla `
 | vaciar | Quitar todo el histórico. | limpiar, borrar todo |
 
 ## Por confirmar
-- «Resultados» da nombre a la pantalla del histórico y al valor de una tirada: propuesta, llamar a la pantalla «Histórico» (auditoría #464).
-- «Lanzar moneda» / «Lanzar dado» en la tirada rápida frente a «Tirar»: propuesta, unificar en «Tirar» (#464).
 - «Borrar» aún aparece en textos de la app: propuesta, sustituir por «eliminar» (#460).

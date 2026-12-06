@@ -68,7 +68,7 @@ function vacio(texto: string, crear = false): HTMLLIElement {
 
 export const historico: Randomizer = {
   id: 'historico',
-  nombre: 'Resultados',
+  nombre: 'Histórico',
   icono: 'clock',
   descripcion: 'Tiradas y decisiones pasadas',
   montar(el) {

@@ -179,7 +179,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Ordenación, cebra, cabecera y relleno de `tablas/web.md` | Cumple | `.tabla-resultados`: orden por cabecera con flecha, cebra, cabecera fija en minúsculas, 8 px y 0,875 rem. #447, #527 |
 | Acciones por fila con icono, ayuda y confirmación al destruir | Cumple | `borrar` con `aria-label`, `title` y `confirmar`. |
 | Tabla vacía con frase accionable | Parcial | Frase sin acción. #449 |
-| Búsqueda y filtros con más de 10 filas | No cumple | El histórico admite hasta 500 registros sin búsqueda ni filtro. #457 |
+| Búsqueda y filtros con más de 10 filas | Cumple | Caja «Buscar» y botón «Limpiar» en el histórico con más de 10 decisiones (`UMBRAL_BUSQUEDA`), sin tildes ni mayúsculas, y «Nada coincide. Limpia la búsqueda». Sin filtros: no hay columnas de categoría o estado. #537 |
 
 ### layout, radio, bordes y separadores
 | Norma | Estado | Evidencia / enlace |
@@ -223,7 +223,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Números con la API de localización | Cumple | `numero` (`src/core/numero.ts`, `Intl.NumberFormat('es-ES', { useGrouping: 'always' })`) da puntos, precios y límites con punto de miles también en 1.000. #546 (antes #466) |
 | Orden de textos con `localeCompare('es')` | No aplica | No se ordenan textos. |
 | Tuteo, llano, sin jerga | Cumple | Los errores de importación (`src/core/intercambio.ts`) dicen qué pasó y qué hacer, sin «JSON» ni «esquema». Antes: #463 |
-| Un concepto, un verbo; vocabulario del glosario | No cumple | «Lanzar moneda» frente a tiradas y «Resultados» con dos significados (#464). |
+| Un concepto, un verbo; vocabulario del glosario | Cumple | Accesos «Tirar moneda» y «Tirar dado (d6)»; la pestaña del histórico se llama «Histórico» y «Resultados» solo es la subvista de Decisiones (#464). |
 | Error: qué pasó y qué hacer, sin trazas | Parcial | Los de guardado y tienda sí; los de importación no. #463 |
 | Destructivas: nombrar lo que se elimina y confirmar | Cumple | «Se borrará «X» y su historial…». |
 | Estados vacíos: qué falta y acción | Cumple | Icono, frase y botón «Crear la primera» en Resultados y Lista. |

@@ -1,3 +1,4 @@
+import { numero } from '../../core/numero';
 import { enteroEntre, generadorCripto, lote, type Generador } from '../../core/azar';
 import { añadir, crearAcumulador, type Acumulador } from '../../core/estadistica';
 
@@ -24,7 +25,7 @@ export function validar(c: Partial<Config>): string | null {
   const { dados = DEFECTO.dados, caras = DEFECTO.caras, tiradas = DEFECTO.tiradas } = c;
   if (!entre(dados, LIMITES.dados)) return `Los dados deben ser un entero de ${LIMITES.dados.min} a ${LIMITES.dados.max}`;
   if (!entre(caras, LIMITES.caras)) return `Las caras deben ser un entero de ${LIMITES.caras.min} a ${LIMITES.caras.max}`;
-  if (!entre(tiradas, LIMITES.tiradas)) return `Las tiradas deben ser un entero de ${LIMITES.tiradas.min} a ${LIMITES.tiradas.max.toLocaleString('es-ES')}`;
+  if (!entre(tiradas, LIMITES.tiradas)) return `Las tiradas deben ser un entero de ${LIMITES.tiradas.min} a ${numero(LIMITES.tiradas.max)}`;
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { numero } from '../core/numero';
 import { almacen } from '../core/almacen';
 import { avisar } from '../core/aviso';
 import { icono } from '../core/iconos';
@@ -65,7 +66,7 @@ export const tienda: Randomizer = {
       subir.className = 'boton';
       subir.addEventListener('click', () => {
         const nuevo = almacen.leer().progreso.nivel[aparato] + 1;
-        ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${nuevo + 1}: ${nivelDe(aparato, nuevo).nombre}`);
+        ejecutar((x) => subirNivel(x, aparato), `${NOMBRE_APARATO[aparato]} al nivel ${nuevo + 1}: ${nivelDe(aparato, nuevo).nombre} (−${nivelDe(aparato, nuevo).precio} puntos)`);
       });
       const maximo = document.createElement('p');
       maximo.className = 'maximo';
@@ -92,10 +93,10 @@ export const tienda: Randomizer = {
           maximo.hidden = !alTope;
           if (!alTope) {
             const sig = nivelDe(aparato, n + 1);
-            subir.textContent = `Subir a nivel ${n + 2} (${sig.precio} puntos)`;
+            subir.textContent = `Subir a nivel ${n + 2} (${numero(sig.precio)} puntos)`;
             subir.disabled = e.progreso.puntos < sig.precio;
             const faltan = sig.precio - e.progreso.puntos;
-            estado.textContent = `Nivel ${n + 1} de ${max + 1}${faltan > 0 ? ` · faltan ${faltan}` : ''}`;
+            estado.textContent = `Nivel ${n + 1} de ${max + 1}${faltan > 0 ? ` · faltan ${numero(faltan)}` : ''}`;
           } else estado.textContent = `Nivel ${n + 1} de ${max + 1}`;
           sel.replaceChildren(
             ...ESCALERAS[aparato].slice(0, n + 1).map((nv, i) => {
@@ -114,7 +115,7 @@ export const tienda: Randomizer = {
     contenido.append(...tarjetas.map((t) => t.el));
     const pintar = (): void => {
       const e = almacen.leer();
-      saldo.textContent = `Puntos: ${e.progreso.puntos}`;
+      saldo.textContent = `Puntos: ${numero(e.progreso.puntos)}`;
       for (const t of tarjetas) t.pintar(e);
     };
     almacen.suscribir(pintar);

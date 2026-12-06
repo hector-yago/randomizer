@@ -18,4 +18,4 @@ export function aVisual(tipo: Tipo, resultado: string): Resultado | number {
   return resultado === NOMBRE_LADO.cruz ? 'cruz' : resultado === NOMBRE_LADO.canto ? 'canto' : 'cara';
 }
 
-export const NOMBRE_TIPO_ACCESO: Record<Tipo, string> = { moneda: 'Lanzar moneda', dado: 'Lanzar dado (d6)' };
+export const NOMBRE_TIPO_ACCESO: Record<Tipo, string> = { moneda: 'Tirar moneda', dado: 'Tirar dado (d6)' };

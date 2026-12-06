@@ -1,3 +1,4 @@
+import { numero } from '../core/numero';
 import type { Estado, Progreso } from '../core/estado';
 import { LOGROS, type DefLogro } from './catalogo-logros';
 import { buscarNivel, ESCALERAS, type Aparato, type Nivel } from './catalogo-tienda';
@@ -48,6 +49,6 @@ export function desbloqueada(p: Progreso, funcion: string, catalogo: readonly De
 export function textoRecompensa(l: DefLogro): string {
   const partes: string[] = [];
   if (l.recompensa?.desbloquea) partes.push(`desbloquea ${l.recompensa.desbloquea.nombre}`);
-  if (l.recompensa?.puntos) partes.push(`+${l.recompensa.puntos} puntos`);
+  if (l.recompensa?.puntos) partes.push(`+${numero(l.recompensa.puntos)} puntos`);
   return partes.join(' · ');
 }
