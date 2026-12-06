@@ -45,7 +45,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Funciona sin conexión tras la primera visita; e2e sin red | Cumple | `npm run e2e` (Playwright, ver EX-6). Antes: #347 |
 | Se actualiza al abrirla con conexión | Cumple | Índice red primero, `skipWaiting` + `clients.claim`. |
 | Sin push ni notificaciones del sistema | Cumple | No se usan ni `setAppBadge`. |
-| `navigator.storage.persist()` al arrancar y resultado en Ajustes | Parcial | Se pide en `main.ts`, pero ninguna pantalla muestra el resultado (código muerto en `src/core/persistencia.ts`). #415 (antes #344) |
+| `navigator.storage.persist()` al arrancar y resultado en Ajustes | Cumple | Se pide en `main.ts` y Ajustes → Datos muestra el resultado (`src/core/persistencia.ts`, `src/pantallas/ajustes.ts`). Antes: #415 (antes #344) |
 | Puertas de prueba solo en `localhost` | Cumple | No existen (`?hoy` y globales ausentes). |
 | HTTP solo en `localhost`; fuera, HTTPS | Cumple | GitHub Pages sirve por HTTPS. |
 
@@ -55,10 +55,10 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Global: `CLAUDE.md` de proyecto con `perfil`, `estándares: vX.Y.Z` y contexto | No cumple | `perfil: PWA` (el perfil es `web-spa`), `estándares: v1` sin subir con la app, sin tipo ni contexto. #416 |
-| Global: ≤ 30 líneas | Cumple | 20 líneas. |
-| Global: excepciones a los estándares con motivo | No cumple | Solo en esta auditoría. #418 |
-| Global: stack declarado | No cumple | EX-1 |
+| Global: `CLAUDE.md` de proyecto con `perfil`, `estándares: vX.Y.Z` y contexto | Cumple | `perfil: web-spa`, `estándares: v0.18.1` (se sube con la app), `tipo: nuevo` y `contexto: personal`. Tarea 496. |
+| Global: ≤ 30 líneas | Cumple | 29 líneas. |
+| Global: excepciones a los estándares con motivo | Cumple | `CLAUDE.md` lista EX-1, EX-5 y EX-6 con motivo; detalle en esta auditoría. #418, #498 |
+| Global: stack declarado | Cumple | `CLAUDE.md` declara `stack: TypeScript + Vite sin framework (EX-1)`. #498 |
 | Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | No cumple | Solo `decisiones/` lo tiene; moneda y dado van por `src/pantallas/inicio.ts`. #417 |
 | Proyecto: `src/core/`, `src/juego/`, `public/`, `vite.config.ts` (plugin de `sw.js`) | Cumple | Coincide con el árbol. |
 | Proyecto: comandos `dev`, `build`, `preview`, `capturas`, `e2e` | Cumple | `package.json`; `capturas` falla con scroll a 375×667 y usa `PW_CANAL`; `e2e` comprueba la tirada rápida fuera del histórico. |
@@ -75,7 +75,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 ### accesibilidad (general y movil)
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| WCAG 2.2 AA; excepción registrada en `CLAUDE.md` | Parcial | Sin excepciones registradas (ver #418). |
+| WCAG 2.2 AA; excepción registrada en `CLAUDE.md` | Parcial | Sin excepción de WCAG necesaria; `CLAUDE.md` ya tiene sección Excepciones (#418). |
 | Contraste de texto normal ≥ 4,5:1 y grande ≥ 3:1 | Parcial | Medido: texto y `--muted` ≥ 5,8 en claro y oscuro; `--accent` 4,60–5,02. Falla `.boton.peligro-lleno` en oscuro (1,90). #422 |
 | Contraste de componentes (borde de campo y botón) ≥ 3:1 | No cumple | `--border` claro: 2,54 sobre superficie y 2,33 sobre fondo (oscuro 3,04 y 3,67 cumple). #421 (antes P-4) |
 | Tokens validados por `design-tokens.test.js` | No cumple | Sin test de contraste. #423 |

@@ -1,5 +1,6 @@
 # randomizer
 perfil: PWA
+stack: TypeScript + Vite sin framework (EX-1)
 estándares: v1
 
 PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en GitHub Pages.
@@ -20,6 +21,9 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 - Sin framework; TypeScript estricto; rutas relativas (`base: './'`) por GitHub Pages.
 - Aleatoriedad con `crypto.getRandomValues`.
 - Textos en español.
-
-## Docs
 - `docs/`: ADR (`docs/adr/`), `datos-y-migraciones.md` y `auditoria-estandares.md`; enlazados desde el README.
+
+## Excepciones (detalle en `docs/auditoria-estandares.md`)
+- EX-1 Stack propio (no `js-plano` ni `angular-typescript`): TypeScript + Vite + Vitest.
+- EX-5 Vulnerabilidades solo de desarrollo (vitest/vite/esbuild); salto mayor de Vitest; revisar 2027-01-05.
+- EX-6 e2e con Playwright en vez de CDP sin dependencias (#347).
