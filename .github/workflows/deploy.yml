@@ -1,4 +1,4 @@
-﻿name: Deploy a GitHub Pages
+name: Deploy a GitHub Pages
 on:
   push:
     branches: [main]
@@ -23,7 +23,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run secretos
+      - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          PW_CANAL: chromium
+      - run: npm audit --audit-level=high
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
