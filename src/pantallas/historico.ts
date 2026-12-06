@@ -35,7 +35,7 @@ function fila(g: Grupo): HTMLLIElement {
   borrar.append(icono('trash', 16));
   borrar.addEventListener('click', () => {
     almacen.cambiar((e) => borrarGrupo(e, g));
-    avisar(`«${r.origen}» borrada del histórico`, { etiqueta: 'Deshacer', alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, g.registros)) });
+    avisar(`«${r.origen}» eliminada del histórico`, { etiqueta: 'Deshacer', alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, g.registros)) });
   });
   li.append(texto, borrar);
   return li;
@@ -48,10 +48,21 @@ function lista(etiqueta: string): HTMLUListElement {
   return ul;
 }
 
-function vacio(texto: string): HTMLLIElement {
+function vacio(texto: string, crear = false): HTMLLIElement {
   const li = document.createElement('li');
   li.className = 'vacio';
-  li.textContent = texto;
+  const ic = icono('list');
+  ic.setAttribute('aria-hidden', 'true');
+  const frase = document.createElement('span');
+  frase.textContent = texto;
+  li.append(ic, frase);
+  if (crear) {
+    const a = document.createElement('a');
+    a.href = '#decisiones';
+    a.className = 'boton';
+    a.textContent = 'Crear la primera';
+    li.append(a);
+  }
   return li;
 }
 
@@ -74,7 +85,7 @@ export const historico: Randomizer = {
 
     const pintar = (): void => {
       const f = deDecisiones();
-      ul.replaceChildren(...(f.length ? f.slice(0, VISIBLES).map(fila) : [vacio('Aún no hay decisiones')]));
+      ul.replaceChildren(...(f.length ? f.slice(0, VISIBLES).map(fila) : [vacio('Aún no hay decisiones', true)]));
       verMas.hidden = f.length <= VISIBLES;
       verMas.textContent = `Ver más (${f.length - VISIBLES})`;
     };
