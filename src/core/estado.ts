@@ -249,6 +249,12 @@ export function borrarRegistro(e: Estado, r: Registro): Estado {
   return i < 0 ? e : { ...e, historial: e.historial.filter((_, j) => j !== i) };
 }
 
+/** Deshace un borrado: devuelve al histórico los registros quitados, en su orden por fecha (más reciente primero). */
+export function restaurarRegistros(e: Estado, registros: Registro[]): Estado {
+  const historial = [...e.historial, ...registros].sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+  return { ...e, historial: historial.slice(0, MAX_REGISTROS) };
+}
+
 /** Una decisión lanzada: sus tiradas agrupadas (un registro suelto sin lote es un grupo de una). */
 export interface Grupo {
   registros: Registro[];

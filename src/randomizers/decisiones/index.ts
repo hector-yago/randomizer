@@ -1,5 +1,5 @@
 import type { Randomizer } from '../../core/tipos';
-import { confirmar } from '../../core/dialogo';
+import { avisar } from '../../core/aviso';
 import { icono, type NombreIcono } from '../../core/iconos';
 import { pitar } from '../../core/efectos';
 import { crearEscenario, type Escenario } from '../../core/escenario';
@@ -29,7 +29,7 @@ function botonIcono(nombre: NombreIcono, etiqueta: string, clase: string, onclic
   b.className = `icono-boton ${clase}`.trim();
   b.title = etiqueta;
   b.setAttribute('aria-label', etiqueta);
-  b.append(icono(nombre, 22));
+  b.append(icono(nombre, 16));
   b.addEventListener('click', onclick);
   return b;
 }
@@ -271,12 +271,20 @@ export const decisiones: Randomizer = {
             ir('crear');
             titulo.focus();
           }),
-          botonIcono('trash', `Borrar: ${d.titulo}`, 'peligro', async () => {
-            if (!(await confirmar({ titulo: 'Borrar decisión', texto: `Se borrará «${d.titulo}» y su historial. Esta acción no se puede deshacer.`, aceptar: 'Borrar', peligro: true }))) return;
+          botonIcono('trash', `Borrar: ${d.titulo}`, 'peligro', () => {
+            const anterior = lista;
             lista = borrar(lista, d.id);
             if (editando === d.id) limpiar();
             persistir();
             pintar();
+            avisar(`«${d.titulo}» borrada`, {
+              etiqueta: 'Deshacer',
+              alHacer: () => {
+                lista = anterior;
+                persistir();
+                pintar();
+              },
+            });
           }),
         );
         li.append(h, acciones);

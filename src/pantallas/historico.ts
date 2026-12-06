@@ -1,5 +1,5 @@
-import { agruparPorDecision, borrarGrupo, type Grupo, type Registro } from '../core/estado';
-import { confirmar } from '../core/dialogo';
+import { agruparPorDecision, borrarGrupo, restaurarRegistros, type Grupo, type Registro } from '../core/estado';
+import { avisar } from '../core/aviso';
 import { icono } from '../core/iconos';
 import { almacen } from '../core/almacen';
 import type { Randomizer } from '../core/tipos';
@@ -33,8 +33,9 @@ function fila(g: Grupo): HTMLLIElement {
   borrar.title = 'Borrar esta decisión';
   borrar.setAttribute('aria-label', `Borrar la decisión «${r.origen}» con resultado ${res.textContent}`);
   borrar.append(icono('trash', 16));
-  borrar.addEventListener('click', async () => {
-    if (await confirmar({ titulo: 'Borrar decisión del histórico', texto: `Se quitará «${r.origen}» (${res.textContent}) del histórico.`, aceptar: 'Borrar', peligro: true })) almacen.cambiar((e) => borrarGrupo(e, g));
+  borrar.addEventListener('click', () => {
+    almacen.cambiar((e) => borrarGrupo(e, g));
+    avisar(`«${r.origen}» borrada del histórico`, { etiqueta: 'Deshacer', alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, g.registros)) });
   });
   li.append(texto, borrar);
   return li;

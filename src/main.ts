@@ -1,17 +1,20 @@
 import './estilos.css';
 import type { Randomizer } from './core/tipos';
-import { inicio } from './pantallas/inicio';
+import { crearInicio } from './pantallas/inicio';
 import { historico, historicoResto } from './pantallas/historico';
 import { ajustes } from './pantallas/ajustes';
 import { logros } from './pantallas/logros';
 import { tienda } from './pantallas/tienda';
 import { decisiones } from './randomizers/decisiones';
+import { moneda } from './randomizers/moneda';
+import { dado } from './randomizers/dado';
 
 import { almacen } from './core/almacen';
 import { icono } from './core/iconos';
 import { aplicarTema } from './core/tema';
 import { iniciarPersistencia } from './core/persistencia';
 
+const inicio = crearInicio([moneda, dado]);
 const randomizers: Randomizer[] = [inicio, decisiones, historico, ajustes];
 /** Pantallas sin pestaña propia; cuelgan de la pestaña indicada. */
 const anexas: Array<[Randomizer, string]> = [[tienda, 'inicio'], [logros, 'inicio'], [historicoResto, 'historico']];

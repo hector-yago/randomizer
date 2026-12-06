@@ -1,6 +1,7 @@
 import { almacen } from '../core/almacen';
 import { confirmar } from '../core/dialogo';
-import { almacenLocal, sanear, vaciarHistorial } from '../core/estado';
+import { avisar } from '../core/aviso';
+import { almacenLocal, restaurarRegistros, sanear, vaciarHistorial } from '../core/estado';
 import { listarCopias, NOMBRE_MOTIVO } from '../core/copias';
 import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
@@ -55,9 +56,10 @@ function datos(): HTMLElement[] {
     vaciar.type = 'button';
     vaciar.className = 'boton peligro';
     vaciar.append(icono('trash', 16), ' Vaciar histórico');
-    vaciar.addEventListener('click', async () => {
-      if (!(await confirmar({ titulo: 'Vaciar histórico', texto: 'Se borrarán todas las tiradas del histórico. Esta acción no se puede deshacer.', aceptar: 'Vaciar', peligro: true }))) return;
+    vaciar.addEventListener('click', () => {
+      const borrados = almacen.leer().historial;
       almacen.cambiar(vaciarHistorial);
+      avisar('Histórico vaciado', { etiqueta: 'Deshacer', alHacer: () => void almacen.cambiar((e) => restaurarRegistros(e, borrados)) });
     });
     const exportarBtn = document.createElement('button');
     exportarBtn.type = 'button';

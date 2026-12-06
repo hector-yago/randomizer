@@ -93,8 +93,8 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 ### iconos
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Solo iconos del catálogo `templates/icons.json` | Parcial | Los 8 SVG de `src/core/iconos.ts` están en el catálogo pero copiados a mano (con los iconos añadidos de pestañas, enlaces y caras de moneda, todos del catálogo). #420 |
-| Tamaños 16 y 20 px | No cumple | 18 px en el borrado del histórico y 24 px en la pestaña. #420 |
+| Solo iconos del catálogo `templates/icons.json` | Cumple | `src/core/iconos.ts` se genera con `npm run iconos` (`scripts/gen-iconos.mjs`) desde el catálogo; no se edita a mano. |
+| Tamaños 16 y 20 px | Cumple | `icono()` solo admite 16 o 20 (`TamIcono`); pestañas 20, botones 16. |
 | Sin emoji en la interfaz | Cumple | Pestañas, saldo, enlace de logros, flechas y caras de moneda usan iconos del catálogo (src/core/iconos.ts, catalogo-tienda.ts). |
 | Color heredado (`currentColor`) | Cumple | `src/core/iconos.ts`. |
 | Icono solo con texto de ayuda y `aria-label` | Cumple | Exportar, importar y borrar llevan `title` y `aria-label`. |
@@ -157,7 +157,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 |---|---|---|
 | Diálogo modal con fondo atenuado, Esc cierra, foco inicial en «Cancelar», acción principal a la derecha, verbo concreto, borrar en rojo | Cumple | `src/core/dialogo.ts` (`<dialog>` nativo). |
 | Hoja inferior de 92 %, radio superior 20 px | No cumple | Diálogo centrado de 380 px. #438 (antes P-6) |
-| Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | No cumple | Borrar decisión y borrar del histórico confirman. #439 (antes P-6) |
+| Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | Cumple | Borrar decisión, borrar del histórico y vaciar histórico se ejecutan y ofrecen «Deshacer» (`avisar` con acción, `restaurarRegistros`); importar y restaurar siguen confirmando. #439 |
 | Aviso centrado sobre las pestañas, `100vw − 32 px`, uno a la vez, `role="status"` | Cumple | `.aviso`, `src/core/aviso.ts`. |
 | Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | No cumple | 6 s y sin acción. #440, #439 (antes P-6) |
 | Sin notificaciones del sistema | Cumple | No se usan. |

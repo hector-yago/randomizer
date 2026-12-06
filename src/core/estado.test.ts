@@ -94,6 +94,17 @@ describe('agrupar', () => {
   });
 });
 
+describe('restaurarRegistros', () => {
+  it('deshace borrarGrupo y vaciarHistorial devolviendo los registros en orden', async () => {
+    const { agrupar, borrarGrupo, restaurarRegistros } = await import('./estado');
+    const r = (fecha: string, resultado: string, lote?: string) => ({ fecha, origen: 'D', metodo: 'moneda' as const, resultado, ...(lote ? { lote } : {}) });
+    const e = { ...estadoInicial(), historial: [r('2026-01-03T00:00:00Z', 'Cara', 'a'), r('2026-01-02T00:00:00Z', 'Cruz'), r('2026-01-01T00:00:00Z', 'Cara')] };
+    const g = agrupar(e.historial)[0];
+    expect(restaurarRegistros(borrarGrupo(e, g), g.registros)).toEqual(e);
+    expect(restaurarRegistros(vaciarHistorial(e), e.historial)).toEqual(e);
+  });
+});
+
 describe('agruparPorDecision', () => {
   it('suma los intentos de la misma decisión aunque sean de lotes distintos', async () => {
     const { agruparPorDecision, borrarGrupo } = await import('./estado');
@@ -102,15 +113,5 @@ describe('agruparPorDecision', () => {
     const g = agruparPorDecision(e.historial);
     expect(g.map((x) => x.registros.length)).toEqual([2, 1]);
     expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
-  });
-});
-
-describe('restaurarRegistros', () => {
-  it('devuelve las tiradas borradas sin duplicar y por fecha', async () => {
-    const { restaurarRegistros } = await import('./estado');
-    const a = { fecha: '2026-01-02T00:00:00.000Z', origen: 'x', metodo: 'moneda', resultado: 'Cara' };
-    const b = { fecha: '2026-01-01T00:00:00.000Z', origen: 'x', metodo: 'moneda', resultado: 'Cruz' };
-    const e = { ...estadoInicial(), historial: [a] };
-    expect(restaurarRegistros(e, [a, b]).historial).toEqual([a, b]);
   });
 });
