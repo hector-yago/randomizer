@@ -187,7 +187,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | `viewport-fit=cover`, zonas seguras, 150 px abajo, `min-height: 100dvh`, un solo scroll | Cumple | `body`. |
 | Columna de 720 px, 16 px laterales y 12 px arriba | No cumple | 480 px y 16 px arriba. #452 (antes P-7) |
 | Valores de la escala 4·8·12·16·24·32 | No cumple | 2, 6, 10, 14 y 20 px. #453 |
-| Contenedores 14 px, botones 12, campos 10, píldoras completas | Parcial | Contenedores a 12 px. #450 (antes P-7) |
+| Contenedores 14 px, botones 12, campos 10, píldoras completas | Cumple | `--radio-cont: 14px` en `.panel`, `.tarjeta` y `.grupo`; botones `--radio` 12, campos `--radio-ctl` 10. #450, #530 |
 | Sombra solo en contenedores y botón flotante, `0 1px 2px` y `0 4px 14px` al 6 % | No cumple | #451 (antes P-7) |
 | Tarjeta plana con borde y sin sombra; un botón por tarjeta | Cumple | `.tarjeta`, `.tarjeta-tienda`. |
 | Filas de lista sin borde | No cumple | #448 |
