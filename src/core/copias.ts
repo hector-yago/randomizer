@@ -1,3 +1,5 @@
+import { t } from '../i18n/t';
+
 /** Copias automáticas del documento (regla `almacen-documento`): antes de migrar, importar o restaurar, y una diaria; últimas 7. */
 export const CLAVE_COPIAS = 'randomizer.copias';
 export const MAX_COPIAS = 7;
@@ -17,10 +19,10 @@ type Almacen = Pick<Storage, 'getItem' | 'setItem'>;
 const MOTIVOS: readonly MotivoCopia[] = ['migracion', 'importacion', 'restauracion', 'diaria'];
 
 export const NOMBRE_MOTIVO: Record<MotivoCopia, string> = {
-  migracion: 'antes de migrar',
-  importacion: 'antes de importar',
-  restauracion: 'antes de restaurar',
-  diaria: 'diaria',
+  migracion: t('copias.motivo.migracion'),
+  importacion: t('copias.motivo.importacion'),
+  restauracion: t('copias.motivo.restauracion'),
+  diaria: t('copias.motivo.diaria'),
 };
 
 const esCopia = (x: unknown): x is Copia =>

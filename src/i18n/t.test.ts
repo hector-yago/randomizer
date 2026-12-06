@@ -4,7 +4,7 @@ import { rellenar, t } from './t';
 
 describe('t', () => {
   it('devuelve el texto de una clave', () => {
-    expect(t('app.nombre')).toBe('Aleatorizadores');
+    expect(t('app.titulo')).toBe('La suerte está echada');
   });
   it('falla con claridad si falta la clave', () => {
     expect(() => t('no.existe.clave')).toThrow(/no\.existe\.clave/);

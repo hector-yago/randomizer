@@ -1,3 +1,5 @@
+import { t } from '../i18n/t';
+
 export type EstadoPersistencia = 'pendiente' | 'concedido' | 'denegado' | 'no-disponible';
 
 type Gestor = Pick<StorageManager, 'persist' | 'persisted'>;
@@ -14,10 +16,10 @@ export async function pedirPersistencia(gestor: Partial<Gestor> | undefined): Pr
 }
 
 export const TEXTO_PERSISTENCIA: Record<EstadoPersistencia, string> = {
-  pendiente: 'Comprobando…',
-  concedido: 'Concedido: el navegador no borrará tus datos por falta de espacio.',
-  denegado: 'No concedido: el navegador podría borrar los datos si falta espacio. Instala la app en la pantalla de inicio para protegerlos.',
-  'no-disponible': 'No disponible en este navegador.',
+  pendiente: t('persistencia.pendiente'),
+  concedido: t('persistencia.concedido'),
+  denegado: t('persistencia.denegado'),
+  'no-disponible': t('persistencia.no-disponible'),
 };
 
 let actual: EstadoPersistencia = 'pendiente';

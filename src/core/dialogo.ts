@@ -1,3 +1,5 @@
+import { t } from '../i18n/t';
+
 /** Diálogo de confirmación propio (sustituye a `confirm`): accesible, con tema y foco gestionado. */
 export interface OpcionesConfirmar {
   titulo: string;
@@ -21,7 +23,7 @@ export function confirmar(o: OpcionesConfirmar): Promise<boolean> {
     const cancelar = document.createElement('button');
     cancelar.type = 'button';
     cancelar.className = 'boton secundario';
-    cancelar.textContent = 'Cancelar';
+    cancelar.textContent = t('comun.cancelar');
     const aceptar = document.createElement('button');
     aceptar.type = 'button';
     aceptar.className = `boton${o.peligro ? ' peligro-lleno' : ''}`;

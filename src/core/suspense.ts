@@ -1,10 +1,11 @@
+import { t } from '../i18n/t';
 import type { Suspense } from './estado';
 
 export const DURACION_MS: Record<Suspense, number> = { rapido: 1000, normal: 2500, epico: 5000 };
 export const NOMBRE_SUSPENSE: Record<Suspense, string> = {
-  rapido: 'Rápido (1 s)',
-  normal: 'Normal (2,5 s)',
-  epico: 'Épico (5 s)',
+  rapido: t('suspense.rapido'),
+  normal: t('suspense.normal'),
+  epico: t('suspense.epico'),
 };
 
 /** Duración total de una tirada; 0 si el usuario prefiere menos movimiento. */

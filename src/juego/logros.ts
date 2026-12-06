@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 import { numero } from '../core/numero';
 import type { Estado, Progreso } from '../core/estado';
 import { LOGROS, type DefLogro } from './catalogo-logros';
@@ -48,7 +49,7 @@ export function desbloqueada(p: Progreso, funcion: string, catalogo: readonly De
 /** Texto de la recompensa de un logro, para avisos y pantallas. */
 export function textoRecompensa(l: DefLogro): string {
   const partes: string[] = [];
-  if (l.recompensa?.desbloquea) partes.push(`desbloquea ${l.recompensa.desbloquea.nombre}`);
-  if (l.recompensa?.puntos) partes.push(`+${numero(l.recompensa.puntos)} puntos`);
+  if (l.recompensa?.desbloquea) partes.push(t('logros.recompensa.desbloquea', { nombre: l.recompensa.desbloquea.nombre }));
+  if (l.recompensa?.puntos) partes.push(t('logros.recompensa.puntos', { puntos: numero(l.recompensa.puntos) }));
   return partes.join(' · ');
 }

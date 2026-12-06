@@ -1,4 +1,5 @@
 /** Catálogo de la tienda: solo datos (sin dependencias del resto del juego). Cada aparato tiene una escalera de niveles que se sube de uno en uno. */
+import { t } from '../i18n/t';
 import type { NombreIcono } from '../core/iconos';
 
 export type Aparato = 'moneda' | 'dado';
@@ -15,24 +16,24 @@ export interface Nivel {
   cruz?: NombreIcono;
 }
 
-export const NOMBRE_APARATO: Record<Aparato, string> = { moneda: 'Moneda', dado: 'Dado' };
+export const NOMBRE_APARATO: Record<Aparato, string> = { moneda: t('aparato.moneda'), dado: t('aparato.dado') };
 
 /** Escaleras: el índice es el nivel (0 = de serie). */
 export const ESCALERAS: Record<Aparato, readonly Nivel[]> = {
   moneda: [
-    { id: 'clasico', nombre: 'Clásica (de serie)', precio: 0, cara: 'user', cruz: 'plus' },
-    { id: 'diseno-2', nombre: 'Diseño 2: plata', precio: 50, cara: 'star', cruz: 'moon' },
-    { id: 'cobre', nombre: 'Cobre', precio: 100, cara: 'grid', cruz: 'layers' },
-    { id: 'esmeralda', nombre: 'Esmeralda', precio: 250, cara: 'tag', cruz: 'check' },
-    { id: 'oro', nombre: 'Oro', precio: 500, cara: 'chart', cruz: 'book' },
-    { id: 'diamante', nombre: 'Diamante', precio: 1000, cara: 'sun', cruz: 'refresh' },
+    { id: 'clasico', nombre: t('nivel.moneda.clasico'), precio: 0, cara: 'user', cruz: 'plus' },
+    { id: 'diseno-2', nombre: t('nivel.moneda.plata'), precio: 50, cara: 'star', cruz: 'moon' },
+    { id: 'cobre', nombre: t('nivel.moneda.cobre'), precio: 100, cara: 'grid', cruz: 'layers' },
+    { id: 'esmeralda', nombre: t('nivel.moneda.esmeralda'), precio: 250, cara: 'tag', cruz: 'check' },
+    { id: 'oro', nombre: t('nivel.moneda.oro'), precio: 500, cara: 'chart', cruz: 'book' },
+    { id: 'diamante', nombre: t('nivel.moneda.diamante'), precio: 1000, cara: 'sun', cruz: 'refresh' },
   ],
   dado: [
-    { id: 'dado-clasico', nombre: 'Clásico (de serie)', precio: 0 },
-    { id: 'dado-rubi', nombre: 'Rubí', precio: 50 },
-    { id: 'dado-zafiro', nombre: 'Zafiro', precio: 100 },
-    { id: 'dado-jade', nombre: 'Jade', precio: 250 },
-    { id: 'dado-oro', nombre: 'Oro', precio: 500 },
+    { id: 'dado-clasico', nombre: t('nivel.dado.clasico'), precio: 0 },
+    { id: 'dado-rubi', nombre: t('nivel.dado.rubi'), precio: 50 },
+    { id: 'dado-zafiro', nombre: t('nivel.dado.zafiro'), precio: 100 },
+    { id: 'dado-jade', nombre: t('nivel.dado.jade'), precio: 250 },
+    { id: 'dado-oro', nombre: t('nivel.dado.oro'), precio: 500 },
   ],
 };
 

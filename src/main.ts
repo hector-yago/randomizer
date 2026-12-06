@@ -1,4 +1,5 @@
 import './estilos.css';
+import { t } from './i18n/t';
 import type { Randomizer } from './core/tipos';
 import { crearInicio } from './pantallas/inicio';
 import { historico } from './pantallas/historico';
@@ -28,13 +29,13 @@ const pestanas = new Map<string, HTMLAnchorElement>();
 
 const cabecera = document.createElement('header');
 const titulo = document.createElement('h1');
-titulo.textContent = 'La suerte está echada';
+titulo.textContent = t('app.titulo');
 cabecera.append(titulo);
 document.body.prepend(cabecera);
 const salto = document.createElement('a');
 salto.className = 'salto';
 salto.href = '#app';
-salto.textContent = 'Saltar al contenido';
+salto.textContent = t('app.saltar');
 salto.addEventListener('click', (e) => {
   e.preventDefault();
   app.focus();
@@ -44,7 +45,7 @@ app.tabIndex = -1;
 
 const nav = document.createElement('nav');
 nav.className = 'pestanas';
-nav.setAttribute('aria-label', 'Secciones');
+nav.setAttribute('aria-label', t('app.secciones'));
 
 for (const r of randomizers) {
   const sec = document.createElement('section');
@@ -85,7 +86,7 @@ for (const [r, padre] of anexas) {
   const volver = document.createElement('a');
   volver.href = `#${padre}`;
   volver.className = 'volver';
-  volver.textContent = `Volver a ${randomizers.find((x) => x.id === padre)!.nombre}`;
+  volver.textContent = t('app.volver', { nombre: randomizers.find((x) => x.id === padre)!.nombre });
   sec.append(volver, h);
   r.montar(sec);
   app.append(sec);
@@ -120,9 +121,9 @@ seleccionar();
 
 let temaAplicado = '';
 const aplicar = (): void => {
-  const t = almacen.leer().ajustes.tema;
-  if (t !== temaAplicado) aplicarTema(t);
-  temaAplicado = t;
+  const tema = almacen.leer().ajustes.tema;
+  if (tema !== temaAplicado) aplicarTema(tema);
+  temaAplicado = tema;
 };
 almacen.suscribir(aplicar);
 aplicar();

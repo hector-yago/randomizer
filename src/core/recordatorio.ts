@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 import { almacenLocal } from './estado';
 
 /** Días sin exportar a partir de los cuales se avisa (regla privacidad-rgpd). */
@@ -10,8 +11,8 @@ type Mem = Pick<Storage, 'getItem' | 'setItem'>;
 
 function leerFecha(m: Mem, clave: string): number | null {
   try {
-    const t = Date.parse(m.getItem(clave) ?? '');
-    return Number.isNaN(t) ? null : t;
+    const ms = Date.parse(m.getItem(clave) ?? '');
+    return Number.isNaN(ms) ? null : ms;
   } catch {
     return null;
   }
@@ -51,5 +52,5 @@ export function diasSinExportar(ahora: Date = new Date(), m: Mem | null = almace
 export function avisoExportacion(ahora: Date = new Date(), m: Mem | null = almacenLocal()): string | null {
   const d = diasSinExportar(ahora, m);
   if (d === null || d <= DIAS_AVISO_EXPORTACION) return null;
-  return `Hace ${d} días que no exportas tus datos. Expórtalos en Ajustes → Datos para no perderlos.`;
+  return t('recordatorio.exportar', { dias: d });
 }

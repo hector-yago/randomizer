@@ -1,5 +1,7 @@
 /** Catálogo de logros: solo datos (sin dependencias del resto del juego). */
 
+import { t } from '../i18n/t';
+
 /** Contadores del progreso que alimentan las condiciones. */
 export type Contador = 'tiradas' | 'caras' | 'seises' | 'cantos';
 
@@ -20,16 +22,16 @@ export const FUNCION_DADO = 'dado';
 
 export const LOGROS: readonly DefLogro[] = [
   {
-    id: 'tres-tiradas', nombre: 'Calentando', descripcion: 'Haz 3 tiradas', categoria: 'Constancia',
+    id: 'tres-tiradas', nombre: t('logro.tres-tiradas.nombre'), descripcion: t('logro.tres-tiradas.descripcion'), categoria: t('logro.categoria.constancia'),
     condicion: { contador: 'tiradas', objetivo: 3 },
-    recompensa: { desbloquea: { tipo: 'funcion', id: FUNCION_DADO, nombre: 'el dado normal' } },
+    recompensa: { desbloquea: { tipo: 'funcion', id: FUNCION_DADO, nombre: t('logro.tres-tiradas.desbloquea') } },
   },
-  { id: 'diez-tiradas', nombre: 'Constante', descripcion: 'Haz 10 tiradas', categoria: 'Constancia', condicion: { contador: 'tiradas', objetivo: 10 }, recompensa: { puntos: 50 } },
+  { id: 'diez-tiradas', nombre: t('logro.diez-tiradas.nombre'), descripcion: t('logro.diez-tiradas.descripcion'), categoria: t('logro.categoria.constancia'), condicion: { contador: 'tiradas', objetivo: 10 }, recompensa: { puntos: 50 } },
   {
-    id: 'tres-caras', nombre: 'Cara a cara', descripcion: 'Saca 3 caras con la moneda', categoria: 'Moneda',
+    id: 'tres-caras', nombre: t('logro.tres-caras.nombre'), descripcion: t('logro.tres-caras.descripcion'), categoria: t('logro.categoria.moneda'),
     condicion: { contador: 'caras', objetivo: 3 },
-    recompensa: { desbloquea: { tipo: 'articulo', id: 'diseno-2', nombre: 'el diseño 2 de moneda' } },
+    recompensa: { desbloquea: { tipo: 'articulo', id: 'diseno-2', nombre: t('logro.tres-caras.desbloquea') } },
   },
-  { id: 'canto', nombre: 'De canto', descripcion: 'Que una moneda caiga de canto', categoria: 'Moneda', condicion: { contador: 'cantos', objetivo: 1 }, recompensa: { puntos: 500 } },
-  { id: 'tres-seises', nombre: 'Seis de la suerte', descripcion: 'Saca 3 seises con el dado', categoria: 'Dado', condicion: { contador: 'seises', objetivo: 3 }, recompensa: { puntos: 100 } },
+  { id: 'canto', nombre: t('logro.canto.nombre'), descripcion: t('logro.canto.descripcion'), categoria: t('logro.categoria.moneda'), condicion: { contador: 'cantos', objetivo: 1 }, recompensa: { puntos: 500 } },
+  { id: 'tres-seises', nombre: t('logro.tres-seises.nombre'), descripcion: t('logro.tres-seises.descripcion'), categoria: t('logro.categoria.dado'), condicion: { contador: 'seises', objetivo: 3 }, recompensa: { puntos: 100 } },
 ];

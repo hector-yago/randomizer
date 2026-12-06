@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 import { avisar } from './aviso';
 import { anotar, type Estado, type Registro } from './estado';
 import { almacen } from './almacen';
@@ -12,6 +13,6 @@ export function registrarTirada(registro: Omit<Registro, 'fecha'>, hecho: Hecho,
     logros = r.nuevos.map((l) => [l.nombre, textoRecompensa(l)].filter(Boolean).join(': '));
     return r.estado;
   });
-  if (logros.length) avisar(`Logro desbloqueado: ${logros.join(' · ')}`);
+  if (logros.length) avisar(t('tirada.logro', { logros: logros.join(' · ') }));
   return ok;
 }
