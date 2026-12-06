@@ -303,3 +303,6 @@ a.boton { display: inline-grid; place-items: center; text-align: center; text-de
 .aviso-privacidad { margin: 8px 16px 0; padding: 12px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: .875rem; }
 .aviso-privacidad p { margin: 0 0 8px; }
 .aviso-privacidad a { margin-right: 8px; color: inherit; }
+.acciones-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 28rem); }
+.acciones-datos .contenidos { display: contents; }
+.acciones-datos .boton { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }

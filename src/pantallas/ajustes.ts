@@ -66,7 +66,7 @@ function datos(): HTMLElement[] {
     const exportarBtn = document.createElement('button');
     exportarBtn.type = 'button';
     exportarBtn.className = 'boton secundario';
-    exportarBtn.append(icono('download'));
+    exportarBtn.append(icono('download', 16), ` ${t('ajustes.datos.exportar')}`);
     exportarBtn.title = t('ajustes.datos.exportar');
     exportarBtn.setAttribute('aria-label', t('ajustes.datos.exportar'));
     exportarBtn.addEventListener('click', () => {
@@ -93,7 +93,7 @@ function datos(): HTMLElement[] {
     const importarBtn = document.createElement('button');
     importarBtn.type = 'button';
     importarBtn.className = 'boton secundario';
-    importarBtn.append(icono('upload'));
+    importarBtn.append(icono('upload', 16), ` ${t('ajustes.datos.importar')}`);
     importarBtn.title = t('ajustes.datos.importar');
     importarBtn.setAttribute('aria-label', t('ajustes.datos.importar'));
     importarBtn.addEventListener('click', () => fichero.click());
@@ -118,6 +118,7 @@ function datos(): HTMLElement[] {
       pintarCopias();
     });
     const copias = document.createElement('div');
+    copias.className = 'contenidos';
     const pintarCopias = (): void => {
       const lista = listarCopias(almacenLocal());
       copias.replaceChildren();
@@ -126,7 +127,7 @@ function datos(): HTMLElement[] {
       const rest = document.createElement('button');
       rest.type = 'button';
       rest.className = 'boton secundario';
-      rest.append(icono('refresh'));
+      rest.append(icono('refresh', 16), ` ${t('ajustes.copias.restaurar')}`);
       rest.title = t('ajustes.copias.restaurar');
       rest.setAttribute('aria-label', t('ajustes.copias.restaurar'));
       rest.addEventListener('click', async () => {
@@ -148,7 +149,10 @@ function datos(): HTMLElement[] {
     casilla.checked = almacen.leer().ajustes.guardarHistorico;
     casilla.addEventListener('change', () => almacen.cambiar((e) => ({ ...e, ajustes: { ...e.ajustes, guardarHistorico: casilla.checked } })));
     guardar.append(casilla, ` ${t('ajustes.datos.guardar-historico')}`);
-    return [recordar, guardar, exportarBtn, importarBtn, fichero, mensaje, copias, vaciar];
+    const acciones = document.createElement('div');
+    acciones.className = 'acciones-datos';
+    acciones.append(exportarBtn, importarBtn, copias, vaciar);
+    return [recordar, guardar, acciones, fichero, mensaje];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
