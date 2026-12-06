@@ -228,7 +228,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Destructivas: nombrar lo que se elimina y confirmar | Cumple | «Se borrará «X» y su historial…». |
 | Estados vacíos: qué falta y acción | Cumple | Icono, frase y botón «Crear la primera» en Resultados y Lista. |
 | Sin signos de exclamación | Cumple | «De canto» en `src/core/rapida.ts` y `src/juego/catalogo-logros.ts`; «Logro desbloqueado:» en `src/core/tirada.ts` (tarea 542). |
-| `docs/glosario.md` del proyecto | No cumple | No existe. #461 |
+| `docs/glosario.md` del proyecto | Cumple | Existe con términos, sinónimos «no usar» y pendientes por confirmar (#461). |
 
 ## producto/gamificacion
 

@@ -22,7 +22,7 @@ PWA de aleatorizadores (moneda, dados…), offline, instalable, desplegada en Gi
 - Sin framework; TypeScript estricto; rutas relativas (`base: './'`) por GitHub Pages.
 - Aleatoriedad con `crypto.getRandomValues`.
 - Textos en español.
-- `docs/`: ADR (`docs/adr/`), `datos-y-migraciones.md` y `auditoria-estandares.md`; enlazados desde el README.
+- `docs/`: ADR (`docs/adr/`), `datos-y-migraciones.md`, `glosario.md` y `auditoria-estandares.md`; enlazados desde el README.
 
 ## Excepciones (detalle en `docs/auditoria-estandares.md`)
 - EX-1 Stack propio (no `js-plano` ni `angular-typescript`): TypeScript + Vite + Vitest.
