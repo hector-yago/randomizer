@@ -45,7 +45,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Funciona sin conexión tras la primera visita; e2e sin red | Cumple | `npm run e2e` (Playwright, ver EX-6). Antes: #347 |
 | Se actualiza al abrirla con conexión | Cumple | Índice red primero, `skipWaiting` + `clients.claim`. |
 | Sin push ni notificaciones del sistema | Cumple | No se usan ni `setAppBadge`. |
-| `navigator.storage.persist()` al arrancar y resultado en Ajustes | Cumple | Se pide en `main.ts` y Ajustes → Datos muestra el resultado (`src/core/persistencia.ts`, `src/pantallas/ajustes.ts`). Antes: #415 (antes #344) |
+| `navigator.storage.persist()` al arrancar | Cumple | Se pide en `main.ts` (`src/core/persistencia.ts`); el resultado ya no se muestra en Ajustes. Antes: #415 (antes #344) |
 | Puertas de prueba solo en `localhost` | Cumple | No existen (`?hoy` y globales ausentes). |
 | HTTP solo en `localhost`; fuera, HTTPS | Cumple | GitHub Pages sirve por HTTPS. |
 

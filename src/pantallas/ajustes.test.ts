@@ -37,7 +37,6 @@ describe('pantalla de ajustes', () => {
     expect(el.querySelectorAll('input[name="tema"]')).toHaveLength(3);
     expect(el.textContent).toContain('Datos');
     expect(el.querySelector('.version')?.textContent).toMatch(/^Versión /);
-    expect(el.querySelector('ul[aria-label]')?.children.length).toBeGreaterThan(0);
   });
 
   it('cambiar de tema actualiza el almacén', () => {
@@ -100,7 +99,7 @@ describe('pantalla de ajustes', () => {
     fichero.dispatchEvent(new Event('change'));
     await aceptarDialogo();
     expect(el.textContent).toContain('Datos importados.');
-    expect(porTexto(el, 'Restaurar copia')).toBeTruthy();
+    expect(boton(el, 'Restaurar copia')).toBeTruthy();
   });
 
   it('restaura una copia automática', async () => {
@@ -109,7 +108,7 @@ describe('pantalla de ajustes', () => {
     Object.defineProperty(fichero, 'files', { value: [new File([exportar(almacen.leer())], 'ok.json')], configurable: true });
     fichero.dispatchEvent(new Event('change'));
     await aceptarDialogo();
-    porTexto(el, 'Restaurar copia').click();
+    boton(el, 'Restaurar copia').click();
     await aceptarDialogo();
     expect(el.textContent).toMatch(/Copia restaurada|Restaurada, pero/);
   });

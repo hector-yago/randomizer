@@ -25,6 +25,8 @@ export function mostrarAvisoPrivacidad(): void {
   const ajustes = document.createElement('a');
   ajustes.href = '#ajustes';
   ajustes.textContent = t('privacidad.ver-ajustes');
-  aviso.append(parrafo, ajustes, ' ', entendido);
+  const retencion = document.createElement('ul');
+  for (const linea of RETENCION) retencion.append(Object.assign(document.createElement('li'), { textContent: linea }));
+  aviso.append(parrafo, retencion, ajustes, ' ', entendido);
   document.getElementById('app')?.before(aviso);
 }
