@@ -127,12 +127,49 @@ export const decisiones: Randomizer = {
     const leyenda = tabla.createCaption();
     const cuerpo = tabla.createTBody();
     const cabecera = tabla.createTHead().insertRow();
-    for (const h of ['Opción', 'Veces']) {
+    // Ordenación (ux/tablas): una columna a la vez; ascendente > descendente > sin ordenTabla; empates en ordenTabla original.
+    let ordenTabla: { col: 0 | 1; sentido: 1 | -1 } | null = null;
+    let filas: HTMLTableRowElement[] = [];
+    const ths: HTMLTableCellElement[] = [];
+    const botonesCab: HTMLButtonElement[] = [];
+    const TEXTOS_CAB = ['opción', 'veces'];
+    const pintarOrden = (): void => {
+      const valor = (f: HTMLTableRowElement, col: number): string | number =>
+        col === 1 ? Number(f.cells[1].textContent) : (f.cells[0].textContent ?? '');
+      const lista = ordenTabla
+        ? [...filas].sort((x, y) => {
+            const a = valor(x, ordenTabla!.col);
+            const b = valor(y, ordenTabla!.col);
+            const c = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'es');
+            return c * ordenTabla!.sentido;
+          })
+        : filas;
+      cuerpo.replaceChildren(...lista);
+      ths.forEach((th, i) => {
+        const activa = ordenTabla?.col === i;
+        th.setAttribute('aria-sort', activa ? (ordenTabla!.sentido === 1 ? 'ascending' : 'descending') : 'none');
+        botonesCab[i].textContent = TEXTOS_CAB[i] + (activa ? (ordenTabla!.sentido === 1 ? ' ▲' : ' ▼') : '');
+      });
+    };
+    TEXTOS_CAB.forEach((_, i) => {
       const th = document.createElement('th');
       th.scope = 'col';
-      th.textContent = h;
+      if (i === 1) th.className = 'tabla__celda--num';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tabla__orden';
+      b.addEventListener('click', () => {
+        if (ordenTabla?.col !== i) ordenTabla = { col: i as 0 | 1, sentido: 1 };
+        else if (ordenTabla.sentido === 1) ordenTabla = { col: i as 0 | 1, sentido: -1 };
+        else ordenTabla = null;
+        pintarOrden();
+      });
+      th.append(b);
+      ths.push(th);
+      botonesCab.push(b);
       cabecera.append(th);
-    }
+    });
+    pintarOrden();
     const escenas: Escenario[] = [];
     const celdas = new Map<string, HTMLTableCellElement>();
     const veces = new Map<string, number>();
@@ -146,13 +183,18 @@ export const decisiones: Randomizer = {
       cuerpo.replaceChildren();
       celdas.clear();
       veces.clear();
+      filas = [];
+      ordenTabla = null;
       for (const o of opcionesTabla) {
         const fila = cuerpo.insertRow();
         fila.insertCell().textContent = o;
         const c = fila.insertCell();
+        c.className = 'tabla__celda--num';
         c.textContent = '0';
         celdas.set(o, c);
+        filas.push(fila);
       }
+      pintarOrden();
       tabla.hidden = false;
       return usadas;
     }
@@ -161,6 +203,7 @@ export const decisiones: Randomizer = {
       veces.set(resultado, n);
       const c = celdas.get(resultado);
       if (c) c.textContent = String(n);
+      if (ordenTabla) pintarOrden();
     }
     const veredictoEl = document.createElement('p');
     veredictoEl.className = 'resultado';
@@ -285,7 +328,11 @@ export const decisiones: Randomizer = {
       if (!lista.length) {
         const li = document.createElement('li');
         li.className = 'vacio';
-        li.textContent = 'Aún no hay decisiones. Crea la primera en «Crear».';
+        const ic = icono('list');
+        ic.setAttribute('aria-hidden', 'true');
+        const frase = document.createElement('span');
+        frase.textContent = 'Aún no hay decisiones';
+        li.append(ic, frase, boton('Crear la primera', '', () => ir('crear')));
         ul.append(li);
         return;
       }
@@ -314,13 +361,13 @@ export const decisiones: Randomizer = {
             ir('crear');
             titulo.focus();
           }),
-          botonIcono('trash', `Borrar: ${d.titulo}`, 'peligro', () => {
+          botonIcono('trash', `Eliminar: ${d.titulo}`, 'peligro', () => {
             const anterior = lista;
             lista = borrar(lista, d.id);
             if (editando === d.id) limpiar();
             persistir();
             pintar();
-            avisar(`«${d.titulo}» borrada`, {
+            avisar(`«${d.titulo}» eliminada`, {
               etiqueta: 'Deshacer',
               alHacer: () => {
                 lista = anterior;

@@ -119,8 +119,8 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 |---|---|---|
 | Sigue `prefers-color-scheme`; valores Auto / Claro / Oscuro; inicial Auto | Cumple | Ajustes → Apariencia ofrece Auto / Claro / Oscuro (`NOMBRE_TEMA` en `src/pantallas/ajustes.ts`); el valor interno sigue siendo `sistema`. |
 | Guardado por app | Cumple | En el documento `randomizer.estado`, `ajustes.tema`. |
-| `data-theme` con `light` / `dark` y `:root:not(...)` bajo `@media` | No cumple | Usa `data-tema` con `claro` / `oscuro`. #431 |
-| Tema manual aplicado antes de pintar | Cumple | Script en línea en `index.html` lee `ajustes.tema` de `localStorage` y fija `data-tema` antes del primer pintado; `main.ts` lo mantiene después. |
+| `data-theme` con `light` / `dark` y `:root:not(...)` bajo `@media` | Cumple | `data-theme` con `light` / `dark` en `estilos.css`, `tema.ts` y el script de `index.html`; los valores del estado siguen siendo `claro` / `oscuro` / `sistema`. |
+| Tema manual aplicado antes de pintar | Cumple | Script en línea en `index.html` lee `ajustes.tema` de `localStorage` y fija `data-theme` antes del primer pintado; `main.ts` lo mantiene después. |
 | `theme-color` doble con `media` y `color-scheme` declarado | Cumple | `index.html`; `:root { color-scheme: light dark }`. |
 | Sin tema fijo | Cumple | — |
 
@@ -131,10 +131,10 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 ### buttons
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| Variantes principal, secundario y peligro; texto con verbo | Cumple | `.boton`, `.secundario`, `.peligro`; textos «Guardar cambios», «Vaciar histórico», «Borrar». |
+| Variantes principal, secundario y peligro; texto con verbo | Cumple | `.boton`, `.secundario`, `.peligro`; textos «Guardar cambios», «Vaciar histórico», «Eliminar». |
 | Objetivos 44×44 con 8 px de separación; radio 12; peso 600 | Cumple | `.boton.secundario`, `.icono-boton`, `.acciones`. |
 | Botón principal de 44 px | Cumple | `.boton` principal con `min-height: 44px` y sin ancho mínimo (tarea 516). |
-| Botón flotante de 58 px, uno por pantalla | No cumple | No existe; Inicio se tira tocando la pieza. #435 (EX-3 obsoleta) |
+| Botón flotante de 58 px, uno por pantalla | Cumple | `.boton-flotante` en Inicio, sobre las pestañas; la pieza también se puede tocar (#515). |
 | Nada depende de `:hover`; ningún gesto es la única vía | Cumple | Sin `:hover` ni gestos. |
 | Foco: anillo de 3 px del primario al 55 % | Cumple | `outline: 3px solid var(--foco)` (`--foco` = `--accent` al 55 %), offset 2 px. #517 (antes P-5). Aviso: en tema claro el anillo contrasta ~2,2:1 con el fondo (< 3:1 de WCAG 1.4.11); lo fija la regla. |
 | Deshabilitado atenuado sin `title` del motivo | Cumple | `opacity: .6` y sin `title`. |
@@ -157,7 +157,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 |---|---|---|
 | Diálogo modal con fondo atenuado, Esc cierra, foco inicial en «Cancelar», acción principal a la derecha, verbo concreto, borrar en rojo | Cumple | `src/core/dialogo.ts` (`<dialog>` nativo). |
 | Hoja inferior de 92 %, radio superior 20 px | Cumple | .dialogo (src/estilos.css): hoja inferior de 92 % de alto máximo, radio superior 20 px y zona segura; centrada desde 700 px. #438, #518 |
-| Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | Cumple | Borrar decisión, borrar del histórico y vaciar histórico se ejecutan y ofrecen «Deshacer» (`avisar` con acción, `restaurarRegistros`); importar y restaurar siguen confirmando. #439 |
+| Reversible se ejecuta con «Deshacer»; solo lo irreversible confirma | Cumple | Eliminar decisión, eliminar del histórico y vaciar histórico se ejecutan y ofrecen «Deshacer» (`avisar` con acción, `restaurarRegistros`); importar y restaurar siguen confirmando. #439 |
 | Aviso centrado sobre las pestañas, `100vw − 32 px`, uno a la vez, `role="status"` | Cumple | `.aviso`, `src/core/aviso.ts`. |
 | Éxito y Deshacer 8 s; acción «Deshacer» de 44 px | Cumple | `DURACION_MS` = 8 s en `src/core/aviso.ts`; `.aviso-accion` de 44 px; los errores van en línea con `role="alert"`. #440, #439, #520 (antes P-6) |
 | Sin notificaciones del sistema | Cumple | No se usan. |
@@ -185,7 +185,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | `viewport-fit=cover`, zonas seguras, 150 px abajo, `min-height: 100dvh`, un solo scroll | Cumple | `body`. |
-| Columna de 720 px, 16 px laterales y 12 px arriba | No cumple | 480 px y 16 px arriba. #452 (antes P-7) |
+| Columna de 720 px, 16 px laterales y 12 px arriba | Cumple | `#app` 720 px y `body` 12 px arriba. #452 |
 | Valores de la escala 4·8·12·16·24·32 | No cumple | 2, 6, 10, 14 y 20 px. #453 |
 | Contenedores 14 px, botones 12, campos 10, píldoras completas | Cumple | `--radio-cont: 14px` en `.panel`, `.tarjeta` y `.grupo`; botones `--radio` 12, campos `--radio-ctl` 10. #450, #530 |
 | Sombra solo en contenedores y botón flotante, `0 1px 2px` y `0 4px 14px` al 6 % | Cumple | `--sombra` 0 1px 2px al 6 % (sin sombra en oscuro) y `.dialogo` 0 4px 14px al 6 %. #451, #531 (antes P-7) |
@@ -193,7 +193,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Filas de lista sin borde | Cumple | `.fila-historico` y `.fila-seccion` sin `border-bottom`; la lista se separa con `gap` de 8 px. #448 |
 | Separar con espacio antes que con línea; línea de 1 px en `--border` | Cumple | `.subpanel` y `.fila-seccion` usan `--border`. |
 | Rejillas adaptables, sin columnas fijas | Parcial | `auto-fit` solo en `.rejilla-escenas.multi`. #454 |
-| Barra de scroll fina con colores del tema | No cumple | #456 |
+| Barra de scroll fina con colores del tema | Cumple | `html` y `.dialogo`: `scrollbar-width: thin` y `scrollbar-color: var(--border) transparent`. |
 
 ### responsive, estados y movimiento
 | Norma | Estado | Evidencia / enlace |
@@ -201,7 +201,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Diseñar para 375 y comprobar 320 y 430, sin scroll horizontal | Cumple | `npm run capturas` mide 320/375/430 y apaisado y falla con scroll horizontal. |
 | Probar en iPhone real | No verificable | Sin registro. |
 | Vista apaisada reorganizada, nada oculto | Cumple | `@media (orientation: landscape)`. |
-| Cuatro estados por vista | Parcial | Vacío y error con texto; sin carga ni operaciones largas. Vacío sin icono ni acción: #449 |
+| Cuatro estados por vista | Parcial | Vacío con icono, frase y acción; error con texto; sin carga ni operaciones largas. |
 | Error con qué pasó y qué hacer, en castellano, sin trazas | Cumple | «No se pudo guardar: los datos se perderán al cerrar la app». |
 | Transiciones de 150 ms solo en color/fondo/borde/sombra/opacidad; movimiento reducido | Parcial | `filter` y `transform` en `.boton`; reduced-motion solo cubre `.pieza` y `.boton`. #455 |
 | Progreso con barra si se conoce el porcentaje | Cumple | `<progress>` en Logros. |
@@ -215,7 +215,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 |---|---|---|
 | UI en es-ES; `lang="es"` | Cumple | `index.html`; todos los textos en castellano. |
 | Ningún texto visible en el código; claves en `src/i18n/<idioma>.json` | No cumple | Textos en los `.ts`; no existe `src/i18n`. #458 |
-| Código (identificadores, rutas, logs) en inglés | No cumple | Carpetas y funciones en castellano. #459 |
+| Código (identificadores, rutas, logs) en inglés | Cumple | Excepción EX-7: carpetas, ficheros y funciones en castellano porque el dominio y la especificación están en castellano. #459, #539 |
 | Errores de datos ya en castellano | Cumple | Mensajes de `intercambio.ts` y `logica.ts` salen en castellano. |
 | Fecha `dd/MM/yyyy`, hora 24 h, `Europe/Madrid` al mostrar | No aplica | La app no muestra fechas ni horas. |
 | Almacenar en UTC ISO-8601 | Cumple | `anotar` y `registrar` guardan `toISOString()`. |
@@ -223,11 +223,11 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Números con la API de localización | No cumple | Puntos y precios sin formato. #466 |
 | Orden de textos con `localeCompare('es')` | No aplica | No se ordenan textos. |
 | Tuteo, llano, sin jerga | Parcial | Mensajes de importación con «JSON» y «esquema». #463 |
-| Un concepto, un verbo; vocabulario del glosario | No cumple | Borrar frente a Eliminar (#460); «Lanzar moneda» frente a tiradas y «Resultados» con dos significados (#464). |
+| Un concepto, un verbo; vocabulario del glosario | No cumple | «Lanzar moneda» frente a tiradas y «Resultados» con dos significados (#464). |
 | Error: qué pasó y qué hacer, sin trazas | Parcial | Los de guardado y tienda sí; los de importación no. #463 |
 | Destructivas: nombrar lo que se elimina y confirmar | Cumple | «Se borrará «X» y su historial…». |
-| Estados vacíos: qué falta y acción | Parcial | Frase sin botón. #449 |
-| Sin signos de exclamación | No cumple | «¡De canto!» en `src/core/rapida.ts` y `src/juego/catalogo-logros.ts` (el hub dice `moneda/logica.ts`; la ubicación correcta es esta). #462 |
+| Estados vacíos: qué falta y acción | Cumple | Icono, frase y botón «Crear la primera» en Resultados y Lista. |
+| Sin signos de exclamación | Cumple | «De canto» en `src/core/rapida.ts` y `src/juego/catalogo-logros.ts`; «Logro desbloqueado:» en `src/core/tirada.ts` (tarea 542). |
 | `docs/glosario.md` del proyecto | No cumple | No existe. #461 |
 
 ## producto/gamificacion
@@ -335,8 +335,9 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 
 - **EX-1** Stack: TypeScript + Vite sin framework no coincide con `js-plano` ni `angular-typescript`; decidir si se declara «js-plano con TypeScript» en `CLAUDE.md`.
 - **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
-- **EX-3** (obsoleta en 0.18.1) Inicio ya no tiene barra de 56 px: se tira tocando la pieza. Ver #435.
+- **EX-3** (cerrada, #515) Inicio ya no tiene barra de 56 px: la acción principal es el botón flotante de 58 px.
 - **EX-4** (cerrada, #525) Filas del histórico de 60 px mínimo, según la regla; ya no hay excepción.
 - **EX-5** (cerrada, #556) Vulnerabilidades solo de desarrollo: se actualizó a `vitest@5.1.2` y `vite@8.4.1` el 2026-12-06 y `npm audit` da 0; ya no hay excepción.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
+- **EX-7** (decisión de #539) Identificadores, rutas y funciones en castellano (`src/pantallas`, `src/juego`, `estado.ts`, `anotar`…): el dominio y la especificación de la app están en castellano y renombrar es un cambio grande sin beneficio; no hay logs (sin `console.*`).
 - **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** pasó a #478 y #479.
