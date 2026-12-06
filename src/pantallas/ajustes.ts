@@ -7,7 +7,7 @@ import { listarCopias, NOMBRE_MOTIVO } from '../core/copias';
 import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
-import { exportar, importar } from '../core/intercambio';
+import { exportar, importar, MAX_BYTES_IMPORTACION } from '../core/intercambio';
 import { avisoExportacion, marcarExportacion } from '../core/recordatorio';
 import { RETENCION, TEXTO_PRIVACIDAD } from '../core/privacidad';
 import { alCambiarPersistencia, estadoPersistencia, TEXTO_PERSISTENCIA } from '../core/persistencia';
@@ -105,6 +105,10 @@ function datos(): HTMLElement[] {
       const f = fichero.files?.[0];
       fichero.value = '';
       if (!f) return;
+      if (f.size > MAX_BYTES_IMPORTACION) {
+        mensaje.textContent = 'No se importó nada: El fichero es demasiado grande. Elige una copia exportada desde la app.';
+        return;
+      }
       const r = importar(await f.text());
       if (!r.ok) {
         mensaje.textContent = `No se importó nada: ${r.error}`;

@@ -260,7 +260,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 |---|---|---|
 | configuración: sin `.env`, sin credenciales ni secretos en el código | Cumple | No hay configuración por entorno ni secretos. |
 | configuración: modo seguro sin perfil | No aplica | App estática sin servidor. |
-| datos: un solo documento con versión, escrito de una vez, tras un adaptador intercambiable | Parcial | Adaptador `Almacen` y tests en memoria; `localStorage` y campo `version`. #470 |
+| datos: un solo documento con versión, escrito de una vez, tras un adaptador intercambiable | Cumple | Adaptador `Almacen` y tests en memoria; `localStorage` y campo `version`. Excepción EX-8. #470, #570 |
 | datos: paso `N → N+1` en código, fixture y test por versión | Cumple | `migrar`, `src/juego/fixtures/estado-v1.json` y `estado-v2.json`, `contrato.test.ts`. |
 | datos: documento de esquema más nuevo, error claro sin modificar nada | No cumple | `cargarEstado` lo sanea y reescribe; solo `importar` lo rechaza. #471 |
 | datos: copia automática antes de migrar, importar o restaurar y diaria (7) | Cumple | `src/core/copias.ts` (últimas 7 en `randomizer.copias`): `cargarEstado` copia antes de migrar, `Tienda.reemplazar` antes de importar o restaurar, `crearTienda` hace la diaria; Ajustes → Datos restaura. Tests en `copias.test.ts`. #472 |
@@ -340,4 +340,5 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 - **EX-5** (cerrada, #556) Vulnerabilidades solo de desarrollo: se actualizó a `vitest@5.1.2` y `vite@8.4.1` el 2026-12-06 y `npm audit` da 0; ya no hay excepción.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
 - **EX-7** (decisión de #539) Identificadores, rutas y funciones en castellano (`src/pantallas`, `src/juego`, `estado.ts`, `anotar`…): el dominio y la especificación de la app están en castellano y renombrar es un cambio grande sin beneficio; no hay logs (sin `console.*`).
+- **EX-8** (decisión de #550, registrada en #570) El documento vive en `localStorage` con campo `version` en lugar de IndexedDB con `schemaVersion`: es un único documento pequeño, síncrono y sin backend, y migrar no aporta beneficio. Motivo y alternativas en [ADR 0003](adr/0003-datos-locales-y-persistencia.md).
 - **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** pasó a #478 y #479.
