@@ -20,8 +20,8 @@ function bloqueDe(inicio: RegExp): string {
 }
 
 const claro = tokensDe(bloqueDe(/^:root\s*\{/m));
-const oscuro = { ...claro, ...tokensDe(bloqueDe(/:root\[data-tema='oscuro'\]\s*\{\s*--bg/)) };
-const oscuroAuto = { ...claro, ...tokensDe(bloqueDe(/:root:not\(\[data-tema='claro'\]\)\s*\{/)) };
+const oscuro = { ...claro, ...tokensDe(bloqueDe(/:root\[data-theme='dark'\]\s*\{\s*--bg/)) };
+const oscuroAuto = { ...claro, ...tokensDe(bloqueDe(/:root:not\(\[data-theme='light'\]\)\s*\{/)) };
 
 function luminancia(hex: string): number {
   const canal = (i: number) => {
@@ -55,7 +55,7 @@ const PARES: [string, string, number, string][] = [
 
 const TEMAS: [string, Record<string, string>][] = [
   ['claro', claro],
-  ['oscuro (data-tema)', oscuro],
+  ['oscuro (data-theme)', oscuro],
   ['oscuro (prefers-color-scheme)', oscuroAuto],
 ];
 
