@@ -1,4 +1,4 @@
-# Auditoría de estándares
+﻿# Auditoría de estándares
 
 Origen: tarea 336 del hub (revisión punto por punto; aquí solo se documenta, no se corrige).
 Primera auditoría: 2026-12-05 sobre la app 0.4.0 (entonces «A Suertes»; tarea 336). Perfil: PWA (`perfiles/web-spa`).
@@ -111,7 +111,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | `-webkit-text-size-adjust: 100%` y `tap-highlight` transparente | Cumple | `html { -webkit-text-size-adjust: 100% }` y `* { -webkit-tap-highlight-color: transparent }` en `estilos.css`. #428 (antes P-7) |
 | Texto secundario ≥ 0,82 rem, nunca < 0,72 rem | Cumple | Mínimo 0,72 rem (pestañas), resto ≥ 0,85. |
 | Monoespaciada solo para código; `tabular-nums` en cifras | Cumple | Sin monoespaciada; `tabular-nums` en contadores y tabla. |
-| Escala de títulos h1 1.5 / h2 1.125 / h3 1, interlineado 1.25, peso 600 | No cumple | h2 1,25 rem y variantes 1,1 y 1,15 rem; interlineado heredado 1,4. #430 |
+| Escala de títulos h1 1.5 / h2 1.125 / h3 1, interlineado 1.25, peso 600 | Cumple | `h1, h2, h3` con interlineado 1,25; h2 1,125 rem y h3 1 rem en todas las vistas. #510 (antes #430) |
 | Un solo h1; sin saltar niveles | Cumple | `h1` en `header`; `h2` por panel; `h3` dentro. |
 
 ### tema-claro-oscuro
@@ -219,10 +219,10 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 404 del hub). Gamificación
 | Errores de datos ya en castellano | Cumple | Mensajes de `intercambio.ts` y `logica.ts` salen en castellano. |
 | Fecha `dd/MM/yyyy`, hora 24 h, `Europe/Madrid` al mostrar | No aplica | La app no muestra fechas ni horas. |
 | Almacenar en UTC ISO-8601 | Cumple | `anotar` y `registrar` guardan `toISOString()`. |
-| Día de calendario en `Europe/Madrid` | No cumple | Nombre del fichero exportado con día UTC y nombre antiguo de la app. #465 |
-| Números con la API de localización | No cumple | Puntos y precios sin formato. #466 |
+| Día de calendario en `Europe/Madrid` | Cumple | `diaMadrid` (`src/core/dia.ts`) da el día del fichero exportado, `la-suerte-esta-echada-AAAA-MM-DD.json`. |
+| Números con la API de localización | Cumple | `numero` (`src/core/numero.ts`, `Intl.NumberFormat('es-ES', { useGrouping: 'always' })`) da puntos, precios y límites con punto de miles también en 1.000. #546 (antes #466) |
 | Orden de textos con `localeCompare('es')` | No aplica | No se ordenan textos. |
-| Tuteo, llano, sin jerga | Parcial | Mensajes de importación con «JSON» y «esquema». #463 |
+| Tuteo, llano, sin jerga | Cumple | Los errores de importación (`src/core/intercambio.ts`) dicen qué pasó y qué hacer, sin «JSON» ni «esquema». Antes: #463 |
 | Un concepto, un verbo; vocabulario del glosario | No cumple | «Lanzar moneda» frente a tiradas y «Resultados» con dos significados (#464). |
 | Error: qué pasó y qué hacer, sin trazas | Parcial | Los de guardado y tienda sí; los de importación no. #463 |
 | Destructivas: nombrar lo que se elimina y confirmar | Cumple | «Se borrará «X» y su historial…». |
@@ -246,7 +246,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 405 del hub). La app usa ni
 | Estado mínimo (ids y contadores), sin derivables | Cumple | `progreso.nivel`, `nivelEquipado`, `logros`, contadores. |
 | Saldo nunca negativo; id desconocido se ignora | Cumple | Tests «sin saldo…» y migración. |
 | Migración con versión | Cumple | `VERSION_ESTADO` y fixtures v1 y v2. |
-| Logros y Tienda desde Ajustes o Perfil, sin pestaña | No cumple | Se abren desde Inicio. #467 |
+| Logros y Tienda desde Inicio, Ajustes o Perfil, sin pestaña | Cumple | Se abren desde Inicio con el enlace «🏆 N/M logros ›» y el saldo 🪙. Antes: #467 |
 | Saldo en la cabecera de ambas | Cumple | `.saldo` en las dos pantallas. |
 | Logros por categoría con progreso; tienda con motivo visible de lo no comprable | Cumple | `<progress>` y «faltan N»; botón deshabilitado. |
 | Aviso al desbloquear o comprar con nombre y recompensa | Parcial | Sin recompensa. #468 |
