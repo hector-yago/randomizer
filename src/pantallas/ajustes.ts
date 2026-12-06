@@ -1,4 +1,5 @@
 import { almacen } from '../core/almacen';
+import { diaMadrid } from '../core/dia';
 import { confirmar } from '../core/dialogo';
 import { avisar } from '../core/aviso';
 import { almacenLocal, restaurarRegistros, sanear, vaciarHistorial } from '../core/estado';
@@ -71,7 +72,7 @@ function datos(): HTMLElement[] {
       const url = URL.createObjectURL(new Blob([exportar(almacen.leer())], { type: 'application/json' }));
       const enlace = document.createElement('a');
       enlace.href = url;
-      enlace.download = `a-suertes-${new Date().toISOString().slice(0, 10)}.json`;
+      enlace.download = `la-suerte-esta-echada-${diaMadrid()}.json`;
       enlace.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       mensaje.textContent = 'Datos exportados.';
