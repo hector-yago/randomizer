@@ -327,7 +327,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 | versionado web: prueba manual en iPhone al tocar manifest, SW o almacenamiento | No verificable | Plan en `docs/plan-pruebas.md`; registro sin ejecuciones. |
 | docs/adr: ADR por decisión, ruta, secciones, estados y origen | Cumple | 0001-0003 con Estado, Fecha, Origen, Contexto, Opciones, Decisión y Consecuencias. |
 | docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |
-| docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Existe `plan-pruebas.md` (solo iPhone manual); faltan `requisitos.md` (#487) e informe de seguridad (#488). |
+| docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | Cumple | Existen los tres, enlazados desde el README. #566, #567 |
 | docs/readme: secciones de la plantilla y «qué no hace» | Cumple | `README.md`: Requisitos, Instalación y uso, Comandos, Estructura, Documentación y Qué no hace. #485 |
 | docs/readme: comandos y estructura reales | Cumple | README describe Inicio con moneda y dado, la pestaña Decisiones y el hash real (`#decisiones`). #486, #565 |
 

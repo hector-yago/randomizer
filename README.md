@@ -52,6 +52,8 @@ Crea `src/randomizers/<id>/index.ts` exportando un `Randomizer` (`src/core/tipos
 - [Auditoría de estándares](docs/auditoria-estandares.md)
 - [Datos entre versiones](docs/datos-y-migraciones.md)
 - [Glosario](docs/glosario.md)
+- [Requisitos](docs/requisitos.md)
+- [Informe de seguridad](docs/seguridad/informe-seguridad.md)
 - [Plan de pruebas (manual en iPhone)](docs/plan-pruebas.md)
 - Decisiones (ADR): [0001 stack y publicación](docs/adr/0001-pwa-sin-framework.md), [0002 service worker](docs/adr/0002-politica-del-service-worker.md), [0003 datos y persistencia](docs/adr/0003-datos-locales-y-persistencia.md)
 
