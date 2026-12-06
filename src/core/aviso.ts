@@ -1,6 +1,9 @@
 let zona: HTMLElement | null = null;
 let temporizador: ReturnType<typeof setTimeout> | undefined;
 
+/** Exito y Deshacer duran 8 s (regla ux/notificaciones/movil). */
+const DURACION_MS = 8000;
+
 export interface AccionAviso {
   etiqueta: string;
   alHacer: () => void;
@@ -35,5 +38,5 @@ export function avisar(texto: string, accion?: AccionAviso): void {
   }
   zona.hidden = false;
   clearTimeout(temporizador);
-  temporizador = setTimeout(retirar, accion ? 8000 : 6000);
+  temporizador = setTimeout(retirar, DURACION_MS);
 }
