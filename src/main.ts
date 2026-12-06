@@ -127,6 +127,9 @@ aplicar();
 void iniciarPersistencia();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
+    // WARN recuperable: la app sigue funcionando, pero sin instalación ni uso sin conexión.
+    console.warn('No se pudo registrar el service worker', error);
+  });
 }
 
