@@ -61,6 +61,7 @@ export function crearInicio(tirables: Tirable[]): Randomizer {
         for (const [t, b] of botonesChip) b.setAttribute('aria-pressed', String(t === activo));
         const bloqueo = activo.bloqueo(e.progreso);
         pieza.disabled = ocupado || bloqueo !== null;
+        flotante.disabled = pieza.disabled;
         pieza.setAttribute('aria-label', activo.acceso);
         if (bloqueo && !ocupado) resultado.textContent = bloqueo;
         const hechos = e.progreso.logros.length;
@@ -82,10 +83,18 @@ export function crearInicio(tirables: Tirable[]): Randomizer {
       }
       pieza.addEventListener('click', () => void tirar());
 
+      /** Acción principal: botón flotante de 58 px sobre las pestañas (la pieza sigue siendo tocable). */
+      const flotante = document.createElement('button');
+      flotante.type = 'button';
+      flotante.className = 'boton-flotante';
+      flotante.setAttribute('aria-label', 'Tirar');
+      flotante.append(icono('refresh', 20));
+      flotante.addEventListener('click', () => void tirar());
+
       almacen.suscribir(() => {
         if (!ocupado) pintar();
       });
-      el.append(barra, chips, pieza, resultado);
+      el.append(barra, chips, pieza, resultado, flotante);
       pintar();
     },
   };
