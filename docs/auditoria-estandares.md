@@ -303,7 +303,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | privacidad: sin afirmar conformidad RGPD, ENS ni ISO 27001 | Cumple | No se afirma. |
 | secretos: ningún secreto ni `.env` en el repositorio | Cumple | `git ls-files` sin `.env`, claves ni `data.db`. |
 | secretos: escáner antes de entregar y en CI | Cumple | `scripts/secretos.mjs` y `deploy.yml`. Antes: #409 |
-| validación: 1 MB, saneado campo a campo, sin `innerHTML` con datos externos | Parcial | Saneado y límite correctos; el tamaño se comprueba tras leer el fichero. #483 |
+| validación: 1 MB, saneado campo a campo, sin `innerHTML` con datos externos | Cumple | Saneado y límite correctos; `f.size` se comprueba antes de leer el fichero (#562). |
 | innegociables: sin TLS desactivado | Cumple | Sin `strict-ssl`, `insecure` ni equivalentes en scripts, workflow ni `package.json`. |
 | innegociables: sin datos reales de clientes a servicios externos | Cumple | App personal sin datos de clientes. |
 | innegociables: despliegues solo con autorización | Cumple | Publicación en Pages cubierta por la regla de release web. |
@@ -328,7 +328,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 | docs/adr: ADR por decisión, ruta, secciones, estados y origen | Cumple | 0001-0003 con Estado, Fecha, Origen, Contexto, Opciones, Decisión y Consecuencias. |
 | docs: `CLAUDE.md` ≤ 30 líneas y documentos con origen | Cumple | 20 líneas; ADR y auditoría indican tarea y fecha. |
 | docs: `requisitos.md`, `plan-pruebas.md`, `seguridad/informe-seguridad.md` | No cumple | Existe `plan-pruebas.md` (solo iPhone manual); faltan `requisitos.md` (#487) e informe de seguridad (#488). |
-| docs/readme: secciones de la plantilla y «qué no hace» | No cumple | #485 |
+| docs/readme: secciones de la plantilla y «qué no hace» | Cumple | `README.md`: Requisitos, Instalación y uso, Comandos, Estructura, Documentación y Qué no hace. #485 |
 | docs/readme: comandos y estructura reales | Parcial | Describe un aleatorizador por pestaña y `#dado`. #486; ver #417 para `CLAUDE.md` |
 
 ## Excepciones y propuestas
