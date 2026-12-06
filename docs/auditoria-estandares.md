@@ -57,7 +57,7 @@ Auditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 |---|---|---|
 | Global: `CLAUDE.md` de proyecto con `perfil`, `estándares: vX.Y.Z` y contexto | Cumple | `perfil: web-spa`, `estándares: v0.18.1` (se sube con la app), `tipo: nuevo` y `contexto: personal`. Tarea 496. |
 | Global: ≤ 30 líneas | Cumple | 29 líneas. |
-| Global: excepciones a los estándares con motivo | Cumple | `CLAUDE.md` lista EX-1, EX-5 y EX-6 con motivo; detalle en esta auditoría. #418, #498 |
+| Global: excepciones a los estándares con motivo | Cumple | `CLAUDE.md` lista EX-1 y EX-6 con motivo (EX-5 cerrada, #556); detalle en esta auditoría. #418, #498 |
 | Global: stack declarado | Cumple | `CLAUDE.md` declara `stack: TypeScript + Vite sin framework (EX-1)`. #498 |
 | Proyecto: `src/randomizers/<id>/index.ts` por aleatorizador, registrado en `main.ts` | Cumple | `moneda/`, `dado/` (`Tirable`) y `decisiones/` exportan su módulo y se registran en `main.ts`; `inicio` recibe los tirables con `crearInicio`. #497 |
 | Proyecto: `src/core/`, `src/juego/`, `public/`, `vite.config.ts` (plugin de `sw.js`) | Cumple | Coincide con el árbol. |
@@ -290,7 +290,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | análisis estático: linter y analizador del stack | No cumple | Solo `tsc --noEmit` estricto. #478 (antes P-9) |
 | análisis estático: dependencias comprobadas | Cumple | `npm audit` ejecutado el 2026-12-06 (resultado abajo). |
 | análisis estático: sin exclusiones; herramientas no ejecutadas declaradas | Cumple | Sin supresiones; este documento declara lo no ejecutado. |
-| umbrales: críticas y altas de dependencias, 0 | No cumple | 6 en desarrollo (3 moderadas, 1 alta, 2 críticas; `tinypool`, `vitest`, `vite`, `esbuild`). #477; EX-5 |
+| umbrales: críticas y altas de dependencias, 0 | Cumple | `npm audit` (2026-12-06) da 0 tras actualizar a `vitest@5.1.2` y `vite@8.4.1`. #556 (cierra EX-5) |
 | umbrales: cobertura de líneas ≥ 70 % | No verificable | Sin herramienta de cobertura; no se estima. #479 (antes P-9) |
 | definición de hecho: criterio verificado, tests del módulo y suite una vez | Cumple | 126 tests en 14 ficheros en verde (2026-12-06); cada tarea cierra con build y tests. |
 | definición de hecho: README y `docs/` coherentes | Parcial | Ver la sección `entrega y docs` (tarea 408). |
@@ -313,7 +313,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | innegociables: sin datos reales de clientes a servicios externos | Cumple | App personal sin datos de clientes. |
 | innegociables: despliegues solo con autorización | Cumple | Publicación en Pages cubierta por la regla de release web. |
 
-`npm audit` (2026-12-06): `tinypool` (RCE por contaminación de prototipos, crítica) vía `vitest`; la corrección es `vitest@5.1.2` (salto mayor).
+`npm audit` (2026-12-06): 6 vulnerabilidades en desarrollo (`tinypool` crítica vía `vitest`); corregidas con `vitest@5.1.2` y `vite@8.4.1` (#556): 0 abiertas.
 
 ## entrega y docs
 
@@ -342,6 +342,6 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 - **EX-2** (retirada en 0.18.1) `scripts/` ya usa `localhost`.
 - **EX-3** (obsoleta en 0.18.1) Inicio ya no tiene barra de 56 px: se tira tocando la pieza. Ver #435.
 - **EX-4** (cerrada, #525) Filas del histórico de 60 px mínimo, según la regla; ya no hay excepción.
-- **EX-5** Vulnerabilidades solo de desarrollo (`vitest`/`tinypool`/`vite`/`esbuild`; 2 críticas y 1 alta el 2026-12-06); actualizar implica salto mayor de Vitest. Fecha de revisión: 2027-01-05. Cuestionada por la regla innegociable: #477.
+- **EX-5** (cerrada, #556) Vulnerabilidades solo de desarrollo: se actualizó a `vitest@5.1.2` y `vite@8.4.1` el 2026-12-06 y `npm audit` da 0; ya no hay excepción.
 - **EX-6** e2e con Playwright en lugar de CDP sin dependencias (decisión de #347; `playwright` ya es dependencia de desarrollo por `npm run capturas`).
 - **P-1** a **P-3** pasaron a tareas #409-#413 (2026-12-06). **P-4** (contraste y scroll horizontal: ver #421-#423; scroll horizontal ya medido por `capturas`). **P-5** pasó a #437. **P-6** pasó a #438-#440. **P-7** Ajustes de estilo: fuente en #425-#429; layout, radio y sombra en #450-#452; `overflow-wrap` ya cumple. **P-8** pasó a #432. **P-9** pasó a #478 y #479.
