@@ -203,7 +203,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 403 del hub). Sustituye a l
 | Vista apaisada reorganizada, nada oculto | Cumple | `@media (orientation: landscape)`. |
 | Cuatro estados por vista | Parcial | Vacío con icono, frase y acción; error con texto; sin carga ni operaciones largas. |
 | Error con qué pasó y qué hacer, en castellano, sin trazas | Cumple | «No se pudo guardar: los datos se perderán al cerrar la app». |
-| Transiciones de 150 ms solo en color/fondo/borde/sombra/opacidad; movimiento reducido | Parcial | `filter` y `transform` en `.boton`; reduced-motion solo cubre `.pieza` y `.boton`. #455 |
+| Transiciones de 150 ms solo en color/fondo/borde/sombra/opacidad; movimiento reducido | Cumple | `.boton` anima color, fondo, borde, sombra y opacidad a 150 ms; movimiento reducido con `transition-duration` y `animation-duration` a 0,01 ms global. |
 | Progreso con barra si se conoce el porcentaje | Cumple | `<progress>` en Logros. |
 | Breadcrumb, stepper, accordion, toolbar, chips, badges, formulario agrupado, ventana, reglas-lista | No aplica | La app no tiene esos componentes; los chips de Inicio son un selector exclusivo con `aria-pressed` y 44 px (manda `movil`). |
 
