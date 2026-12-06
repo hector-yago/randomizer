@@ -20,7 +20,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub). Lo anterior e
 | Sin `.env` por defecto | Cumple | No hay ficheros `.env`. |
 | En local siempre `localhost`, nunca `127.0.0.1` | Cumple | Sin `127.0.0.1` en `scripts/` ni `src/`; `scripts/servidor.mjs` escucha en `localhost`. EX-2 retirada. |
 | Publicar en GitHub Pages tras cada release | Cumple | `.github/workflows/deploy.yml` en push a `main`. |
-| Escaneo de secretos del repo antes de publicar | No cumple | No hay escaneo. #409 (antes P-1) |
+| Escaneo de secretos del repo antes de publicar | Cumple | `npm run secretos` (`scripts/secretos.mjs`, sin dependencias, sobre `git ls-files`) y paso previo al build en `.github/workflows/deploy.yml`. Antes: #409 (P-1) |
 | Sin CI por defecto: mismos pasos que `templates/ci-web-plano.yml` | Parcial | El workflow solo hace `npm ci` y `npm run build`; `npm test`, `npm run e2e` y `npm audit` solo en local. #410 (antes P-2) |
 | Reglas de `ux` aplicables | Ver secciones `ux` | — |
 
@@ -302,7 +302,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 407 del hub). Sustituye a l
 | privacidad: información en la primera apertura, desactivar y borrar; retención declarada | No cumple | #482 |
 | privacidad: sin afirmar conformidad RGPD, ENS ni ISO 27001 | Cumple | No se afirma. |
 | secretos: ningún secreto ni `.env` en el repositorio | Cumple | `git ls-files` sin `.env`, claves ni `data.db`. |
-| secretos: escáner antes de entregar y en CI | No cumple | #409 |
+| secretos: escáner antes de entregar y en CI | Cumple | `scripts/secretos.mjs` y `deploy.yml`. Antes: #409 |
 | validación: 1 MB, saneado campo a campo, sin `innerHTML` con datos externos | Parcial | Saneado y límite correctos; el tamaño se comprueba tras leer el fichero. #483 |
 | innegociables: sin TLS desactivado | Cumple | Sin `strict-ssl`, `insecure` ni equivalentes en scripts, workflow ni `package.json`. |
 | innegociables: sin datos reales de clientes a servicios externos | Cumple | App personal sin datos de clientes. |
