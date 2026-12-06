@@ -104,11 +104,11 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 402 del hub). Sustituye a l
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
 | Fuente del sistema sin descargar | Cumple | `system-ui, -apple-system, sans-serif`; no se empaqueta fuente. |
-| Familia `'Segoe UI', system-ui` (web) y `-apple-system, BlinkMacSystemFont` (iPhone); `1rem/1.5` (1,45 iPhone) | No cumple | `body { font: 16px/1.4 system-ui, -apple-system, sans-serif }`. #425 (antes P-7) |
-| Texto en rem | Parcial | Caras 56 px, icono de pestaña 24 px y body 16 px en px. #429 (antes P-7) |
-| Pesos solo 400 y 600 | No cumple | 700 en `.resultado`, caras, `.moneda-puntos` y `.muestra`. #426 |
-| Controles con `font: inherit` | Parcial | Sí en chip, select y textarea; no en `.boton`, `.campo input`, `.atajo`, `.icono-boton`. #427 |
-| `-webkit-text-size-adjust: 100%` y `tap-highlight` transparente | No cumple | Sin el primero; el segundo solo en `.pieza-tirable`. #428 (antes P-7) |
+| Familia `'Segoe UI', system-ui` (web) y `-apple-system, BlinkMacSystemFont` (iPhone); `1rem/1.5` (1,45 iPhone) | Cumple | `body` con `'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif`, `1rem/1.5` y `1.45` en iPhone (`@supports (-webkit-touch-callout: none)`). |
+| Texto en rem | Parcial | Caras 56 px e icono de pestaña 24 px en px. #429 (antes P-7) |
+| Pesos solo 400 y 600 | Cumple | Todos los `font-weight` de `estilos.css` son 400 o 600 (#506). |
+| Controles con `font: inherit` | Cumple | Regla global `button, input, select, textarea { font: inherit }` en `estilos.css` (#507). |
+| `-webkit-text-size-adjust: 100%` y `tap-highlight` transparente | Cumple | `html { -webkit-text-size-adjust: 100% }` y `* { -webkit-tap-highlight-color: transparent }` en `estilos.css`. #428 (antes P-7) |
 | Texto secundario ≥ 0,82 rem, nunca < 0,72 rem | Cumple | Mínimo 0,72 rem (pestañas), resto ≥ 0,85. |
 | Monoespaciada solo para código; `tabular-nums` en cifras | Cumple | Sin monoespaciada; `tabular-nums` en contadores y tabla. |
 | Escala de títulos h1 1.5 / h2 1.125 / h3 1, interlineado 1.25, peso 600 | No cumple | h2 1,25 rem y variantes 1,1 y 1,15 rem; interlineado heredado 1,4. #430 |
