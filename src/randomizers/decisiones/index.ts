@@ -407,7 +407,8 @@ export const decisiones: Randomizer = {
       enviar();
     });
     guardarBtn.type = 'submit';
-    form.append(campo(t('decisiones.campo.titulo'), titulo, { obligatorio: true, clase: 'ancho-texto' }), campo(t('decisiones.campo.opciones'), opciones, { obligatorio: true, ayuda: t('decisiones.campo.opciones-ayuda'), clase: 'ancho-texto' }), campo(t('decisiones.campo.metodo'), metodo), campo(t('decisiones.campo.tiradas'), tiradas), campoModo, error, guardarBtn, cancelar);
+    guardarBtn.classList.add('ancho-texto');
+    form.append(campo(t('decisiones.campo.titulo'), titulo, { obligatorio: true, clase: 'ancho-texto' }), campo(t('decisiones.campo.opciones'), opciones, { obligatorio: true, ayuda: t('decisiones.campo.opciones-ayuda'), clase: 'ancho-texto' }), campo(t('decisiones.campo.metodo'), metodo, { clase: 'ancho-texto' }), campo(t('decisiones.campo.tiradas'), tiradas, { clase: 'ancho-texto' }), campoModo, error, guardarBtn, cancelar);
 
     const vistaCrear = document.createElement('section');
     vistaCrear.append(form);

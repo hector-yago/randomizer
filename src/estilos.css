@@ -98,7 +98,8 @@ h2 { margin: 0 0 16px; font-size: 1.125rem; font-weight: 600; text-align: center
   border: 1px solid var(--border); border-radius: var(--radio-ctl);
 }
 .campo.ancho-texto { width: min(100%, 28rem); }
-.campo.ancho-texto input, .campo.ancho-texto textarea { width: 100%; box-sizing: border-box; }
+.campo.ancho-texto input, .campo.ancho-texto select, .campo.ancho-texto textarea { width: 100%; box-sizing: border-box; }
+.boton.ancho-texto { width: min(100%, 28rem); box-sizing: border-box; }
 .lista { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .tarjeta { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radio); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
 .tarjeta h3 { margin: 0; font-size: 1rem; font-weight: 600; }
