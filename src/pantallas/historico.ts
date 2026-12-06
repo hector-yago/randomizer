@@ -30,8 +30,8 @@ function fila(g: Grupo): HTMLLIElement {
   const borrar = document.createElement('button');
   borrar.type = 'button';
   borrar.className = 'icono-boton peligro';
-  borrar.title = 'Borrar esta decisión';
-  borrar.setAttribute('aria-label', `Borrar la decisión «${r.origen}» con resultado ${res.textContent}`);
+  borrar.title = 'Eliminar esta decisión';
+  borrar.setAttribute('aria-label', `Eliminar la decisión «${r.origen}» con resultado ${res.textContent}`);
   borrar.append(icono('trash', 16));
   borrar.addEventListener('click', () => {
     almacen.cambiar((e) => borrarGrupo(e, g));
