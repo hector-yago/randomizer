@@ -263,7 +263,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 406 del hub).
 | datos: un solo documento con versión, escrito de una vez, tras un adaptador intercambiable | Parcial | Adaptador `Almacen` y tests en memoria; `localStorage` y campo `version`. #470 |
 | datos: paso `N → N+1` en código, fixture y test por versión | Cumple | `migrar`, `src/juego/fixtures/estado-v1.json` y `estado-v2.json`, `contrato.test.ts`. |
 | datos: documento de esquema más nuevo, error claro sin modificar nada | No cumple | `cargarEstado` lo sanea y reescribe; solo `importar` lo rechaza. #471 |
-| datos: copia automática antes de migrar o importar y diaria (7) | No cumple | Solo exportar e importar manuales. #472 |
+| datos: copia automática antes de migrar, importar o restaurar y diaria (7) | Cumple | `src/core/copias.ts` (últimas 7 en `randomizer.copias`): `cargarEstado` copia antes de migrar, `Tienda.reemplazar` antes de importar o restaurar, `crearTienda` hace la diaria; Ajustes → Datos restaura. Tests en `copias.test.ts`. #472 |
 | datos: sanear descartando solo lo irrecuperable; lo derivable se calcula | Cumple | `sanear`; nivel y puntos son contadores, no indicadores reiniciables. |
 | errores: mensaje breve en castellano, sin trazas; sin `console.log` | Cumple | Sin `console.*` en `src/`. |
 | errores: no tragar excepciones | Parcial | `.catch(() => {})` en el registro del SW; el resto de `catch` vacíos llevan motivo. #473 |

@@ -1,6 +1,7 @@
 import { almacen } from '../core/almacen';
 import { confirmar } from '../core/dialogo';
-import { vaciarHistorial } from '../core/estado';
+import { almacenLocal, sanear, vaciarHistorial } from '../core/estado';
+import { listarCopias, NOMBRE_MOTIVO } from '../core/copias';
 import type { Tema } from '../core/estado';
 import type { Randomizer } from '../core/tipos';
 import { icono, type NombreIcono } from '../core/iconos';
@@ -95,10 +96,42 @@ function datos(): HTMLElement[] {
         mensaje.textContent = `No se importó nada: ${r.error}`;
         return;
       }
-      if (!(await confirmar({ titulo: 'Importar datos', texto: 'Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos).', aceptar: 'Importar' }))) return;
-      mensaje.textContent = almacen.cambiar(() => r.estado) ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
+      if (!(await confirmar({ titulo: 'Importar datos', texto: 'Importar reemplaza todos tus datos actuales (ajustes, decisiones, histórico y puntos). Antes se guarda una copia automática que podrás restaurar.', aceptar: 'Importar' }))) return;
+      mensaje.textContent = almacen.reemplazar(r.estado, 'importacion') ? 'Datos importados.' : 'Importados, pero no se pudieron guardar.';
+      pintarCopias();
     });
-    return [exportarBtn, importarBtn, fichero, mensaje, vaciar];
+    const copias = document.createElement('div');
+    const pintarCopias = (): void => {
+      const lista = listarCopias(almacenLocal());
+      copias.replaceChildren();
+      if (!lista.length) return;
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Copia automática a restaurar');
+      lista.forEach((c, i) => {
+        const o = document.createElement('option');
+        o.value = String(i);
+        o.textContent = `${new Date(c.fecha).toLocaleString('es-ES')} (${NOMBRE_MOTIVO[c.motivo]})`;
+        sel.append(o);
+      });
+      const rest = document.createElement('button');
+      rest.type = 'button';
+      rest.className = 'boton secundario';
+      rest.textContent = 'Restaurar copia';
+      rest.addEventListener('click', async () => {
+        const c = lista[Number(sel.value)];
+        if (!c) return;
+        if (!(await confirmar({ titulo: 'Restaurar copia', texto: 'Se reemplazan tus datos actuales por los de la copia. Antes se guarda una copia del estado actual.', aceptar: 'Restaurar' }))) return;
+        try {
+          mensaje.textContent = almacen.reemplazar(sanear(JSON.parse(c.datos)), 'restauracion') ? 'Copia restaurada.' : 'Restaurada, pero no se pudo guardar.';
+        } catch {
+          mensaje.textContent = 'No se pudo restaurar: la copia está dañada.';
+        }
+        pintarCopias();
+      });
+      copias.append(sel, ' ', rest);
+    };
+    pintarCopias();
+    return [exportarBtn, importarBtn, fichero, mensaje, copias, vaciar];
 }
 
 function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
@@ -114,7 +147,7 @@ function seccion(titulo: string, hijos: HTMLElement[]): HTMLElement {
 export const ajustes: Randomizer = {
   id: 'ajustes',
   nombre: 'Ajustes',
-  icono: '⚙️',
+  icono: 'sliders',
   descripcion: 'Apariencia y datos',
   montar(el) {
     el.classList.add('ajustes');

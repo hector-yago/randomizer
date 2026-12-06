@@ -5,8 +5,8 @@ Origen: tarea 349 del hub (plantilla `templates/datos-y-migraciones.md`; regla `
 Los datos no se pierden al actualizar la app. Mecanismo:
 
 1. **Documento versionado**: `version` (actual: `VERSION_ESTADO = 3` en `src/core/estado.ts`). Un único documento JSON en `localStorage`, clave `randomizer.estado`, escrito entero en cada cambio.
-2. **Lectura**: `cargarEstado` parsea y `sanear` completa y corrige cada campo; si el JSON está dañado se parte del estado inicial. `migrar` aplica los pasos de versión en versión (hoy v1→v2→v3). No hay copia previa ni rechazo de versión más nueva al arrancar (pendiente de decidir).
-3. **Copias manuales**: Ajustes → Datos → Exportar / Importar (JSON con `app`, `version`, `exportado` y `datos`). Importar valida y **reemplaza** (no fusiona), tras confirmación; si falla no cambia nada. No hay aviso por tiempo sin exportar.
+2. **Lectura**: `cargarEstado` parsea y `sanear` completa y corrige cada campo; si el JSON está dañado se parte del estado inicial. `migrar` aplica los pasos de versión en versión (hoy v1→v2→v3). Antes de migrar se guarda una copia (ver 3). No hay rechazo de versión más nueva al arrancar (pendiente de decidir).
+3. **Copias**: Ajustes → Datos → Exportar / Importar (JSON con `app`, `version`, `exportado` y `datos`). Importar valida y **reemplaza** (no fusiona), tras confirmación; si falla no cambia nada. Copias automáticas (`src/core/copias.ts`, clave `randomizer.copias`, últimas 7): antes de migrar, importar o restaurar, y una diaria; Ajustes → Datos permite restaurar una (guarda antes el estado actual). No hay aviso por tiempo sin exportar.
 4. **Almacenamiento**: Safari en pestaña puede purgar los datos; la PWA instalada no. Al arrancar se pide `navigator.storage.persist()` y Ajustes → Datos muestra el resultado.
 
 ## Cómo cambiar el esquema
