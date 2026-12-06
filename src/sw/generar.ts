@@ -1,10 +1,3 @@
-/** Hash corto y determinista de la lista de ficheros (los de assets/ ya llevan su hash de contenido). */
-export function huella(ficheros: readonly string[]): string {
-  let h = 5381;
-  for (const c of [...ficheros].sort().join('|')) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
-  return h.toString(36);
-}
-
 /**
  * Código del service worker.
  * - index.html (navegaciones): red primero, con caché de respaldo y './' como último recurso.

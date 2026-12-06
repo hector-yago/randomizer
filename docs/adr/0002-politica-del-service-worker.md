@@ -18,7 +18,7 @@ La app debe abrir sin red tras la primera visita y, con red, recibir las version
 Opción C, generada por `src/sw/generar.ts` y emitida por el plugin de `vite.config.ts`:
 - `index.html` y navegaciones: red primero; si falla, caché y, como último recurso, `./`.
 - Assets con hash, manifest e iconos: caché primero; si faltan, red y se guardan.
-- Caché `randomizer-<versión>-<huella>` (versión de `package.json` y hash de la lista de ficheros); al activar se borran las cachés propias antiguas. El precache incluye el bundle y todo `public/`.
+- Caché `randomizer-<versión>` (versión de `package.json`; sin huella: `sw.js` cambia con la lista de ficheros y se reinstala igualmente); al activar se borran las cachés propias antiguas. El precache incluye el bundle y todo `public/`.
 - Test del shell: `src/sw/generar.test.ts`; comprobación sin red: `npm run e2e`.
 
 ## Consecuencias

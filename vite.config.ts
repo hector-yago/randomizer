@@ -1,6 +1,6 @@
 ﻿import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
-import { generarSw, huella } from './src/sw/generar';
+import { generarSw } from './src/sw/generar';
 
 const { version: VERSION } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -18,7 +18,7 @@ function swPrecache(): Plugin {
     apply: 'build',
     generateBundle(_o, bundle) {
       const files = ['./', ...Object.keys(bundle), ...ficherosPublicos()];
-      const source = generarSw([...new Set(files)], 'randomizer', `${VERSION}-${huella(files)}`);
+      const source = generarSw([...new Set(files)], 'randomizer', VERSION);
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };

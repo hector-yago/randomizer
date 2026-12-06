@@ -21,7 +21,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub). Lo anterior e
 | En local siempre `localhost`, nunca `127.0.0.1` | Cumple | Sin `127.0.0.1` en `scripts/` ni `src/`; `scripts/servidor.mjs` escucha en `localhost`. EX-2 retirada. |
 | Publicar en GitHub Pages tras cada release | Cumple | `.github/workflows/deploy.yml` en push a `main`. |
 | Escaneo de secretos del repo antes de publicar | Cumple | `npm run secretos` (`scripts/secretos.mjs`, sin dependencias, sobre `git ls-files`) y paso previo al build en `.github/workflows/deploy.yml`. Antes: #409 (P-1) |
-| Sin CI por defecto: mismos pasos que `templates/ci-web-plano.yml` | Parcial | El workflow solo hace `npm ci` y `npm run build`; `npm test`, `npm run e2e` y `npm audit` solo en local. #410 (antes P-2) |
+| Sin CI por defecto: mismos pasos que `templates/ci-web-plano.yml` | Cumple | `deploy.yml` ejecuta `npm test`, `npm run build` y `npm run e2e` (Chromium) antes de desplegar, más `npm audit`. |
 | Reglas de `ux` aplicables | Ver secciones `ux` | — |
 
 ## perfiles/web-spa/pwa.md
@@ -316,7 +316,7 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 408 del hub). Sustituye a l
 
 | Norma | Estado | Evidencia / enlace |
 |---|---|---|
-| ci-cd: etapas instalar, test, construir, análisis y dependencias | No cumple | Solo `npm ci` y `npm run build`. #410 |
+| ci-cd: etapas instalar, test, construir, análisis y dependencias | Cumple | `deploy.yml`: `npm ci`, `npm test`, `npm run build` (incluye typecheck), `npm run e2e` y `npm audit --audit-level=high`. |
 | ci-cd: disparo en PR y push; sin despliegue automático en personal | No cumple | Solo push a `main`, que despliega siempre. #484 |
 | ci-cd: runtime fijado y lockfile; sin secretos en el pipeline | Cumple | Node 22, `npm ci`, sin secretos. |
 | commits: una línea, imperativo, español, sin prefijos; rama actual; sin secretos ni artefactos | Cumple | `git log`; `dist/` y `capturas/` en `.gitignore`; sin etiquetas ni `CHANGELOG`. |

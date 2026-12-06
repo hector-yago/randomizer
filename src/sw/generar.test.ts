@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generarSw, huella } from './generar';
+import { generarSw } from './generar';
 
 type Oyente = (e: { request?: unknown; waitUntil?: (p: Promise<unknown>) => void; respondWith?: (p: Promise<unknown>) => void }) => void;
 
@@ -84,12 +84,5 @@ describe('service worker generado', () => {
     const e = entorno(FICHEROS, null);
     await e.lanzar('fetch', { request: { method: 'POST', mode: 'cors', url: 'https://x.test/app/' } });
     expect(e.estado.respondido).toBe(false);
-  });
-});
-
-describe('huella', () => {
-  it('es estable y no depende del orden', () => {
-    expect(huella(['a', 'b'])).toBe(huella(['b', 'a']));
-    expect(huella(['a', 'b'])).not.toBe(huella(['a', 'c']));
   });
 });
