@@ -1,6 +1,7 @@
 import { cargar as cargarDecisiones, type Decision } from '../randomizers/decisiones/logica';
 import { APARATOS, buscarNivel, ESCALERAS, nivelMaximo, type Aparato } from '../juego/catalogo-tienda';
 import { LOGROS } from '../juego/catalogo-logros';
+import { copiaDiaria, guardarCopia, listarCopias, type MotivoCopia } from './copias';
 
 export const CLAVE_ESTADO = 'randomizer.estado';
 export const VERSION_ESTADO = 3;
@@ -169,7 +170,13 @@ export function sanear(guardado: unknown): Estado {
 export function cargarEstado(almacen: Almacen | null): Estado {
   try {
     const bruto = almacen?.getItem(CLAVE_ESTADO);
-    if (bruto) return sanear(JSON.parse(bruto));
+    if (bruto) {
+      const doc: unknown = JSON.parse(bruto);
+      const v = esObj(doc) && typeof doc.version === 'number' ? doc.version : 1;
+      // Copia previa a migrar (una sola vez: no se repite mientras el documento migrado no se haya guardado).
+      if (v < VERSION_ESTADO && !listarCopias(almacen).some((c) => c.motivo === 'migracion' && c.datos === bruto)) guardarCopia(almacen, 'migracion', bruto);
+      return sanear(doc);
+    }
   } catch {
     /* datos dañados: se parte de cero */
   }
@@ -198,20 +205,28 @@ export interface Tienda {
   /** Aplica un cambio puro, persiste y avisa a los suscriptores. Devuelve false si no se pudo guardar. */
   cambiar(f: (e: Estado) => Estado): boolean;
   suscribir(f: (e: Estado) => void): void;
+  /** Sustituye todo el estado (importar o restaurar) guardando antes una copia del actual. */
+  reemplazar(nuevo: Estado, motivo: Extract<MotivoCopia, 'importacion' | 'restauracion'>): boolean;
 }
 
 export function crearTienda(almacen: Almacen | null): Tienda {
   let estado = cargarEstado(almacen);
   const oyentes: Array<(e: Estado) => void> = [];
+  if (almacen?.getItem(CLAVE_ESTADO)) copiaDiaria(almacen, JSON.stringify(estado));
+  const cambiar = (f: (e: Estado) => Estado): boolean => {
+    estado = f(estado);
+    const ok = guardarEstado(almacen, estado);
+    for (const o of oyentes) o(estado);
+    return ok;
+  };
   return {
     leer: () => estado,
-    cambiar(f) {
-      estado = f(estado);
-      const ok = guardarEstado(almacen, estado);
-      for (const o of oyentes) o(estado);
-      return ok;
-    },
+    cambiar,
     suscribir: (f) => void oyentes.push(f),
+    reemplazar(nuevo, motivo) {
+      guardarCopia(almacen, motivo, JSON.stringify(estado));
+      return cambiar(() => nuevo);
+    },
   };
 }
 

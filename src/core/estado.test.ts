@@ -104,3 +104,13 @@ describe('agruparPorDecision', () => {
     expect(borrarGrupo(e, g[0]).historial).toHaveLength(1);
   });
 });
+
+describe('restaurarRegistros', () => {
+  it('devuelve las tiradas borradas sin duplicar y por fecha', async () => {
+    const { restaurarRegistros } = await import('./estado');
+    const a = { fecha: '2026-01-02T00:00:00.000Z', origen: 'x', metodo: 'moneda', resultado: 'Cara' };
+    const b = { fecha: '2026-01-01T00:00:00.000Z', origen: 'x', metodo: 'moneda', resultado: 'Cruz' };
+    const e = { ...estadoInicial(), historial: [a] };
+    expect(restaurarRegistros(e, [a, b]).historial).toEqual([a, b]);
+  });
+});
