@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "La suerte está echada",
   "short_name": "Suerte echada",
   "lang": "es",
@@ -8,7 +8,9 @@
   "background_color": "#1f2937",
   "theme_color": "#1f2937",
   "icons": [
-    { "src": "icons/cara-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icons/cara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icons/cara-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/cara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/cara-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/cara.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

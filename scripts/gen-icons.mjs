@@ -1,4 +1,4 @@
-﻿// Genera los iconos cara/cruz (180 y 512 px) como PNG sin dependencias.
+// Genera los iconos cara/cruz (180, 192 y 512 px; 512 maskable con zona segura) como PNG, y el SVG, sin dependencias.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -19,9 +19,9 @@ const chunk = (t, d) => {
   return Buffer.concat([len, td, c]);
 };
 
-function png(size, cara) {
+function png(size, cara, maskable = false) {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const c = size / 2, R = size * 0.44, r = size * 0.36;
+  const c = size / 2, k = maskable ? 0.8 : 1, R = size * 0.44 * k, r = size * 0.36 * k;
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0;
     for (let x = 0; x < size; x++) {
@@ -44,7 +44,9 @@ function png(size, cara) {
 }
 
 mkdirSync('public/icons', { recursive: true });
-for (const size of [180, 512]) {
+for (const size of [180, 192, 512]) {
   writeFileSync(`public/icons/cara-${size}.png`, png(size, true));
   writeFileSync(`public/icons/cruz-${size}.png`, png(size, false));
 }
+writeFileSync('public/icons/cara-512-maskable.png', png(512, true, true));
+writeFileSync('public/icons/cara.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1f2937"/><circle cx="256" cy="256" r="225" fill="#b48214"/><circle cx="256" cy="256" r="184" fill="#f5c542"/><circle cx="256" cy="256" r="72" fill="#78500a"/></svg>\n`);

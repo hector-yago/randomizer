@@ -34,12 +34,12 @@ Reauditado el 2026-12-06 con la app en 0.18.1 (tarea 401 del hub).
 | Prueba manual en iPhone real al tocar manifest, SW o almacenamiento | No verificable | Sin registro de prueba en iPhone. |
 | Manifest: `name`, `short_name`, `start_url`, `scope` relativos, `display: standalone`, `theme_color`, `background_color` | Cumple | `public/manifest.webmanifest`. |
 | Manifest: `id` | No cumple | Falta. #411 (antes P-3) |
-| Iconos 192 y 512 `any`, 512 `maskable` y SVG | No cumple | Hay 180 y 512 con `purpose: "any maskable"` junto; sin 192 ni SVG. #412 (antes P-3) |
+| Iconos 192 y 512 `any`, 512 `maskable` y SVG | Cumple | `public/manifest.webmanifest`: `cara-192`, `cara-512`, `cara-512-maskable` y `cara.svg` (`npm run icons`). |
 | `index.html`: `viewport-fit=cover`, `apple-touch-icon` | Cumple | `index.html`. |
 | `index.html`: `theme-color` por esquema claro y oscuro | Cumple | Dos metas con `media`. Antes: #343 |
 | `index.html`: `apple-mobile-web-app-capable` y `apple-mobile-web-app-title` | Cumple | Añadidas (título `Suerte echada`, igual que `short_name`). #413 (antes P-3) |
 | SW: red primero con caché de respaldo y `index.html` como último recurso | Cumple | `src/sw/generar.ts` (índice red primero, assets caché primero), ADR 0002. Antes: #346 |
-| SW: caché `<app>-<versión>` | Parcial | `randomizer-<versión>-<huella>`; justificado solo en el ADR 0002. #414 |
+| SW: caché `<app>-<versión>` | Cumple | `randomizer-<versión>` (`vite.config.ts`, ADR 0002). Antes: #414 |
 | SW: al activar borra cachés propias antiguas | Cumple | Evento `activate`; test en `src/sw/generar.test.ts`. |
 | Lista de ficheros del shell completa y con test que lo comprueba | Cumple | Lista generada del bundle y de `public/`; test «precarga todos los ficheros del shell». |
 | Funciona sin conexión tras la primera visita; e2e sin red | Cumple | `npm run e2e` (Playwright, ver EX-6). Antes: #347 |
