@@ -1,5 +1,6 @@
 ﻿import { readdirSync, readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { generarSw } from './src/sw/generar';
 
 const { version: VERSION } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
@@ -28,4 +29,14 @@ export default defineConfig({
   base: './',
   define: { __VERSION_APP__: JSON.stringify(VERSION) },
   plugins: [swPrecache()],
+  test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      // Solo arranque y declaraciones: main.ts monta la app; los .d.ts no tienen código.
+      exclude: ['src/main.ts', 'src/**/*.d.ts', 'src/**/*.test.ts'],
+      reporter: ['text-summary', 'text'],
+      thresholds: { lines: 70 },
+    },
+  },
 });
